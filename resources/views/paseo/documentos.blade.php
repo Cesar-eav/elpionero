@@ -169,20 +169,7 @@
 </head>
 
 <body>
-<div class="topbar">
-  <div class="wrap">
-    <a class="brand" href="{{ route('paseo.index') }}"><img src="{{ asset('logo_cuidemoselpaseo.jpeg') }}" alt="Movimiento Cuidemos el Paseo Wheelwright" width="44" height="44"><span class="full">← El paseo</span></a>
-    <nav class="topnav" aria-label="Partes de esta página">
-      <a href="#resumen">En 1 minuto</a>
-      <a href="#actores">Quién es quién</a>
-      <a href="#mapa">Mapa</a>
-      <a href="#linea">Línea de tiempo</a>
-      <a href="#documentos">Documentos</a>
-      <a href="#glosario">Glosario</a>
-      <a class="otra" href="{{ route('paseo.propuesta') }}">Propuesta →</a>
-    </nav>
-  </div>
-</div>
+@include('paseo.partials.topbar', ['actual' => 'documentos', 'secciones' => [['resumen', 'En 1 minuto'], ['actores', 'Quién es quién'], ['mapa', 'El mapa'], ['linea', 'Línea de tiempo'], ['documentos', 'Los documentos'], ['glosario', 'Glosario']]])
 
 <header class="hero" id="top" style="--hero: url('{{ asset('cuidemos_el_paseo/drone/banner/fondo-3.webp') }}'); --hero-m: url('{{ asset('cuidemos_el_paseo/drone/banner/fondo-3-movil.webp') }}')">
   <div class="wrap">
@@ -275,6 +262,7 @@
     <p class="eyebrow">3 · El mapa</p>
     <h2>Un solo borde, dos administraciones</h2>
     <p class="sec-intro">El Parque Barón y el Paseo Wheelwright forman un mismo frente al mar, de la avenida Francia a Caleta Portales. Pero el parque está dentro del <x-paseo.termino id="poligono">polígono</x-paseo.termino> del convenio y el Paseo no.</p>
+    <p class="acciones"><a class="btn" href="{{ route('paseo.mapa') }}">Ver el mapa interactivo: de quién es cada tramo →</a></p>
 
     <figure class="mapa" style="margin: 0">
       <div class="diag-scroll">

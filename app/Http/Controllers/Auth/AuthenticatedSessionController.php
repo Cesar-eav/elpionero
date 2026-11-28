@@ -28,8 +28,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        // Redirigir siempre al dashboard Vue
-        return redirect('/dashboard-vue');
+        // Admin al panel Vue, columnista a /escribir. Se respeta la URL pedida solo si es de su propia área
+        $inicio = $request->user()->inicio();
+        $pedida = $request->session()->pull('url.intended');
+
+        return redirect(is_string($pedida) && str_starts_with(parse_url($pedida, PHP_URL_PATH) ?? '', $inicio) ? $pedida : $inicio);
     }
 
     /**

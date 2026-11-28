@@ -57,7 +57,6 @@ section h2 { font-size: clamp(1.7rem, 4.2vw, 2.5rem); font-weight: 800; font-str
   color: #fff; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
 }
 .indice a:hover { background: rgba(255, 255, 255, .26); }
-.topnav a.otra { color: var(--blue); }
 
 /* Cómo leer esta página: tres pasos numerados */
 .guia-wrap { margin-top: clamp(-56px, -5vw, -30px); position: relative; z-index: 2; }

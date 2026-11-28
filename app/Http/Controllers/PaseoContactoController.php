@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Telegram;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class PaseoContactoController extends Controller
 {
@@ -30,14 +29,6 @@ class PaseoContactoController extends Controller
             'correo.email' => 'El correo no es válido.',
         ]);
 
-        $token = config('services.telegram.token');
-        $chatId = config('services.telegram.chat_id');
-
-        if (! $token || ! $chatId) {
-            Log::warning('[paseo-contacto] faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID');
-            return $this->falla();
-        }
-
         $motivo = $data['motivo'] === 'unirme' ? 'Quiere unirse' : 'Pide más información';
 
         // parse_mode HTML: todo lo que escribe la persona se escapa
@@ -48,19 +39,7 @@ class PaseoContactoController extends Controller
             . (! empty($data['correo']) ? 'Correo: ' . e($data['correo']) . "\n" : '')
             . (! empty($data['mensaje']) ? 'Mensaje: ' . e($data['mensaje']) : '');
 
-        try {
-            $response = Http::timeout(8)->post("https://api.telegram.org/bot{$token}/sendMessage", [
-                'chat_id' => $chatId,
-                'text' => trim($texto),
-                'parse_mode' => 'HTML',
-            ]);
-        } catch (\Throwable $e) {
-            Log::warning('[paseo-contacto] Telegram no respondió', ['error' => $e->getMessage()]);
-            return $this->falla();
-        }
-
-        if ($response->failed()) {
-            Log::warning('[paseo-contacto] envío falló', ['response' => $response->body()]);
+        if (! Telegram::enviar($texto, 'paseo-contacto')) {
             return $this->falla();
         }
 

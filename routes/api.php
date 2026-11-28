@@ -10,6 +10,9 @@ use App\Http\Controllers\Api\NoticiaApiController;
 use App\Http\Controllers\Api\EntrevistaApiController;
 use App\Http\Controllers\Api\CableATierraApiController;
 use App\Http\Controllers\Api\AtractivoApiController;
+use App\Http\Controllers\Api\CategoriaApiController;
+use App\Http\Controllers\Api\DenunciaApiController;
+use App\Http\Controllers\Api\SolicitudColumnistaApiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,13 +25,15 @@ use App\Http\Controllers\Api\AtractivoApiController;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
+// Todo /api/* es del panel admin: sesión web (cookie + CSRF que axios ya envía) y rol admin.
+// Ninguna vista pública ni Pindoor consume esta API.
+Route::middleware(['web', 'auth', 'admin'])->group(function () {
 
 // Rutas API para Artículos
 Route::prefix('articulos')->group(function () {
     Route::get('/', [ArticuloApiController::class, 'index']);
+    Route::post('/{articulo}/aprobar', [ArticuloApiController::class, 'aprobar']);
+    Route::post('/{articulo}/devolver', [ArticuloApiController::class, 'devolver']);
     Route::get('/{articulo}', [ArticuloApiController::class, 'show']);
     Route::post('/', [ArticuloApiController::class, 'store']);
     Route::put('/{articulo}', [ArticuloApiController::class, 'update']);
@@ -48,6 +53,7 @@ Route::prefix('revistas')->group(function () {
 Route::prefix('columnistas')->group(function () {
     Route::get('/', [ColumnistaApiController::class, 'index']);
     Route::get('/available-images', [ColumnistaApiController::class, 'getAvailableImages']);
+    Route::post('/{columnista}/invitar', [ColumnistaApiController::class, 'invitar']);
     Route::get('/{columnista}', [ColumnistaApiController::class, 'show']);
     Route::post('/', [ColumnistaApiController::class, 'store']);
     Route::put('/{columnista}', [ColumnistaApiController::class, 'update']);
@@ -115,6 +121,7 @@ Route::get('stats', function () {
         'articulos' => [
             'total' => \App\Models\Articulo::count(),
             'recientes' => \App\Models\Articulo::with(['columnista', 'revista'])
+                ->where('estado', '!=', 'borrador')
                 ->latest()
                 ->limit(5)
                 ->get()
@@ -151,6 +158,8 @@ Route::get('stats', function () {
                 ->limit(5)
                 ->get()
         ],
+        'por_revisar' => \App\Models\Articulo::where('estado', 'enviada')->count(),
+        'solicitudes_pendientes' => \App\Models\SolicitudColumnista::where('estado', 'pendiente')->count(),
         'columnistas' => [
             'total' => \App\Models\Columnista::count(),
             'recientes' => \App\Models\Columnista::latest()
@@ -161,14 +170,12 @@ Route::get('stats', function () {
 });
 
 // Rutas para categorías
-use App\Http\Controllers\Api\CategoriaApiController;
 Route::get('/categorias', function () {
     return \App\Models\Categoria::all();
 });
 Route::post('/categorias', [CategoriaApiController::class, 'store']);
 
 // Rutas API para Denuncias
-use App\Http\Controllers\Api\DenunciaApiController;
 Route::prefix('denuncias')->group(function () {
     Route::get('/', [DenunciaApiController::class, 'index']);
     Route::get('/{denuncia}', [DenunciaApiController::class, 'show']);
@@ -176,4 +183,14 @@ Route::prefix('denuncias')->group(function () {
     Route::post('/{denuncia}/aprobar', [DenunciaApiController::class, 'aprobar']);
     Route::post('/{denuncia}/rechazar', [DenunciaApiController::class, 'rechazar']);
     Route::delete('/{denuncia}', [DenunciaApiController::class, 'destroy']);
+});
+
+// Solicitudes del botón «Quiero escribir»
+Route::prefix('solicitudes-columnista')->group(function () {
+    Route::get('/', [SolicitudColumnistaApiController::class, 'index']);
+    Route::put('/{solicitud}', [SolicitudColumnistaApiController::class, 'update']);
+    Route::post('/{solicitud}/invitar', [SolicitudColumnistaApiController::class, 'invitar']);
+    Route::delete('/{solicitud}', [SolicitudColumnistaApiController::class, 'destroy']);
+});
+
 });

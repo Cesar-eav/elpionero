@@ -19,7 +19,13 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         // Configurar redirección a dashboard Vue cuando el usuario ya está autenticado
-        RedirectIfAuthenticated::redirectUsing(fn () => '/dashboard-vue');
+        // Quien ya entró y visita /login va a su inicio: admin al panel, columnista a /escribir
+        RedirectIfAuthenticated::redirectUsing(fn ($request) => $request->user()?->inicio() ?? '/');
+
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\EsAdmin::class,
+            'columnista' => \App\Http\Middleware\EsColumnista::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

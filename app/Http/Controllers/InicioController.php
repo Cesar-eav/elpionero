@@ -17,7 +17,7 @@ class InicioController extends Controller
 {
     public function inicio()
     {
-        $columnas = Articulo::with(['revista', 'columnista'])->get();
+        $columnas = Articulo::publicadas()->with(['revista', 'columnista'])->get();
         $noticias = Noticia::latest()->paginate(3);
         $ultimasDenuncias = Denuncia::where('estado', 'aprobada')
             ->whereNotNull('slug')
@@ -26,9 +26,9 @@ class InicioController extends Controller
             ->take(3)
             ->get();
 
-        $ultimaRevista = Revista::latest()->first();
+        $ultimaRevista = Revista::publicadas()->latest()->first();
         $articulosDestacados = $ultimaRevista
-            ? Articulo::with(['revista', 'columnista'])
+            ? Articulo::publicadas()->with(['revista', 'columnista'])
                 ->where('revista_id', $ultimaRevista->id)
                 ->orderBy('id')
                 ->get()
@@ -50,7 +50,7 @@ class InicioController extends Controller
 
     public function proximosNumeros()
     {
-        $columnas = Articulo::with(['revista', 'columnista'])->inRandomOrder()->get();
+        $columnas = Articulo::publicadas()->with(['revista', 'columnista'])->inRandomOrder()->get();
         return view('inicio.proxnumero', compact('columnas'));
     }
 
@@ -121,7 +121,8 @@ class InicioController extends Controller
 
     public function revistas()
     {
-        $revistas = Revista::withCount('articulos')
+        $revistas = Revista::publicadas()
+            ->withCount(['articulos' => fn ($q) => $q->where('estado', Articulo::APROBADA)])
             ->latest()
             ->paginate(12);
 
@@ -130,8 +131,8 @@ class InicioController extends Controller
 
     public function showRevista($slug)
     {
-        $revista = Revista::where('slug', $slug)->firstOrFail();
-        $articulos = $revista->articulos()->with('columnista')->orderByDesc('created_at')->get();
+        $revista = Revista::publicadas()->where('slug', $slug)->firstOrFail();
+        $articulos = $revista->articulosPublicados()->with('columnista')->orderByDesc('created_at')->get();
 
         return view('inicio.revista-detalle', compact('revista', 'articulos'));
     }

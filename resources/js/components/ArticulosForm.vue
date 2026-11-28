@@ -87,15 +87,13 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                                 </svg>
                                 Revista
-                                <span class="text-red-500 ml-1">*</span>
                             </label>
                             <select
                                 v-model="form.revista_id"
-                                required
                                 class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-sm bg-white"
                                 :class="{ 'border-red-500 focus:ring-red-500': errors.revista_id }"
                             >
-                                <option value="">Selecciona una revista</option>
+                                <option value="">Tema libre (sin revista)</option>
                                 <option v-for="revista in revistas" :key="revista.id" :value="revista.id">
                                     {{ revista.titulo }}
                                 </option>
@@ -282,16 +280,12 @@ export default {
         },
         async loadSelects() {
             try {
-                console.log('Cargando selects...');
                 const [revistasRes, columnistasRes] = await Promise.all([
                     axios.get('/api/revistas-list'),
                     axios.get('/api/columnistas-list')
                 ]);
-                console.log('Revistas:', revistasRes.data);
-                console.log('Columnistas:', columnistasRes.data);
                 this.revistas = revistasRes.data;
                 this.columnistas = columnistasRes.data;
-                console.log('Datos cargados - Revistas:', this.revistas.length, 'Columnistas:', this.columnistas.length);
             } catch (error) {
                 console.error('Error al cargar selects:', error);
                 alert('Error al cargar las listas de revistas y columnistas. Verifica la consola del navegador.');
@@ -301,7 +295,7 @@ export default {
         fillForm(articulo) {
             this.form.titulo = articulo.titulo;
             this.form.contenido = articulo.contenido;
-            this.form.revista_id = articulo.revista_id;
+            this.form.revista_id = articulo.revista_id ?? '';
             this.form.columnista_id = articulo.columnista_id;
         },
 
@@ -328,7 +322,7 @@ export default {
                 const payload = {
                     titulo: this.form.titulo,
                     contenido: this.form.contenido,
-                    revista_id: this.form.revista_id,
+                    revista_id: this.form.revista_id || null,
                     columnista_id: this.form.columnista_id
                 };
 

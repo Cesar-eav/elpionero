@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Columnista;
 use App\Models\Revista;
+use App\Notifications\ConvocatoriaRevista;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -12,7 +14,7 @@ class RevistaApiController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Revista::withCount('articulos');
+        $query = Revista::withCount(['articulos', 'convocados'])->with('convocados:id');
 
         if ($request->has('search')) {
             $search = $request->search;
@@ -35,7 +37,12 @@ class RevistaApiController extends Controller
             'fecha_publicacion'  => 'required|date',
             'descripcion'        => 'nullable|string',
             'portada'            => 'nullable|image|max:4096',
+            'publicada'          => 'sometimes|boolean',
+            'cierre_columnas'    => 'nullable|date',
+            'convocados'         => 'sometimes|array',
+            'convocados.*'       => 'integer|exists:columnistas,id',
         ]);
+        unset($validated['convocados']);
 
         $revista = new Revista($validated);
         $revista->slug = Str::slug($validated['titulo']);
@@ -45,14 +52,15 @@ class RevistaApiController extends Controller
         }
 
         $revista->save();
-        $revista->loadCount('articulos');
+        $this->sincronizarConvocados($request, $revista);
+        $revista->loadCount(['articulos', 'convocados'])->load('convocados:id');
 
         return response()->json(['message' => 'Revista creada exitosamente', 'data' => $revista], 201);
     }
 
     public function show(Revista $revista)
     {
-        $revista->loadCount('articulos');
+        $revista->loadCount(['articulos', 'convocados'])->load('convocados:id');
         return response()->json($revista);
     }
 
@@ -63,7 +71,12 @@ class RevistaApiController extends Controller
             'fecha_publicacion'  => 'required|date',
             'descripcion'        => 'nullable|string',
             'portada'            => 'nullable|image|max:4096',
+            'publicada'          => 'sometimes|boolean',
+            'cierre_columnas'    => 'nullable|date',
+            'convocados'         => 'sometimes|array',
+            'convocados.*'       => 'integer|exists:columnistas,id',
         ]);
+        unset($validated['convocados']);
 
         $revista->fill($validated);
         $revista->slug = Str::slug($validated['titulo']);
@@ -76,7 +89,8 @@ class RevistaApiController extends Controller
         }
 
         $revista->save();
-        $revista->loadCount('articulos');
+        $this->sincronizarConvocados($request, $revista);
+        $revista->loadCount(['articulos', 'convocados'])->load('convocados:id');
 
         return response()->json(['message' => 'Revista actualizada exitosamente', 'data' => $revista]);
     }
@@ -89,5 +103,30 @@ class RevistaApiController extends Controller
         $revista->delete();
 
         return response()->json(['message' => 'Revista eliminada exitosamente']);
+    }
+
+    /**
+     * Columnistas habilitados para escribir en este número. Solo se toca si el formulario lo envía
+     * (convocados_enviado=1, para poder dejar la lista vacía). A los recién agregados con cuenta se
+     * les avisa por correo mientras la convocatoria esté abierta.
+     */
+    private function sincronizarConvocados(Request $request, Revista $revista): void
+    {
+        if (! $request->boolean('convocados_enviado')) {
+            return;
+        }
+
+        $cambios = $revista->convocados()->sync($request->input('convocados', []));
+
+        if (empty($cambios['attached']) || $revista->publicada) {
+            return;
+        }
+
+        if ($revista->cierre_columnas && $revista->cierre_columnas->lt(today())) {
+            return;
+        }
+
+        Columnista::with('user')->whereIn('id', $cambios['attached'])->get()
+            ->each(fn (Columnista $c) => $c->user?->notify(new ConvocatoriaRevista($revista)));
     }
 }

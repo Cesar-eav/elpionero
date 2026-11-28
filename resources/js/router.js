@@ -10,6 +10,7 @@ import ColumnistasManager from './components/ColumnistasManager.vue';
 import ColumnistasShow from './components/ColumnistasShow.vue';
 import AtractivosManager from './components/AtractivosManager.vue';
 import DenunciasManager from './components/DenunciasManager.vue';
+import SolicitudesManager from './components/SolicitudesManager.vue';
 
 const routes = [
     {
@@ -88,6 +89,14 @@ const routes = [
         component: CableATierraManager,
         meta: {
             title: 'Cable a Tierra'
+        }
+    },
+    {
+        path: '/dashboard-vue/solicitudes',
+        name: 'solicitudes',
+        component: SolicitudesManager,
+        meta: {
+            title: 'Quieren escribir'
         }
     },
     {

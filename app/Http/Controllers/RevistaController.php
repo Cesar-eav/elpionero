@@ -46,6 +46,8 @@ class RevistaController extends Controller
             'slug' => Str::slug($request->titulo),
             'fecha_publicacion' => $request->fecha_publicacion,
             'descripcion' => $request->descripcion,
+            // Este formulario antiguo no maneja convocatorias: la revista se publica al crearla
+            'publicada' => true,
         ]);
 
         return redirect()->route('revistas.show', $revista)->with('success', 'Revista creada exitosamente.');
@@ -99,8 +101,11 @@ class RevistaController extends Controller
 
     public function generarPDF(Revista $revista)
     {
-        // Cargar los artículos relacionados con la revista
-        $articulos = $revista->articulos;
+        // Una revista en preparación solo la puede descargar el equipo
+        abort_unless($revista->publicada || auth()->user()?->esAdmin(), 404);
+
+        // Solo columnas aprobadas
+        $articulos = $revista->articulosPublicados;
 
         // Compartir la ubicación actual para mostrarla en el PDF
         $ubicacion = 'Valparaíso, Valparaíso, Chile';
@@ -117,8 +122,8 @@ class RevistaController extends Controller
     public function previsualizarPDF()
     {
         // Cargar los artículos relacionados con la revista
-        $articulos = Articulo::inRandomOrder()->limit(5)->get();
-        $articulo_portada = Articulo::inRandomOrder()->first();
+        $articulos = Articulo::publicadas()->inRandomOrder()->limit(5)->get();
+        $articulo_portada = Articulo::publicadas()->inRandomOrder()->first();
 
 
         // Compartir la ubicación actual para mostrarla en el PDF

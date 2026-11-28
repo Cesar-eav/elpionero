@@ -57,12 +57,29 @@
                         <span class="text-lg font-semibold text-gray-800">
                             {{ columnista.nombre }}
                         </span>
+                        <span
+                            v-if="columnista.estado_cuenta === 'activo'"
+                            class="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full border bg-green-50 text-green-800 border-green-300"
+                        >Escribe en el sitio</span>
+                        <span
+                            v-else-if="columnista.estado_cuenta === 'invitado'"
+                            class="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-800 border-amber-300"
+                        >Invitado, aún no entra</span>
                         <p class="text-sm text-gray-500">
                             {{ columnista.email || 'Sin email' }}
                         </p>
                     </div>
                 </div>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2 justify-end">
+                    <button
+                        v-if="columnista.email && columnista.estado_cuenta !== 'activo'"
+                        @click="invitar(columnista)"
+                        :disabled="invitando === columnista.id"
+                        class="bg-[#fc5648] hover:bg-[#d94439] text-white font-bold py-1 px-2 rounded text-sm disabled:opacity-50"
+                        :title="columnista.estado_cuenta === 'invitado' ? 'Manda de nuevo el enlace para definir la contraseña' : 'Crea su cuenta y le manda el acceso por correo'"
+                    >
+                        {{ invitando === columnista.id ? 'Enviando…' : (columnista.estado_cuenta === 'invitado' ? 'Reenviar invitación' : 'Invitar a escribir') }}
+                    </button>
                     <router-link
                         :to="`/dashboard-vue/columnistas/${columnista.id}`"
                         class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-1 px-2 rounded text-sm"
@@ -135,6 +152,7 @@ export default {
             successMessage: '',
             searchQuery: '',
             searchTimeout: null,
+            invitando: null,
             pagination: {
                 current_page: 1,
                 last_page: 1,
@@ -169,6 +187,25 @@ export default {
     },
 
     methods: {
+        async invitar(columnista) {
+            const texto = columnista.estado_cuenta === 'invitado'
+                ? `¿Reenviar el enlace de acceso a ${columnista.email}?`
+                : `Se creará la cuenta de ${columnista.nombre} y le llegará el acceso a ${columnista.email}. ¿Continuar?`;
+            if (!confirm(texto)) return;
+
+            this.invitando = columnista.id;
+            try {
+                const { data } = await axios.post(`/api/columnistas/${columnista.id}/invitar`);
+                this.showSuccessMessage(data.message);
+                this.fetchColumnistas(this.pagination.current_page);
+            } catch (error) {
+                const errores = error.response?.data?.errors;
+                alert(errores ? Object.values(errores)[0][0] : 'No se pudo enviar la invitación.');
+            } finally {
+                this.invitando = null;
+            }
+        },
+
         async fetchColumnistas(page = 1) {
             this.loading = true;
             try {

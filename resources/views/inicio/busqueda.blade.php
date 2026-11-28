@@ -93,7 +93,7 @@
                                         <a href="{{ route('inicio.articulo', $columna->slug) }}" class="block">
                                             <h3 class="text-xl font-bold text-gray-900 hover:text-[#fc5648] mb-2">{{ $columna->titulo }}</h3>
                                             <p class="text-gray-600 text-sm mb-2">
-                                                Por {{ $columna->columnista->nombre }} | {{ $columna->revista->titulo }}
+                                                Por {{ $columna->columnista?->nombre }} | {{ $columna->revista->titulo ?? 'Tema libre' }}
                                             </p>
                                             <p class="text-gray-700 line-clamp-2">{{ strip_tags(substr($columna->contenido, 0, 200)) }}...</p>
                                         </a>

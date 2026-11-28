@@ -7,6 +7,26 @@
 
         <!-- Dashboard Content -->
         <div v-else>
+            <!-- Pendientes de columnistas -->
+            <div v-if="stats.por_revisar || stats.solicitudes_pendientes" class="flex flex-wrap gap-4 mb-6">
+                <router-link
+                    v-if="stats.por_revisar"
+                    to="/dashboard-vue/articulos?estado=enviada"
+                    class="flex-1 min-w-[16rem] flex items-center justify-between bg-amber-50 border border-amber-300 rounded-lg px-5 py-4 hover:bg-amber-100"
+                >
+                    <span class="font-semibold text-amber-900">Columnas por revisar</span>
+                    <span class="text-2xl font-bold text-amber-900">{{ stats.por_revisar }}</span>
+                </router-link>
+                <router-link
+                    v-if="stats.solicitudes_pendientes"
+                    to="/dashboard-vue/solicitudes"
+                    class="flex-1 min-w-[16rem] flex items-center justify-between bg-red-50 border border-red-300 rounded-lg px-5 py-4 hover:bg-red-100"
+                >
+                    <span class="font-semibold text-red-900">Quieren escribir (pendientes)</span>
+                    <span class="text-2xl font-bold text-red-900">{{ stats.solicitudes_pendientes }}</span>
+                </router-link>
+            </div>
+
             <!-- Stats Cards -->
             <div class="flex flex-row gap-6 mb-8">
                 <!-- Artículos Card -->
@@ -286,7 +306,9 @@ export default {
                 noticias: { total: 0, recientes: [] },
                 entrevistas: { total: 0, recientes: [] },
                 revistas: { total: 0, recientes: [] },
-                columnistas: { total: 0, recientes: [] }
+                columnistas: { total: 0, recientes: [] },
+                por_revisar: 0,
+                solicitudes_pendientes: 0
             },
             pdfStats: {
                 total: 0,

@@ -24,6 +24,7 @@ class User extends Authenticatable implements CommenterContract
         'name',
         'email',
         'password',
+        'rol',
     ];
 
     /**
@@ -47,5 +48,26 @@ class User extends Authenticatable implements CommenterContract
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function esAdmin(): bool
+    {
+        return $this->rol === 'admin';
+    }
+
+    public function esColumnista(): bool
+    {
+        return $this->rol === 'columnista';
+    }
+
+    public function columnista()
+    {
+        return $this->hasOne(Columnista::class);
+    }
+
+    /** Adónde va después de entrar */
+    public function inicio(): string
+    {
+        return $this->esAdmin() ? '/dashboard-vue' : '/escribir';
     }
 }

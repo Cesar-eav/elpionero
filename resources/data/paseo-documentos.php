@@ -118,7 +118,7 @@ return [
                 'que_es' => 'La respuesta de la [[bienes-nacionales|SEREMI de Bienes Nacionales]] a lo que le preguntamos sobre el terreno del Paseo: de quién es y qué concesiones o permisos existen en su franja costera. Son 2 páginas de carta, un mapa de [[concesion-maritima|concesiones marítimas]] y copias de cuatro [[inscripcion-dominio|inscripciones de dominio]] del [[conservador|Conservador de Bienes Raíces]] de Valparaíso, con un plano del Ministerio.',
                 'puntos' => [
                     'El borde se rige por el [[dl-1939|DL 1.939]]: los [[terreno-playa|terrenos de playa]] del [[fisco|Fisco]], dentro de una faja de **80 metros** desde la línea de más alta marea, **no se pueden vender** y solo los puede administrar la [[subsecretaria-ffaa|Subsecretaría para las Fuerzas Armadas]], del Ministerio de Defensa.',
-                    'El mapa adjunto marca en rojo, como concesiones marítimas, una franja larga que sigue el Paseo desde el sector Barón hasta Caleta Portales.',
+                    'El mapa adjunto marca en rojo, como concesiones marítimas, una franja larga que sigue el Paseo **desde la Tornamesa hasta Caleta Portales**. El tramo entre el Muelle Barón y la Tornamesa queda fuera del mapa.',
                     'Trae cuatro inscripciones de terrenos del Fisco en Caleta Portales: una de 1911, dos de 1963 y una de 2003. Una de 1963 describe terrenos de playa ocupados por el balneario municipal Los Placeres y la caleta de pescadores Portales; la de 2003, el Parque Costero Juan de Saavedra.',
                     'La carta **no dice quién es el titular** de esas concesiones, ni sus fechas ni plazos, que era la segunda parte de nuestra pregunta.',
                 ],
@@ -139,8 +139,8 @@ return [
                 ],
                 'imagen' => [
                     'archivo' => 'img/ord-4614-mapa.webp',
-                    'alt' => 'Foto satelital del borde entre Barón y Caleta Portales. Una línea roja larga rodea la franja del Paseo junto a la avenida España, y otras cuatro áreas rojas, numeradas del 1 al 4, rodean terrenos en Caleta Portales.',
-                    'pie' => 'El mapa de la respuesta (página 3). En rojo, las áreas que Bienes Nacionales asocia a concesiones marítimas; los números 1 a 4 son terrenos fiscales de Caleta Portales.',
+                    'alt' => 'Foto satelital del borde entre la Tornamesa y Caleta Portales. Una línea roja larga rodea la franja del Paseo junto a la avenida España, desde la Tornamesa, abajo a la izquierda, y otras cuatro áreas rojas, numeradas del 1 al 4, rodean terrenos en Caleta Portales.',
+                    'pie' => 'El mapa de la respuesta (página 3). En rojo, las áreas que Bienes Nacionales asocia a concesiones marítimas: la franja del Paseo desde la Tornamesa (abajo a la izquierda) hasta Caleta Portales, y los terrenos fiscales 1 a 4 de Caleta Portales. El tramo entre el Muelle Barón y la Tornamesa no aparece.',
                 ],
                 'origen' => 'Respuesta de la SEREMI de Bienes Nacionales a nuestra solicitud por Transparencia N° AQ001T0046074, del 21 de octubre de 2026. Publicamos una copia con nuestro correo tapado.',
                 'hitos' => [
@@ -467,7 +467,7 @@ return [
                     'Los antecedentes sobre la condición jurídica del terreno que ocupa (bien nacional de uso público, fiscal u otro) y su inscripción.',
                     'Toda destinación, concesión, comodato o permiso, vigente o histórico, sobre el Paseo o su franja costera, indicando titular, fecha y plazo.',
                 ],
-                'para_el_paseo' => 'La respuesta es el Ord. N° 4614 (ver su ficha en la carpeta «El Paseo Wheelwright»). Respondió la primera parte con inscripciones y un mapa, pero no dijo quién tiene las concesiones de la franja del Paseo: hay que preguntarlo a la [[subsecretaria-ffaa|Subsecretaría para las Fuerzas Armadas]].',
+                'para_el_paseo' => 'La respuesta es el Ord. N° 4614 (ver su ficha en la carpeta «El Paseo Wheelwright»). Respondió la primera parte con inscripciones y un mapa, pero el mapa solo cubre desde la Tornamesa hasta Caleta Portales, sin el tramo hacia el Muelle Barón, y no dijo quién tiene las concesiones de la franja del Paseo: hay que preguntarlo a la [[subsecretaria-ffaa|Subsecretaría para las Fuerzas Armadas]].',
                 'respuesta' => 'ord-4614',
             ],
         ],

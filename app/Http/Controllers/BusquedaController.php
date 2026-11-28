@@ -24,7 +24,7 @@ class BusquedaController extends Controller
 
         // Buscar en columnas (artículos) con sistema de relevancia
         if ($tipo === 'todos' || $tipo === 'columnas') {
-            $resultados['columnas'] = Articulo::with(['revista', 'columnista'])
+            $resultados['columnas'] = Articulo::publicadas()->with(['revista', 'columnista'])
                 ->select('articulos.*')
                 ->selectRaw('
                     CASE

@@ -49,15 +49,61 @@
                             <p v-if="errors.fecha_publicacion" class="mt-1 text-sm text-red-600">{{ errors.fecha_publicacion[0] }}</p>
                         </div>
 
+                        <!-- Publicada -->
+                        <div class="p-3 rounded-md border" :class="form.publicada ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input v-model="form.publicada" type="checkbox" class="mt-1 h-4 w-4 rounded border-gray-300" />
+                                <span>
+                                    <span class="block text-sm font-semibold text-gray-800">Publicada (visible en el sitio)</span>
+                                    <span class="block text-xs text-gray-600">
+                                        Desmárcala mientras el número está en preparación: la revista y sus columnas aprobadas
+                                        no se ven hasta que la marques.
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+
                         <!-- Descripción -->
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Descripción / tema del número</label>
                             <textarea
                                 v-model="form.descripcion"
                                 rows="3"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                             ></textarea>
                             <p v-if="errors.descripcion" class="mt-1 text-sm text-red-600">{{ errors.descripcion[0] }}</p>
+                        </div>
+
+                        <!-- Convocatoria a columnistas -->
+                        <div class="p-3 rounded-md border border-gray-200 bg-gray-50">
+                            <p class="text-sm font-semibold text-gray-800">Convocatoria a columnistas</p>
+                            <p class="text-xs text-gray-600 mb-3">
+                                Los marcados pueden escribir para este número desde su escritorio mientras la revista no esté publicada
+                                y antes del cierre. Al agregarlos les llega un correo con el tema.
+                            </p>
+
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Recibir columnas hasta</label>
+                            <input
+                                v-model="form.cierre_columnas"
+                                type="date"
+                                class="w-full sm:w-auto px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                            <p v-if="errors.cierre_columnas" class="mt-1 text-sm text-red-600">{{ errors.cierre_columnas[0] }}</p>
+
+                            <div class="mt-3 max-h-48 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1">
+                                <label
+                                    v-for="columnista in columnistasConCuenta"
+                                    :key="columnista.id"
+                                    class="flex items-center gap-2 text-sm text-gray-700 px-2 py-1 rounded hover:bg-white cursor-pointer"
+                                >
+                                    <input v-model="form.convocados" :value="columnista.id" type="checkbox" class="h-4 w-4 rounded border-gray-300" />
+                                    {{ columnista.nombre }}
+                                </label>
+                            </div>
+                            <p v-if="columnistasConCuenta.length === 0" class="text-xs text-gray-500 mt-2">
+                                Aún no hay columnistas con cuenta. Invítalos desde Columnistas o Solicitudes.
+                            </p>
+                            <p v-if="errors.convocados" class="mt-1 text-sm text-red-600">{{ errors.convocados[0] }}</p>
                         </div>
 
                         <!-- Portada -->
@@ -133,7 +179,11 @@ export default {
                 titulo: '',
                 fecha_publicacion: '',
                 descripcion: '',
+                publicada: true,
+                cierre_columnas: '',
+                convocados: [],
             },
+            columnistas: [],
             portadaFile: null,
             newPortadaPreview: null,
             currentPortada: null,
@@ -143,9 +193,17 @@ export default {
         };
     },
 
+    computed: {
+        // Solo se puede convocar a quien tiene cuenta (o ya estaba convocado)
+        columnistasConCuenta() {
+            return this.columnistas.filter(c => c.user_id || this.form.convocados.includes(c.id));
+        }
+    },
+
     watch: {
         show(value) {
             if (value) {
+                this.cargarColumnistas();
                 if (this.revista) {
                     this.editMode = true;
                     this.fillForm(this.revista);
@@ -162,17 +220,29 @@ export default {
             this.form.titulo            = revista.titulo;
             this.form.fecha_publicacion = revista.fecha_publicacion;
             this.form.descripcion       = revista.descripcion || '';
+            this.form.publicada         = revista.publicada ?? true;
+            this.form.cierre_columnas   = revista.cierre_columnas || '';
+            this.form.convocados        = (revista.convocados || []).map(c => c.id);
             this.currentPortada         = revista.portada || null;
             this.newPortadaPreview      = null;
             this.portadaFile            = null;
         },
 
         resetForm() {
-            this.form = { titulo: '', fecha_publicacion: '', descripcion: '' };
+            this.form = { titulo: '', fecha_publicacion: '', descripcion: '', publicada: true, cierre_columnas: '', convocados: [] };
             this.portadaFile       = null;
             this.newPortadaPreview = null;
             this.currentPortada    = null;
             this.errors            = {};
+        },
+
+        async cargarColumnistas() {
+            try {
+                const { data } = await axios.get('/api/columnistas-list');
+                this.columnistas = data;
+            } catch (error) {
+                console.error('Error al cargar columnistas:', error);
+            }
         },
 
         handlePortadaUpload(event) {
@@ -206,6 +276,10 @@ export default {
                 formData.append('fecha_publicacion', this.form.fecha_publicacion);
                 if (this.form.descripcion) formData.append('descripcion', this.form.descripcion);
                 if (this.portadaFile)      formData.append('portada', this.portadaFile);
+                formData.append('publicada', this.form.publicada ? '1' : '0');
+                formData.append('cierre_columnas', this.form.cierre_columnas || '');
+                formData.append('convocados_enviado', '1');
+                this.form.convocados.forEach(id => formData.append('convocados[]', id));
 
                 let response;
                 if (this.editMode) {

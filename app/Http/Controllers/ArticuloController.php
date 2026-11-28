@@ -27,8 +27,8 @@ class ArticuloController extends Controller
     public function showArticulo($slug)
     {
 
-        $articulo = Articulo::where('slug', $slug)->with(['revista', 'columnista'])->first();
-        $articulos = Articulo::with(['revista', 'columnista'])->inRandomOrder()->limit(8)->get();
+        $articulo = Articulo::publicadas()->where('slug', $slug)->with(['revista', 'columnista'])->firstOrFail();
+        $articulos = Articulo::publicadas()->with(['revista', 'columnista'])->inRandomOrder()->limit(8)->get();
 
 
         return view('inicio.articulo', compact('articulo', 'articulos'));
@@ -36,7 +36,7 @@ class ArticuloController extends Controller
 
     public function showColumnas()
     {
-        $columnas = Articulo::with(['revista', 'columnista'])->inRandomOrder()->get();
+        $columnas = Articulo::publicadas()->with(['revista', 'columnista'])->inRandomOrder()->get();
 
         return view('inicio.columnas', compact('columnas'));
     }
@@ -44,7 +44,7 @@ class ArticuloController extends Controller
     public function showColumnista($id)
     {
         $columnista = Columnista::findOrFail($id);
-        $articulos = Articulo::with('revista')
+        $articulos = Articulo::publicadas()->with('revista')
             ->where('columnista_id', $id)
             ->orderByDesc('created_at')
             ->get();
@@ -80,7 +80,9 @@ class ArticuloController extends Controller
             'columnista_id' => 'required|exists:columnistas,id',
         ]);
         $articulo = new Articulo($request->all());
-        $articulo->slug = Str::slug($request->titulo);
+        $articulo->slug = Articulo::slugUnico($request->titulo);
+        $articulo->estado = Articulo::APROBADA;
+        $articulo->aprobada_at = now();
 
         if ($request->hasFile('imagen_autor')) {
             $path = $request->file('imagen_autor')->store('public/imagenes_autores'); // Guarda la imagen en storage/app/public/imagenes_autores

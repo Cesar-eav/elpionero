@@ -141,18 +141,7 @@ section h2 { font-size: clamp(1.7rem, 4.2vw, 2.5rem); font-weight: 800; font-str
 </head>
 
 <body>
-<div class="topbar">
-  <div class="wrap">
-    <a class="brand" href="{{ route('paseo.index') }}"><img src="{{ asset('logo_cuidemoselpaseo.jpeg') }}" alt="Movimiento Cuidemos el Paseo Wheelwright" width="44" height="44"><span class="full">← El paseo</span></a>
-    <nav class="topnav" aria-label="Partes del manifiesto">
-      <a href="#que-es">Qué es</a>
-      <a href="#no-aceptamos">Lo que no aceptamos</a>
-      <a href="#soluciones">Hacia dónde</a>
-      <a href="#compromiso">Nuestro compromiso</a>
-      <a href="{{ route('paseo.propuesta') }}">Propuesta →</a>
-    </nav>
-  </div>
-</div>
+@include('paseo.partials.topbar', ['actual' => 'manifiesto', 'secciones' => [['que-es', 'Qué es el Paseo'], ['no-aceptamos', 'Lo que no aceptamos'], ['soluciones', 'Hacia dónde'], ['compromiso', 'Nuestro compromiso']]])
 
 <header class="hero" id="top">
   <div class="wrap">
@@ -315,28 +304,6 @@ section h2 { font-size: clamp(1.7rem, 4.2vw, 2.5rem); font-weight: 800; font-str
   });
 })();
 
-// Marca en la barra la parte visible
-(function () {
-  var nav = document.querySelector('.topnav');
-  var links = document.querySelectorAll('.topnav a[href^="#"]');
-  if (!('IntersectionObserver' in window)) return;
-  var obs = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      links.forEach(function (a) {
-        var on = a.getAttribute('href') === '#' + e.target.id;
-        a.setAttribute('aria-current', on ? 'true' : 'false');
-        if (on && nav.scrollWidth > nav.clientWidth) {
-          nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2 - nav.offsetLeft;
-        }
-      });
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  links.forEach(function (a) {
-    var s = document.querySelector(a.getAttribute('href'));
-    if (s) obs.observe(s);
-  });
-})();
 </script>
 
 @include('paseo.partials.contacto-flotante')

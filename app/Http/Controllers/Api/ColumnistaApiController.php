@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Columnista;
+use App\Support\Columnistas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,7 +15,7 @@ class ColumnistaApiController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Columnista::query();
+        $query = Columnista::with('user:id,email,email_verified_at');
 
         // Filtros opcionales
         if ($request->has('search')) {
@@ -28,6 +29,7 @@ class ColumnistaApiController extends Controller
         // Paginación
         $perPage = $request->get('per_page', 15);
         $columnistas = $query->latest()->paginate($perPage);
+        $columnistas->getCollection()->each(fn (Columnista $c) => $c->setAttribute('estado_cuenta', Columnistas::estadoCuenta($c)));
 
         return response()->json($columnistas);
     }
@@ -150,5 +152,13 @@ class ColumnistaApiController extends Controller
         }
 
         return response()->json($images);
+    }
+
+    /** Crea la cuenta (si no tiene) y le manda por correo el enlace para entrar. También sirve para reenviar. */
+    public function invitar(Columnista $columnista)
+    {
+        Columnistas::invitar($columnista);
+
+        return response()->json(['message' => "Invitación enviada a {$columnista->email}"]);
     }
 }

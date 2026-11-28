@@ -50,9 +50,15 @@
                     >
                         {{ revista.titulo }}
                     </a>
+                    <span
+                        v-if="!revista.publicada"
+                        class="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-800 border-amber-300"
+                    >En preparación</span>
                     <p class="text-sm text-gray-500">
                         Fecha: {{ formatDate(revista.fecha_publicacion) }} |
                         Artículos: {{ revista.articulos_count || 0 }}
+                        <template v-if="revista.convocados_count"> | Convocados: {{ revista.convocados_count }}</template>
+                        <template v-if="revista.cierre_columnas && !revista.publicada"> | Cierre: {{ formatDate(revista.cierre_columnas) }}</template>
                     </p>
                 </div>
                 <div class="flex gap-2">

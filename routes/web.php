@@ -17,6 +17,9 @@ use App\Http\Controllers\PdfTrackingController;
 use App\Http\Controllers\AtractivoController;
 use App\Http\Controllers\DenunciaController;
 use App\Http\Controllers\PaseoContactoController;
+use App\Http\Controllers\SolicitudColumnistaController;
+use App\Http\Controllers\InvitacionController;
+use App\Http\Controllers\EscribirController;
 
 
 
@@ -37,10 +40,6 @@ Route::get('/gracias-aporte', function () {
 Route::get('/nosotros', [InicioController::class, 'nosotros'])->name('nosotros');
 
 Route::get('/buscar', [BusquedaController::class, 'buscar'])->name('buscar');
-
-Route::get('/limpiador-correos', function () {
-    return view('limpiador-correos');
-})->name('limpiador.correos');
 
 // Sección especial Paseo
 Route::get('/cuidemoselpaseo', function () {
@@ -67,6 +66,15 @@ Route::get('/cuidemoselpaseo/documentos', function () {
 Route::get('/cuidemoselpaseo/propuesta', function () {
     return view('paseo.propuesta', ['puntos' => require resource_path('data/paseo-propuesta.php')]);
 })->name('paseo.propuesta');
+
+// Mapa de quién es dueño y quién administra cada tramo del borde: fichas en resources/data/paseo-mapa.php y
+// geometrías en paseo-mapa.geojson (se incrustan en la página, sin archivos que subir por FTP)
+Route::get('/cuidemoselpaseo/mapa', function () {
+    return view('paseo.mapa', [
+        'mapa' => require resource_path('data/paseo-mapa.php'),
+        'geojson' => json_decode(file_get_contents(resource_path('data/paseo-mapa.geojson')), true),
+    ]);
+})->name('paseo.mapa');
 
 // Galería del Paseo: los textos están en resources/data/paseo-galeria.php y la fecha sale del nombre de cada foto
 Route::get('/cuidemoselpaseo/galeria', function () {
@@ -170,7 +178,6 @@ Route::get('/denuncia/gracias', [DenunciaController::class, 'gracias'])->name('d
 Route::get('/contacto', [ContactoController::class, 'mostrarFormulario'])->name('contacto.formulario');
 Route::post('/contacto', [ContactoController::class, 'enviarFormulario'])->name('contacto.enviar');
 
-Route::get('/suscriptores', [ContactoController::class, 'listarContactos'])->name('contactos.listar');
 
 Route::get('articulo/{slug}',[ArticuloController::class, 'showArticulo'])->name('inicio.articulo');
 Route::get('/columnas',[ArticuloController::class, 'showColumnas'])->name('inicio.columnas');
@@ -189,10 +196,43 @@ Route::get('/gps-buscar', [AtractivoController::class, 'gpsBuscar'])->name('gps-
 
 
 
+// «Quiero escribir»: formulario corto (botón en /columnas y en el footer); llega al panel y por Telegram
+Route::post('/quiero-escribir', [SolicitudColumnistaController::class, 'store'])
+    ->middleware('throttle:5,10')
+    ->name('quiero-escribir');
+
+// Enlace de bienvenida que llega por correo al crear la cuenta de columnista: define su contraseña
+Route::middleware('guest')->group(function () {
+    Route::get('/bienvenida/{token}', [InvitacionController::class, 'create'])->name('bienvenida');
+    Route::post('/bienvenida', [InvitacionController::class, 'store'])->middleware('throttle:10,1')->name('bienvenida.store');
+});
+
+// Área del columnista: escribe sus columnas y las envía a revisión
+Route::middleware(['auth', 'columnista'])->prefix('escribir')->name('escribir.')->group(function () {
+    Route::get('/', [EscribirController::class, 'index'])->name('index');
+    Route::get('/perfil', [EscribirController::class, 'perfil'])->name('perfil');
+    Route::put('/perfil', [EscribirController::class, 'actualizarPerfil'])->name('perfil.update');
+    Route::get('/nueva', [EscribirController::class, 'create'])->name('create');
+    Route::post('/', [EscribirController::class, 'store'])->name('store');
+    Route::get('/{articulo}', [EscribirController::class, 'show'])->name('show');
+    Route::get('/{articulo}/editar', [EscribirController::class, 'edit'])->name('edit');
+    Route::put('/{articulo}', [EscribirController::class, 'update'])->name('update');
+    Route::post('/{articulo}/enviar', [EscribirController::class, 'enviar'])->name('enviar');
+    Route::delete('/{articulo}', [EscribirController::class, 'destroy'])->name('destroy');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Panel del equipo: solo rol admin
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/limpiador-correos', function () {
+        return view('limpiador-correos');
+    })->name('limpiador.correos');
+    Route::get('/suscriptores', [ContactoController::class, 'listarContactos'])->name('contactos.listar');
     Route::get('/admin/suscriptores', [NewsletterController::class, 'index'])->name('newsletter.index');
     Route::resource('articulos', ArticuloController::class);
     Route::resource('revistas', RevistaController::class);

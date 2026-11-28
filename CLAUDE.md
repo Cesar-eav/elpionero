@@ -53,9 +53,10 @@ content: [
 
 | Modelo | Tabla | Campos destacados | Relaciones |
 |---|---|---|---|
-| `Revista` | revistas | titulo, slug, fecha_publicacion, descripcion, portada | hasMany(Articulo) |
-| `Articulo` | articulos | revista_id, columnista_id, titulo, slug, contenido | belongsTo(Revista), belongsTo(Columnista) |
-| `Columnista` | columnistas | nombre, email, foto, bio, participa_proximo_numero | hasMany(Articulo) |
+| `Revista` | revistas | titulo, slug, fecha_publicacion, descripcion (= tema del número), portada, **publicada**, **cierre_columnas** | hasMany(Articulo), belongsToMany(Columnista) `convocados` |
+| `Articulo` | articulos | revista_id (**null = tema libre**), columnista_id, titulo, slug, contenido, **estado**, nota_editor, enviada_at, aprobada_at | belongsTo(Revista), belongsTo(Columnista) |
+| `Columnista` | columnistas | **user_id**, nombre, email, foto, bio, participa_proximo_numero | hasMany(Articulo), belongsTo(User), belongsToMany(Revista) `convocatorias` |
+| `SolicitudColumnista` | solicitudes_columnista | nombre, correo, whatsapp, sobre_mi, tema_propuesto, estado (pendiente/contactada/aceptada/descartada), columnista_id | belongsTo(Columnista) |
 | `Editorial` | editorials | revista_id, titulo, slug, contenido | belongsTo(Revista) |
 | `Entrevista` | entrevistas | titulo, slug, entrevistado, cargo, contenido, imagen, imagen_desktop, fecha_publicacion | — |
 | `CableATierra` | cable_a_tierra | titulo, slug, autor (nombres unidos, derivado), **autores** (json `[{nombre, foto}]`), resumen, contenido, imagen, imagen_desktop, **video_youtube**, fecha_publicacion | — |
@@ -66,7 +67,7 @@ content: [
 | `Suscriptor` | suscriptores | email (unique) | — |
 | `Contacto` | contactos | nombre, apellido, correo, telefono, motivo | — |
 | `PdfTracking` | pdf_tracking | pdf_name, action, ip_address, user_agent, referer | — |
-| `User` | users | name, email, password | — |
+| `User` | users | name, email, password, **rol** (`admin` \| `columnista`) | hasOne(Columnista) |
 
 ---
 
@@ -91,7 +92,10 @@ GET  /denuncias/{denuncia}      DenunciaController@show
 GET  /buscar                    BusquedaController@buscar
 POST /newsletter                NewsletterController@subscribe
 GET  /pdf/{pdfName}/{action}    PdfTrackingController@track
-GET  /dashboard-vue/{any?}      → dashboard-vue.blade.php (SPA Vue)
+GET  /dashboard-vue/{any?}      → dashboard-vue.blade.php (SPA Vue) — solo rol admin
+POST /quiero-escribir           SolicitudColumnistaController@store (throttle 5/10 min)
+GET  /bienvenida/{token}        InvitacionController (define contraseña desde el correo de invitación)
+     /escribir/...              EscribirController — área del columnista (ver «Columnistas» abajo)
 ```
 
 ---
@@ -114,7 +118,12 @@ Cada recurso tiene: `GET /`, `POST /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`
 /api/denuncias/{id}/aprobar         POST
 /api/denuncias/{id}/rechazar        POST
 /api/categorias
+/api/articulos/{id}/aprobar|devolver  POST
+/api/columnistas/{id}/invitar       POST
+/api/solicitudes-columnista         (+ PUT /{id}, POST /{id}/invitar, DELETE /{id})
 ```
+
+> **Toda `/api/*` exige sesión web + rol admin** (`Route::middleware(['web', 'auth', 'admin'])` en `routes/api.php`). Sin login → 401; columnista → 403. Ninguna vista pública ni Pindoor la usa. Endpoints nuevos van **dentro** de ese grupo.
 
 > **IMPORTANTE:** Rutas específicas como `/upload-imagen` deben definirse **antes** del wildcard `/{cableATierra}` en el grupo, o Laravel las intercepta como un ID de recurso y devuelve 405.
 
@@ -124,9 +133,10 @@ Cada recurso tiene: `GET /`, `POST /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`
 
 | Controlador | Métodos especiales |
 |---|---|
-| `RevistaApiController` | CRUD estándar |
-| `ArticuloApiController` | CRUD estándar |
-| `ColumnistaApiController` | + `getAvailableImages()` |
+| `RevistaApiController` | CRUD + `publicada`, `cierre_columnas`, sincroniza `convocados[]` (solo si llega `convocados_enviado=1`) y avisa por correo a los nuevos |
+| `ArticuloApiController` | CRUD (lo del admin queda `aprobada`; sin `estado` en el filtro oculta borradores) + `aprobar()`, `devolver()` con correo al columnista |
+| `ColumnistaApiController` | + `getAvailableImages()`, `invitar()`, `estado_cuenta` en el listado |
+| `SolicitudColumnistaApiController` | index, update (estado/correo), `invitar()`, destroy |
 | `EditorialApiController` | CRUD estándar |
 | `NoticiaApiController` | CRUD estándar |
 | `EntrevistaApiController` | CRUD estándar |
@@ -154,6 +164,7 @@ El dashboard admin es una SPA Vue servida desde `/dashboard-vue`. Vue Router man
 | `CableATierraManager.vue` + `CableATierraForm.vue` | CRUD Cable a Tierra |
 | `AtractivosManager.vue` + `AtractivosForm.vue` | CRUD atractivos con GPS |
 | `DenunciasManager.vue` | Gestión de denuncias (aprobar/rechazar) |
+| `SolicitudesManager.vue` | «Quieren escribir»: solicitudes y botón «Crear cuenta e invitar» |
 | `CategoriaForm.vue` | Crear categorías |
 
 ### CableATierraForm.vue — arquitectura especial
@@ -248,6 +259,20 @@ php artisan route:clear
 | Denuncias | `/denuncias` | Denuncias ciudadanas |
 | Juegos | `/juegos` | Trivia, Wordle, Crucigrama |
 | Búsqueda | `/buscar` | Búsqueda en todos los contenidos |
+
+---
+
+## Columnistas: escriben y envían a revisión
+
+- **Sin registro abierto** (`/register` eliminado). Botón «Quiero escribir» (`<x-quiero-escribir>`, en `/columnas` y footer) → `solicitudes_columnista` + aviso por Telegram (`App\Support\Telegram`). El equipo contacta y crea la cuenta desde el panel.
+- **Invitación**: `App\Support\Columnistas::invitar()` crea el `User` (rol columnista), lo vincula al `Columnista` y manda `InvitacionColumnista` con enlace `/bienvenida/{token}` (broker `invitaciones`, 7 días). Al definir contraseña se marca `email_verified_at` (= «activo»).
+- **Roles**: middlewares `admin` (`EsAdmin`) y `columnista` (`EsColumnista`, exige ficha de columnista vinculada). `User::inicio()` decide adónde va tras el login.
+- **Estados** (`Articulo::BORRADOR|ENVIADA|APROBADA|DEVUELTA`): el autor edita solo `borrador`/`devuelta` (`ArticuloPolicy`). Enviar avisa por Telegram; aprobar/devolver avisa por correo (`ColumnaAprobada`/`ColumnaDevuelta`).
+- **Publicación**: `Articulo::publicadas()` = aprobada y (tema libre **o** revista `publicada`). **Toda lectura pública de columnas debe usar ese scope**; revistas públicas con `Revista::publicadas()`.
+- **Convocatoria**: pivot `columnista_revista`. El columnista solo puede elegir revistas `abiertas()` (sin publicar y antes de `cierre_columnas`) a las que fue convocado; al editar conserva la que ya tenía.
+- **HTML**: el contenido se limpia al guardar con `App\Support\ContenidoSeguro::limpiar()` (symfony/html-sanitizer), tanto en `/escribir` como en la API.
+- **Correos**: plantilla propia en castellano `emails/columnista` (base `App\Notifications\CorreoColumnista`), sin cola. **Producción necesita SMTP real** en `.env` (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`).
+- Tests: `SeguridadPanelTest`, `QuieroEscribirTest`, `InvitacionColumnistaTest`, `EscribirTest`, `PublicacionColumnasTest`, `RevisionColumnasTest`. `phpunit.xml` usa SQLite en memoria (nunca la base real).
 
 ---
 

@@ -120,21 +120,7 @@
 </head>
 
 <body>
-<div class="topbar">
-  <div class="wrap">
-    <a class="brand" href="{{ route('paseo.index') }}"><img src="{{ asset('logo_cuidemoselpaseo.jpeg') }}" alt="Movimiento Cuidemos el Paseo Wheelwright" width="44" height="44"><span class="full">← El paseo</span></a>
-    <nav class="topnav" aria-label="Partes de la propuesta">
-      <a href="#problema">El problema</a>
-      <a href="#como-funciona">Cómo funciona</a>
-      <a href="#razones">8 razones</a>
-      <a href="#comparacion">Hoy y mañana</a>
-      <a href="#pedimos">Qué pedimos</a>
-      <a href="#preguntas">Preguntas</a>
-      <a href="#glosario">Glosario</a>
-      <a class="otra" href="{{ route('paseo.documentos') }}">Documentos →</a>
-    </nav>
-  </div>
-</div>
+@include('paseo.partials.topbar', ['actual' => 'propuesta', 'secciones' => [['problema', 'El problema'], ['como-funciona', 'Cómo funciona el parque'], ['razones', 'Ocho razones'], ['comparacion', 'Hoy y con la propuesta'], ['pedimos', 'Qué pedimos'], ['preguntas', 'Preguntas difíciles'], ['glosario', 'Glosario']]])
 
 <header class="hero" id="top" style="--hero: url('{{ asset('cuidemos_el_paseo/drone/banner/fondo-1.webp') }}'); --hero-m: url('{{ asset('cuidemos_el_paseo/drone/banner/fondo-1-movil.webp') }}')">
   <div class="wrap">
@@ -398,7 +384,7 @@
         <summary>¿Quién es el dueño del Paseo?</summary>
         <div>
           <p>Ahora sabemos más. Según <a href="{{ route('paseo.documentos') }}#doc-ord-4614">Bienes Nacionales</a>, el Paseo está en la franja de <x-paseo.termino id="terreno-playa">terreno de playa</x-paseo.termino> del <x-paseo.termino id="fisco">Fisco</x-paseo.termino>, que no se puede vender y que solo administra la <x-paseo.termino id="subsecretaria-ffaa">Subsecretaría para las Fuerzas Armadas</x-paseo.termino>, mediante <x-paseo.termino id="concesion-maritima">concesiones marítimas</x-paseo.termino>.</p>
-          <p>Lo que falta saber es a nombre de quién está la concesión de la franja del Paseo, desde cuándo y por cuánto tiempo. En 2004 la EPV acordó pedir el sector en <x-paseo.termino id="comodato">comodato</x-paseo.termino> por 90 años, y en 2025 la DOP dijo que está bajo tuición municipal. Esa respuesta define por dónde se suma el Paseo al parque.</p>
+          <p>Lo que falta saber es a nombre de quién está la concesión de la franja del Paseo, desde cuándo y por cuánto tiempo. En 2004 la EPV acordó pedir el sector en <x-paseo.termino id="comodato">comodato</x-paseo.termino> por 90 años, y en 2025 la DOP dijo que está bajo tuición municipal. Esa respuesta define por dónde se suma el Paseo al parque. Lo que sabemos hasta ahora, tramo por tramo, está en el <a href="{{ route('paseo.mapa') }}">mapa del borde</a>.</p>
         </div>
       </details>
     </div>

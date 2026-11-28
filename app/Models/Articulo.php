@@ -2,18 +2,30 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 use LakM\Commenter\Concerns\Commentable;
 use LakM\Commenter\Contracts\CommentableContract;
 
-
+/**
+ * Columna. Ciclo: borrador → enviada → aprobada | devuelta (vuelve a editarse y reenviarse).
+ * Una columna sin revista es de tema libre: se publica al aprobarse. Una de revista se ve
+ * cuando además la revista está publicada.
+ */
 class Articulo extends Model implements CommentableContract
 {
     use HasFactory;
     use Commentable;
     private $guestMode = true;
+
+    public const BORRADOR = 'borrador';
+    public const ENVIADA = 'enviada';
+    public const APROBADA = 'aprobada';
+    public const DEVUELTA = 'devuelta';
+    public const ESTADOS = [self::BORRADOR, self::ENVIADA, self::APROBADA, self::DEVUELTA];
 
     protected $fillable = [
         'revista_id',
@@ -21,6 +33,11 @@ class Articulo extends Model implements CommentableContract
         'slug',
         'contenido',
         'columnista_id'
+    ];
+
+    protected $casts = [
+        'enviada_at' => 'datetime',
+        'aprobada_at' => 'datetime',
     ];
 
     /**
@@ -36,5 +53,32 @@ class Articulo extends Model implements CommentableContract
     public function columnista()
     {
         return $this->belongsTo(Columnista::class);
+    }
+
+    /** Lo que se ve en el sitio público */
+    public function scopePublicadas(Builder $query): Builder
+    {
+        return $query->where('articulos.estado', self::APROBADA)
+            ->where(fn ($q) => $q->whereNull('articulos.revista_id')
+                ->orWhereHas('revista', fn ($r) => $r->where('publicada', true)));
+    }
+
+    public function esEditablePorAutor(): bool
+    {
+        return in_array($this->estado, [self::BORRADOR, self::DEVUELTA], true);
+    }
+
+    /** Slug único: agrega -2, -3… si ya existe otro con el mismo */
+    public static function slugUnico(string $titulo, ?int $ignorarId = null): string
+    {
+        $base = Str::slug($titulo) ?: 'columna';
+        $slug = $base;
+        $n = 2;
+
+        while (static::where('slug', $slug)->when($ignorarId, fn ($q) => $q->where('id', '!=', $ignorarId))->exists()) {
+            $slug = $base . '-' . $n++;
+        }
+
+        return $slug;
     }
 }

@@ -87,6 +87,10 @@
 
         <!-- Información adicional -->
         <div class="text-sm mt-6 md:mt-0 font-light text-center md:text-right">
+            <div class="mb-4">
+                <p class="text-gray-300 mb-2">¿Te gustaría escribir una columna?</p>
+                <x-quiero-escribir />
+            </div>
             <p class="text-gray-300">&copy; {{ date('Y') }} El Pionero de Valparaíso</p>
             <p class="text-gray-400">Todos los derechos reservados</p>
             <p class="text-gray-400 mt-2">Proyecto hermano:

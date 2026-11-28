@@ -87,7 +87,13 @@
 
                 <main class="w-full space-y-6 bg-gray-50 border border-gray-300 rounded-lg p-4 shadow-sm">
                     <div>
-                        <h2 class="text-xl font-semibold text-gray-800 border-b pb-2">Columnas de Opinión</h2>
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-2">
+                            <h2 class="text-xl font-semibold text-gray-800">Columnas de Opinión</h2>
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm text-gray-600 font-sans hidden md:inline">¿Tienes algo que decir sobre Valparaíso?</span>
+                                <x-quiero-escribir />
+                            </div>
+                        </div>
 @if ($columnas->isNotEmpty())
     <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 mt-4">
         @foreach ($columnas as $articulo)

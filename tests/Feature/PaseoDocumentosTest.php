@@ -31,7 +31,7 @@ class PaseoDocumentosTest extends TestCase
 
     public function test_cada_termino_de_las_paginas_tiene_su_entrada_en_el_glosario(): void
     {
-        foreach (['paseo.documentos', 'paseo.propuesta'] as $ruta) {
+        foreach (['paseo.documentos', 'paseo.propuesta', 'paseo.mapa'] as $ruta) {
             $html = $this->get(route($ruta))->assertOk()->getContent();
             preg_match_all('/data-term="([^"]+)"/', $html, $m);
 

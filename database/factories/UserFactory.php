@@ -41,4 +41,10 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /** Cuenta del equipo: entra al panel Vue */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => ['rol' => 'admin']);
+    }
 }

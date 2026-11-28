@@ -113,6 +113,17 @@
                         Columnistas
                     </router-link>
                     <router-link
+                        to="/dashboard-vue/solicitudes"
+                        :class="[
+                            'px-3 py-2 rounded-md text-sm font-medium',
+                            $route.path === '/dashboard-vue/solicitudes'
+                                ? 'bg-gray-900 text-white'
+                                : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                        ]"
+                    >
+                        Quieren escribir
+                    </router-link>
+                    <router-link
                         to="/dashboard-vue/atractivos"
                         :class="[
                             'px-3 py-2 rounded-md text-sm font-medium',

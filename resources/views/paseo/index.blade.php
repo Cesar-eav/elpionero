@@ -337,23 +337,7 @@ blockquote cite { display: block; margin-top: 6px; font-family: var(--f-body); f
 </head>
 
 <body>
-<div class="topbar">
-  <div class="wrap">
-    <a class="brand" href="#top"><img src="{{ asset('logo_cuidemoselpaseo.jpeg') }}" alt="Movimiento Cuidemos el Paseo Wheelwright" width="44" height="44"><span class="full">Cuidemos el Paseo Wheelwright</span></a>
-    <nav class="topnav" aria-label="Secciones">
-      <a href="#estado">Estado hoy</a>
-      <a href="#manifiesto">Manifiesto</a>
-      <a href="#cronograma">Cronograma</a>
-      <a href="#galeria">Galería</a>
-      <a href="#ideas">Ideas</a>
-      <a href="#mar">Mar</a>
-      <a href="#enlaces">Enlaces</a>
-      <a href="#nosotros">Quiénes somos</a>
-      <a href="#contacto">Contacto</a>
-      <a href="{{ route('paseo.documentos') }}">Documentos →</a>
-    </nav>
-  </div>
-</div>
+@include('paseo.partials.topbar', ['actual' => 'index', 'secciones' => [['estado', 'Estado hoy'], ['manifiesto', 'Manifiesto'], ['documentos', 'Documentos y propuesta'], ['cronograma', 'Cronograma'], ['galeria', 'Galería'], ['ideas', 'Ideas'], ['mar', 'Mar'], ['enlaces', 'Enlaces'], ['nosotros', 'Quiénes somos'], ['contacto', 'Contacto']]])
 
 <header class="hero" id="top">
   <div class="slides" role="img" aria-label="Fotos del Paseo Wheelwright y el borde costero de Valparaíso">
@@ -999,30 +983,6 @@ blockquote cite { display: block; margin-top: 6px; font-family: var(--f-body); f
   start();
 })();
 
-// Marca en la barra la sección visible
-(function () {
-  var nav = document.querySelector('.topnav');
-  // Solo los enlaces internos: el de Documentos lleva a otra página
-  var links = document.querySelectorAll('.topnav a[href^="#"]');
-  if (!('IntersectionObserver' in window)) return;
-  var obs = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      links.forEach(function (a) {
-        var on = a.getAttribute('href') === '#' + e.target.id;
-        a.setAttribute('aria-current', on ? 'true' : 'false');
-        // Desplaza solo la barra en horizontal; scrollIntoView movía la página en móviles
-        if (on && nav.scrollWidth > nav.clientWidth) {
-          nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2 - nav.offsetLeft;
-        }
-      });
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  links.forEach(function (a) {
-    var s = document.querySelector(a.getAttribute('href'));
-    if (s) obs.observe(s);
-  });
-})();
 </script>
 
 @include('paseo.partials.contacto-flotante')

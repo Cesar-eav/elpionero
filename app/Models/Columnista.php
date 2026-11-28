@@ -20,4 +20,22 @@ class Columnista extends Model
     {
         return $this->hasMany(\App\Models\Articulo::class);
     }
+
+    /** Cuenta con la que escribe en /escribir (null si aún no tiene acceso) */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** Revistas para las que fue convocado a escribir */
+    public function convocatorias()
+    {
+        return $this->belongsToMany(Revista::class)->withTimestamps();
+    }
+
+    /** Convocatorias en las que todavía puede enviar: revista sin publicar y cierre no vencido */
+    public function convocatoriasAbiertas()
+    {
+        return $this->convocatorias()->abiertas();
+    }
 }
