@@ -32,6 +32,13 @@ php artisan config:clear
 php artisan migrate
 ```
 
+### Producción / Deploy
+
+cPanel (cuenta `cla72254`), app en `~/elpionerodv` con `.git` siguiendo `origin/main`; `~/public_html` es symlink a `~/elpionerodv/public`. Deploy: `git push` y en el terminal de cPanel `~/elpionerodv/scripts/deploy.sh` (`--simular` para ver qué haría). Detalle, lo que no viaja con git y pendientes en `docs/DEPLOY.md`.
+
+- `storage/app/public` (imágenes y PDFs subidos) y `public/cuidemos_el_paseo/` **no se versionan**: viven en el servidor. No volver a agregarlos a git.
+- Composer en el servidor: `php ~/composer.phar`; Node 20 en `/opt/alt/alt-nodejs20/root/usr/bin` (el build se compila allá).
+
 ### CRÍTICO: Tailwind + Vue
 
 `tailwind.config.js` **debe** incluir `./resources/js/**/*.vue` en el array `content`, de lo contrario las clases usadas solo en componentes Vue son purgadas del CSS de producción.
@@ -212,8 +219,8 @@ resources/views/
 - Amarillo: `#eba81d`
 - Hover rojo: `#d94439`
 
-### Redirección post-registro
-`RegisteredUserController` redirige a `/dashboard-vue` directamente (no `route('dashboard')`, que no existe).
+### Sin registro abierto
+No hay `/register`: las cuentas de columnistas se crean por invitación (ver «Columnistas») y el admin entra por `/login`.
 
 ### PDF especial
 `revista-detalle.blade.php` tiene el link de descarga del PDF hardcodeado para el slug `especial-paseo-wheelwright-entre-el-potencial-y-el-olvido`. No hay campo `pdf_url` en la base de datos (es una sola edición especial).
