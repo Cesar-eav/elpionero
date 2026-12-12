@@ -7,11 +7,15 @@ use App\Models\Columnista;
 use App\Models\Revista;
 use App\Notifications\ConvocatoriaRevista;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class RevistaApiController extends Controller
 {
+    private const PDF_MAXIMO_MB = 40;
+
     public function index(Request $request)
     {
         $query = Revista::withCount(['articulos', 'convocados'])->with('convocados:id');
@@ -32,17 +36,7 @@ class RevistaApiController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'titulo'             => 'required|string|max:255|unique:revistas',
-            'fecha_publicacion'  => 'required|date',
-            'descripcion'        => 'nullable|string',
-            'portada'            => 'nullable|image|max:4096',
-            'publicada'          => 'sometimes|boolean',
-            'cierre_columnas'    => 'nullable|date',
-            'convocados'         => 'sometimes|array',
-            'convocados.*'       => 'integer|exists:columnistas,id',
-        ]);
-        unset($validated['convocados']);
+        $validated = $this->validar($request);
 
         $revista = new Revista($validated);
         $revista->slug = Str::slug($validated['titulo']);
@@ -51,6 +45,7 @@ class RevistaApiController extends Controller
             $revista->portada = $request->file('portada')->store('portadas', 'public');
         }
 
+        $this->guardarPdf($request, $revista);
         $revista->save();
         $this->sincronizarConvocados($request, $revista);
         $revista->loadCount(['articulos', 'convocados'])->load('convocados:id');
@@ -66,20 +61,12 @@ class RevistaApiController extends Controller
 
     public function update(Request $request, Revista $revista)
     {
-        $validated = $request->validate([
-            'titulo'             => 'required|string|max:255|unique:revistas,titulo,' . $revista->id,
-            'fecha_publicacion'  => 'required|date',
-            'descripcion'        => 'nullable|string',
-            'portada'            => 'nullable|image|max:4096',
-            'publicada'          => 'sometimes|boolean',
-            'cierre_columnas'    => 'nullable|date',
-            'convocados'         => 'sometimes|array',
-            'convocados.*'       => 'integer|exists:columnistas,id',
-        ]);
-        unset($validated['convocados']);
+        $validated = $this->validar($request, $revista);
 
         $revista->fill($validated);
-        $revista->slug = Str::slug($validated['titulo']);
+        if ($revista->isDirty('titulo')) { // sin cambio de título, el enlace se mantiene
+            $revista->slug = Str::slug($validated['titulo']);
+        }
 
         if ($request->hasFile('portada')) {
             if ($revista->portada) {
@@ -88,6 +75,7 @@ class RevistaApiController extends Controller
             $revista->portada = $request->file('portada')->store('portadas', 'public');
         }
 
+        $this->guardarPdf($request, $revista);
         $revista->save();
         $this->sincronizarConvocados($request, $revista);
         $revista->loadCount(['articulos', 'convocados'])->load('convocados:id');
@@ -103,6 +91,68 @@ class RevistaApiController extends Controller
         $revista->delete();
 
         return response()->json(['message' => 'Revista eliminada exitosamente']);
+    }
+
+    /** PDF que ya están en el servidor (para elegir uno) y cuánto permite subir el hosting */
+    public function pdfs()
+    {
+        $archivos = collect(Storage::disk('public')->files('Ediciones'))
+            ->map(fn ($ruta) => basename($ruta))
+            ->filter(fn ($nombre) => Str::endsWith(Str::lower($nombre), '.pdf'))
+            ->values();
+
+        return response()->json(['archivos' => $archivos, 'maximo_mb' => $this->maximoMb()]);
+    }
+
+    private function maximoMb(): int
+    {
+        return (int) min(self::PDF_MAXIMO_MB, UploadedFile::getMaxFilesize() / 1024 / 1024);
+    }
+
+    private function validar(Request $request, ?Revista $revista = null): array
+    {
+        $datos = $request->validate([
+            'titulo'             => ['required', 'string', 'max:255', Rule::unique('revistas', 'titulo')->ignore($revista?->id)],
+            'numero'             => ['nullable', 'integer', 'min:1', 'max:9999', Rule::unique('revistas', 'numero')->ignore($revista?->id)],
+            'edicion'            => 'nullable|string|max:40',
+            'tema_id'            => 'nullable|exists:temas,id',
+            'fecha_publicacion'  => 'required|date',
+            'descripcion'        => 'nullable|string',
+            'portada'            => 'nullable|image|max:4096',
+            'pdf'                => ['nullable', 'string', 'max:255', function ($campo, $valor, $falla) {
+                if ($valor !== basename($valor) || ! Storage::disk('public')->exists("Ediciones/{$valor}")) {
+                    $falla('Ese PDF ya no está en el servidor.');
+                }
+            }],
+            'pdf_archivo'        => 'nullable|file|mimes:pdf|max:' . self::PDF_MAXIMO_MB * 1024,
+            'publicada'          => 'sometimes|boolean',
+            'cierre_columnas'    => 'nullable|date',
+            'convocados'         => 'sometimes|array',
+            'convocados.*'       => 'integer|exists:columnistas,id',
+        ], [
+            'numero.unique' => 'Ya hay una revista con ese número.',
+            'pdf_archivo.uploaded' => "El PDF no se pudo subir: el servidor acepta hasta {$this->maximoMb()} MB. Súbelo a Ediciones/ por cPanel y elígelo en la lista.",
+            'pdf_archivo.mimes' => 'El archivo tiene que ser un PDF.',
+        ]);
+        unset($datos['convocados'], $datos['pdf_archivo']);
+
+        return $datos;
+    }
+
+    /** Guarda el PDF en Ediciones/ con su nombre legible. Los anteriores no se borran: pueden estar enlazados. */
+    private function guardarPdf(Request $request, Revista $revista): void
+    {
+        if (! $archivo = $request->file('pdf_archivo')) {
+            return;
+        }
+
+        $base = Str::slug(pathinfo($archivo->getClientOriginalName(), PATHINFO_FILENAME), '_') ?: 'revista';
+        for ($nombre = "{$base}.pdf", $i = 2; Storage::disk('public')->exists("Ediciones/{$nombre}"); $i++) {
+            $nombre = "{$base}_{$i}.pdf";
+        }
+
+        $archivo->storeAs('Ediciones', $nombre, 'public');
+        $revista->pdf = $nombre;
     }
 
     /**

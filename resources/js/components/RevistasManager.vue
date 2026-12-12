@@ -240,7 +240,8 @@ export default {
 
         formatDate(date) {
             if (!date) return '';
-            return new Date(date).toLocaleDateString('es-ES', {
+            // Fecha sin hora: con «Z» implícita se mostraría el día anterior
+            return new Date(date.slice(0, 10) + 'T00:00:00').toLocaleDateString('es-CL', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric'

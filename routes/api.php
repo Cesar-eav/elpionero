@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\AtractivoApiController;
 use App\Http\Controllers\Api\CategoriaApiController;
 use App\Http\Controllers\Api\DenunciaApiController;
 use App\Http\Controllers\Api\SolicitudColumnistaApiController;
+use App\Http\Controllers\Api\TemaApiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -43,10 +44,20 @@ Route::prefix('articulos')->group(function () {
 // Rutas API para Revistas
 Route::prefix('revistas')->group(function () {
     Route::get('/', [RevistaApiController::class, 'index']);
+    Route::get('/pdfs', [RevistaApiController::class, 'pdfs']); // antes del comodín
     Route::get('/{revista}', [RevistaApiController::class, 'show']);
     Route::post('/', [RevistaApiController::class, 'store']);
     Route::put('/{revista}', [RevistaApiController::class, 'update']);
     Route::delete('/{revista}', [RevistaApiController::class, 'destroy']);
+});
+
+// Rutas API para Temas
+Route::prefix('temas')->group(function () {
+    Route::get('/', [TemaApiController::class, 'index']);
+    Route::post('/ordenar', [TemaApiController::class, 'ordenar']);
+    Route::post('/', [TemaApiController::class, 'store']);
+    Route::put('/{tema}', [TemaApiController::class, 'update']);
+    Route::delete('/{tema}', [TemaApiController::class, 'destroy']);
 });
 
 // Rutas API para Columnistas

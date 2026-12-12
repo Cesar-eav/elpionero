@@ -23,7 +23,7 @@
         <!-- Navigation Menu -->
         <nav class="bg-gray-800">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex space-x-4 py-3">
+                <div class="flex flex-wrap gap-x-2 gap-y-1 py-3">
                     <router-link
                         to="/dashboard-vue"
                         :class="[
@@ -100,6 +100,17 @@
                         ]"
                     >
                         Revistas
+                    </router-link>
+                    <router-link
+                        to="/dashboard-vue/temas"
+                        :class="[
+                            'px-3 py-2 rounded-md text-sm font-medium',
+                            $route.path === '/dashboard-vue/temas'
+                                ? 'bg-gray-900 text-white'
+                                : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                        ]"
+                    >
+                        Temas
                     </router-link>
                     <router-link
                         to="/dashboard-vue/columnistas"

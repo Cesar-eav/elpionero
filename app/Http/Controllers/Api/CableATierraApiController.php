@@ -148,6 +148,7 @@ class CableATierraApiController extends Controller
             'imagen' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048',
             'imagen_desktop' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048',
             'video_youtube' => 'nullable|string|max:500',
+            'tema_id' => 'nullable|exists:temas,id',
             'fecha_publicacion' => 'required|date',
             'publicado' => 'nullable|boolean',
         ];

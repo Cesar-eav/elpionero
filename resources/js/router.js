@@ -11,6 +11,7 @@ import ColumnistasShow from './components/ColumnistasShow.vue';
 import AtractivosManager from './components/AtractivosManager.vue';
 import DenunciasManager from './components/DenunciasManager.vue';
 import SolicitudesManager from './components/SolicitudesManager.vue';
+import TemasManager from './components/TemasManager.vue';
 
 const routes = [
     {
@@ -89,6 +90,14 @@ const routes = [
         component: CableATierraManager,
         meta: {
             title: 'Cable a Tierra'
+        }
+    },
+    {
+        path: '/dashboard-vue/temas',
+        name: 'temas',
+        component: TemasManager,
+        meta: {
+            title: 'Temas'
         }
     },
     {

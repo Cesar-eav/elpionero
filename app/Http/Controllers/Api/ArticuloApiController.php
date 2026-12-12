@@ -100,7 +100,9 @@ class ArticuloApiController extends Controller
 
         $articulo->fill($validated);
         $articulo->contenido = ContenidoSeguro::limpiar($validated['contenido']);
-        $articulo->slug = Articulo::slugUnico($validated['titulo'], $articulo->id);
+        if ($articulo->isDirty('titulo')) { // sin cambio de título, el enlace se mantiene
+            $articulo->slug = Articulo::slugUnico($validated['titulo'], $articulo->id);
+        }
         $articulo->save();
 
         // Cargar las relaciones para la respuesta
@@ -172,6 +174,7 @@ class ArticuloApiController extends Controller
             'titulo' => ['required', 'string', 'max:255', Rule::unique('articulos', 'titulo')->ignore($articulo?->id)],
             'contenido' => 'required|string',
             'columnista_id' => 'required|exists:columnistas,id',
+            'tema_id' => 'nullable|exists:temas,id',
         ]);
     }
 }

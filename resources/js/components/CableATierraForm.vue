@@ -124,6 +124,14 @@
                             class="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-[#fc5648] focus:border-transparent"/>
                     </div>
                     <div>
+                        <label for="cable-tema" class="text-[10px] font-black uppercase tracking-widest text-gray-400 block mb-2">Tema</label>
+                        <select id="cable-tema" v-model="form.tema_id"
+                            class="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-[#fc5648] focus:border-transparent">
+                            <option value="">Sin tema</option>
+                            <option v-for="tema in temas" :key="tema.id" :value="tema.id">{{ tema.nombre }}</option>
+                        </select>
+                    </div>
+                    <div>
                         <label class="text-[10px] font-black uppercase tracking-widest text-gray-400 block mb-2">Video YouTube</label>
                         <input v-model="form.video_youtube" type="text"
                             class="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-[#fc5648] focus:border-transparent"
@@ -413,7 +421,9 @@ export default {
                 video_youtube: '',
                 fecha_publicacion: new Date().toISOString().split('T')[0],
                 publicado: true,
+                tema_id: '',
             },
+            temas: [],
             slugEdited: false,
             imageFile: null,
             imagePreview: null,
@@ -569,6 +579,9 @@ export default {
         if (this.isEdit) {
             this.loadArticuloData();
         }
+        axios.get('/api/temas')
+            .then(({ data }) => { this.temas = data; })
+            .catch((error) => console.error('Error al cargar temas:', error));
     },
     methods: {
         initQuill() {
@@ -632,6 +645,7 @@ export default {
             this.form.video_youtube = this.articulo.video_youtube || '';
             this.form.fecha_publicacion = this.articulo.fecha_publicacion || new Date().toISOString().split('T')[0];
             this.form.publicado = this.articulo.publicado ?? true;
+            this.form.tema_id = this.articulo.tema_id ?? '';
             this.slugEdited = true;
 
             if (this.articulo.contenido) {
@@ -862,6 +876,7 @@ export default {
                 formData.append('video_youtube', this.form.video_youtube || '');
                 formData.append('fecha_publicacion', this.form.fecha_publicacion);
                 formData.append('publicado', this.form.publicado ? '1' : '0');
+                formData.append('tema_id', this.form.tema_id || '');
                 if (this.imageFile) formData.append('imagen', this.imageFile);
                 if (this.imageDesktopFile) formData.append('imagen_desktop', this.imageDesktopFile);
 

@@ -105,6 +105,20 @@
                                 {{ errors.revista_id[0] }}
                             </p>
                         </div>
+
+                        <!-- Tema -->
+                        <div>
+                            <label for="articulo-tema" class="block text-sm font-semibold text-gray-700 mb-2">Tema</label>
+                            <select
+                                id="articulo-tema"
+                                v-model="form.tema_id"
+                                class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-sm bg-white"
+                            >
+                                <option value="">{{ temaHeredado }}</option>
+                                <option v-for="tema in temas" :key="tema.id" :value="tema.id">{{ tema.nombre }}</option>
+                            </select>
+                            <p v-if="errors.tema_id" class="mt-1 text-sm text-red-600">{{ errors.tema_id[0] }}</p>
+                        </div>
                     </div>
 
                     <!-- Contenido -->
@@ -175,15 +189,27 @@ export default {
                 titulo: '',
                 contenido: '',
                 revista_id: '',
-                columnista_id: ''
+                columnista_id: '',
+                tema_id: ''
             },
             revistas: [],
             columnistas: [],
+            temas: [],
             errors: {},
             loading: false,
             editMode: false,
             quill: null
         };
+    },
+
+    computed: {
+        // Sin tema propio, la columna usa el de su revista
+        temaHeredado() {
+            if (!this.form.revista_id) return 'Sin tema';
+            const revista = this.revistas.find(r => r.id === this.form.revista_id);
+            const tema = this.temas.find(t => t.id === revista?.tema_id);
+            return tema ? `El de la revista (${tema.nombre})` : 'El de la revista';
+        }
     },
 
     watch: {
@@ -280,12 +306,14 @@ export default {
         },
         async loadSelects() {
             try {
-                const [revistasRes, columnistasRes] = await Promise.all([
+                const [revistasRes, columnistasRes, temasRes] = await Promise.all([
                     axios.get('/api/revistas-list'),
-                    axios.get('/api/columnistas-list')
+                    axios.get('/api/columnistas-list'),
+                    axios.get('/api/temas')
                 ]);
                 this.revistas = revistasRes.data;
                 this.columnistas = columnistasRes.data;
+                this.temas = temasRes.data;
             } catch (error) {
                 console.error('Error al cargar selects:', error);
                 alert('Error al cargar las listas de revistas y columnistas. Verifica la consola del navegador.');
@@ -297,6 +325,7 @@ export default {
             this.form.contenido = articulo.contenido;
             this.form.revista_id = articulo.revista_id ?? '';
             this.form.columnista_id = articulo.columnista_id;
+            this.form.tema_id = articulo.tema_id ?? '';
         },
 
         resetForm() {
@@ -304,7 +333,8 @@ export default {
                 titulo: '',
                 contenido: '',
                 revista_id: '',
-                columnista_id: ''
+                columnista_id: '',
+                tema_id: ''
             };
             this.errors = {};
 
@@ -323,7 +353,8 @@ export default {
                     titulo: this.form.titulo,
                     contenido: this.form.contenido,
                     revista_id: this.form.revista_id || null,
-                    columnista_id: this.form.columnista_id
+                    columnista_id: this.form.columnista_id,
+                    tema_id: this.form.tema_id || null
                 };
 
                 let response;
