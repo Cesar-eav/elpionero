@@ -33,7 +33,7 @@ Route::get('/img/{tamano}/{ruta}', ImagenController::class)
     ->where(['tamano' => '160|480|960|1600|social', 'ruta' => '.+'])
     ->name('imagen');
 
-Route::get('/proximos-numeros',[InicioController::class, 'proximosNumeros'])->name('proximos-numeros');
+Route::redirect('/proximos-numeros', '/revistas-lista', 301)->name('proximos-numeros');
 
 Route::get('/apoyanos', function () {
     return view('aportes');
@@ -104,6 +104,7 @@ Route::post('/trivia/reportar', [TriviaReportController::class, 'store'])->name(
 // Rutas de tracking de PDFs
 Route::get('/pdf/{pdfName}/{action}', [PdfTrackingController::class, 'track'])->name('pdf.track');
 
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/sitemap-noticias.xml', [SitemapController::class, 'noticias'])->name('sitemap.noticias');
 
 Route::get('/noticias',[NoticiaController::class, 'noticiasIndex'])->name('noticias.index');
@@ -128,8 +129,7 @@ Route::post('/denuncia', [DenunciaController::class, 'store'])->name('denuncia.s
 Route::get('/denuncia/gracias', [DenunciaController::class, 'gracias'])->name('denuncia.gracias');
 
 
-Route::get('/contacto', [ContactoController::class, 'mostrarFormulario'])->name('contacto.formulario');
-Route::post('/contacto', [ContactoController::class, 'enviarFormulario'])->name('contacto.enviar');
+Route::redirect('/contacto', '/nosotros#contacto', 301)->name('contacto.formulario');
 
 
 Route::get('articulo/{slug}',[ArticuloController::class, 'showArticulo'])->name('inicio.articulo');
@@ -140,7 +140,7 @@ Route::get('/firmas', [InicioController::class, 'firmas'])->name('firmas'); // /
 Route::get('/columnista/{id}',[ArticuloController::class, 'showColumnista'])->name('columnista.show');
 
 Route::get('/revistas/{revista}/pdf', [RevistaController::class, 'generarPDF'])->name('revistas.generar-pdf');
-Route::get('/previsualizar-revista/pdf', [RevistaController::class, 'previsualizarPDF'])->name('previsualizar.pdf');
+Route::redirect('/previsualizar-revista/pdf', '/revistas-lista', 301)->name('previsualizar.pdf');
 Route::get('/gps-buscar', [AtractivoController::class, 'gpsBuscar'])->name('gps-buscar');
 
 // Dashboard Blade deshabilitado - se usa dashboard Vue

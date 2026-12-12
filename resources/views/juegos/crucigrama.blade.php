@@ -1,16 +1,5 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>Sopa de Letras - El Pionero de Valparaíso</title>
-
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
-    
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<x-sitio titulo="Sopa de letras" descripcion="Sopa de letras porteña: encuentra ascensores, cerros, plazas y calles de Valparaíso.">
+    <x-slot:cabeza>
     <style>
         .word-search-grid {
             display: grid;
@@ -113,29 +102,10 @@
             border-bottom-color: #fc5648;
         }
     </style>
+    </x-slot:cabeza>
 
-        @if (app()->environment('production'))
-        <script type="text/javascript">
-            (function(c, l, a, r, i, t, y) {
-                c[a] = c[a] || function() {
-                    (c[a].q = c[a].q || []).push(arguments)
-                };
-                t = l.createElement(r);
-                t.async = 1;
-                t.src = "https://www.clarity.ms/tag/" + i;
-                y = l.getElementsByTagName(r)[0];
-                y.parentNode.insertBefore(t, y);
-            })(window, document, "clarity", "script", "rsqwi6wyvd");
-        </script>
-    @endif
-</head>
-
-<body class="bg-gray-100 font-[Instrument Sans] text-gray-800 flex flex-col min-h-screen">
-    <div class="w-full mx-auto md:p-4">
-        <x-header />
-        <x-navbar />
-
-        <main class="flex-grow max-w-6xl mx-auto py-10 px-4 w-full">
+    <div class="font-rotulo">
+        <div class="flex-grow max-w-6xl mx-auto py-10 px-4 w-full">
             <div class="pionero-header text-center">
                 <h1 class="text-4xl md:text-6xl font-extrabold uppercase tracking-tighter text-gray-900 leading-none">El Pionero</h1>
                 <p class="text-xs md:text-sm font-bold text-gray-500 uppercase tracking-[0.3em] mt-2">
@@ -165,7 +135,7 @@
 
                     <div class="hidden lg:block bg-white p-5 shadow-lg rounded-lg border border-gray-200">
                         <div class="flex justify-between items-center mb-4 border-b pb-2 border-gray-100">
-                            <h3 class="text-xs font-bold uppercase text-gray-400 tracking-wider">Palabras a buscar MOVL</h3>
+                            <h3 class="text-xs font-bold uppercase text-gray-400 tracking-wider">Palabras a buscar</h3>
                             <span id="counter" class="text-xs font-bold bg-gray-100 px-2 py-0.5 rounded text-gray-600">0/10</span>
                         </div>
                         <ul id="word-list" class="grid grid-cols-2 gap-2 text-sm font-medium text-gray-600"></ul>
@@ -181,7 +151,7 @@
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
                         <div class="relative w-full md:w-auto">
                             <label class="block text-[15px] font-bold text-blue-900 uppercase mb-1">Elige la temática</label>
-                            <select id="theme-selector" onchange="changeTheme(this.value)" class="theme-select text-sm md:text-xl w-auto">
+                            <select id="theme-selector" aria-label="Temática" onchange="changeTheme(this.value)" class="theme-select text-sm md:text-xl w-auto">
                                 <option value="GENERAL">La Joya del Pacífico</option>
                                 <option value="ASCENSORES">Nombres de Ascensores</option>
                                 <option value="CERROS">Cerros Porteños</option>
@@ -210,21 +180,13 @@
                     </div>
                 </div>
             </div>
-        </main>
-
-        @if (View::exists('components.footer'))
-            <x-footer />
-        @else
-            <footer class="bg-gray-900 text-white py-8 mt-10">
-                <div class="max-w-6xl mx-auto px-4 text-center">
-                    <p class="font-bold uppercase tracking-widest mb-2">El Pionero de Valparaíso</p>
-                    <p class="text-xs text-gray-500">&copy; {{ date('Y') }} Todos los derechos reservados.</p>
-                </div>
-            </footer>
-        @endif
+        </div>
     </div>
 
-<script>
+    <p class="marco mt-10"><a href="{{ route('juegos.index') }}" class="inline-block py-2 font-rotulo text-sm font-bold underline decoration-rojo decoration-2 underline-offset-4 hover:text-rojo-texto">Más juegos</a></p>
+
+    @push('final')
+    <script>
     document.addEventListener('DOMContentLoaded', () => {
         // --- TEMÁTICAS ---
         const THEMES = {
@@ -568,5 +530,5 @@
         setDifficulty('normal'); 
     });
 </script>
-</body>
-</html>
+    @endpush
+</x-sitio>

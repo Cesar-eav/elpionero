@@ -2,11 +2,41 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Denuncia;
+use App\Models\Editorial;
+use App\Models\Entrevista;
 use App\Models\Noticia;
-use Illuminate\Http\Response;
+use App\Models\Revista;
+use App\Support\Columnas;
+use Illuminate\Support\Carbon;
 
 class SitemapController extends Controller
 {
+    /** Todo lo público: columnas, quienes escriben, temas, números, editoriales, entrevistas, notas y denuncias */
+    public function index()
+    {
+        $columnas = Columnas::todas();
+        $paginas = collect();
+        $agregar = fn (string $enlace, $fecha = null) => $paginas->push(['enlace' => $enlace, 'fecha' => $fecha ? Carbon::parse($fecha) : null]);
+
+        foreach (['/', 'columnas', 'temas', 'firmas', 'revistas-lista', 'editoriales', 'entrevistas', 'cable-a-tierra', 'nosotros', 'apoyanos', 'denuncias', 'denuncia', 'noticias', 'juegos'] as $ruta) {
+            $agregar(url($ruta));
+        }
+
+        $columnas->each(fn ($c) => $agregar($c->enlace(), $c->updated_at));
+        Columnas::porTema($columnas)->each(fn ($t) => $agregar($t['tema']->enlace(), $t['columnas']->max('updated_at')));
+        Columnas::porFirma($columnas)->filter(fn ($f) => $f['firma']['enlace'])
+            ->each(fn ($f) => $agregar($f['firma']['enlace'], $f['columnas']->max('updated_at')));
+
+        foreach ([Revista::publicadas(), Editorial::publicadas(), Entrevista::query(), Noticia::query()] as $consulta) {
+            $consulta->get()->each(fn ($m) => $agregar($m->enlace(), $m->updated_at));
+        }
+
+        Denuncia::where('estado', 'aprobada')->get()->each(fn ($d) => $agregar(route('denuncia.show', $d), $d->updated_at));
+
+        return response()->view('sitemap', ['paginas' => $paginas->unique('enlace')])->header('Content-Type', 'application/xml');
+    }
+
     public function noticias()
     {
         $noticias = Noticia::orderBy('fecha_publicacion', 'desc')->get();

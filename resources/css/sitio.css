@@ -43,6 +43,10 @@
     .sitio h3 {
         text-wrap: balance;
     }
+
+    .sitio p {
+        text-wrap: pretty;
+    }
 }
 
 @layer components {

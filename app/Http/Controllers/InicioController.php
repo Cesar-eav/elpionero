@@ -11,9 +11,6 @@ use App\Models\Tema;
 use App\Support\Columnas;
 use App\Support\Pindoor;
 
-
-use Illuminate\Http\Request;
-
 class InicioController extends Controller
 {
     public function inicio()
@@ -75,12 +72,6 @@ class InicioController extends Controller
         return view('inicio.firmas', compact('firmas'));
     }
 
-    public function proximosNumeros()
-    {
-        $columnas = Articulo::publicadas()->with(['revista', 'columnista'])->inRandomOrder()->get();
-        return view('inicio.proxnumero', compact('columnas'));
-    }
-
     public function nosotros()
     {
         return view('inicio.nosotros');
@@ -88,50 +79,37 @@ class InicioController extends Controller
 
     public function editoriales()
     {
-        $editoriales = Editorial::with('revista')
-            ->latest()
-            ->paginate(12);
+        $editoriales = Editorial::publicadas()->with('revista')->get()->sortByDesc(fn ($e) => $e->fecha());
 
         return view('inicio.editoriales', compact('editoriales'));
     }
 
     public function showEditorial($slug)
     {
-        $editorial = Editorial::with('revista')->where('slug', $slug)->firstOrFail();
-        $otrasEditoriales = Editorial::with('revista')
-            ->where('id', '!=', $editorial->id)
-            ->latest()
-            ->limit(4)
-            ->get();
+        $editorial = Editorial::publicadas()->with('revista.tema')->where('slug', $slug)->firstOrFail();
+        $otras = Editorial::publicadas()->with('revista')->whereKeyNot($editorial->id)->get()->sortByDesc(fn ($e) => $e->fecha())->take(3);
 
-        return view('inicio.editorial', compact('editorial', 'otrasEditoriales'));
+        return view('inicio.editorial', compact('editorial', 'otras'));
     }
 
     public function entrevistas()
     {
-        $entrevistas = Entrevista::latest()
-            ->paginate(12);
-
-        return view('inicio.entrevistas', compact('entrevistas'));
+        return view('inicio.entrevistas', ['entrevistas' => Entrevista::latest('fecha_publicacion')->paginate(12)]);
     }
 
     public function showEntrevista($slug)
     {
         $entrevista = Entrevista::where('slug', $slug)->firstOrFail();
-        $otrasEntrevistas = Entrevista::where('id', '!=', $entrevista->id)
-            ->latest()
-            ->limit(4)
-            ->get();
+        $otras = Entrevista::whereKeyNot($entrevista->id)->latest('fecha_publicacion')->limit(3)->get();
 
-        return view('inicio.entrevista', compact('entrevista', 'otrasEntrevistas'));
+        return view('inicio.entrevista', compact('entrevista', 'otras'));
     }
 
     public function cableATierra()
     {
-        $articulos = CableATierra::where('publicado', true)->latest('fecha_publicacion')
-            ->paginate(12);
+        $columnas = CableATierra::publicadas()->with('tema')->latest('fecha_publicacion')->latest('id')->paginate(12);
 
-        return view('inicio.cable-a-tierra', compact('articulos'));
+        return view('inicio.cable-a-tierra', compact('columnas'));
     }
 
     public function showCableATierra($slug)
@@ -143,20 +121,25 @@ class InicioController extends Controller
 
     public function revistas()
     {
-        $revistas = Revista::publicadas()
-            ->withCount(['articulos' => fn ($q) => $q->where('estado', Articulo::APROBADA)])
-            ->latest()
-            ->paginate(12);
+        $revistas = Revista::publicadas()->withCount('articulosPublicados')->orderByDesc('fecha_publicacion')->get();
 
         return view('inicio.revistas', compact('revistas'));
     }
 
     public function showRevista($slug)
     {
-        $revista = Revista::publicadas()->where('slug', $slug)->firstOrFail();
-        $articulos = $revista->articulosPublicados()->with('columnista')->orderByDesc('created_at')->get();
+        $revista = Revista::publicadas()->with(['tema', 'editorial'])->where('slug', $slug)->firstOrFail();
+        $columnas = $revista->articulosPublicados()->with('columnista')->orderBy('id')->get();
 
-        return view('inicio.revista-detalle', compact('revista', 'articulos'));
+        // El número anterior y el siguiente, para recorrer la colección
+        $coleccion = Revista::publicadas()->orderBy('fecha_publicacion')->get();
+        $lugar = $coleccion->search(fn ($r) => $r->is($revista));
+
+        return view('inicio.revista-detalle', [
+            'revista' => $revista,
+            'columnas' => $columnas,
+            'anterior' => $lugar > 0 ? $coleccion[$lugar - 1] : null,
+            'siguiente' => $coleccion[$lugar + 1] ?? null,
+        ]);
     }
-
 }

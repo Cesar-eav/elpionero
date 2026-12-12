@@ -1,9 +1,9 @@
 {{--
-    Página de lectura, común a columnas, Cable a Tierra, editoriales y entrevistas: una sola columna de
+    Página de lectura, común a columnas, Cable a Tierra, editoriales, entrevistas y notas: una sola columna de
     texto, sin barras laterales. Lo que sigue al texto invita a continuar leyendo.
 --}}
 @props([
-    'modelo',               // para los comentarios
+    'modelo',               // para los comentarios y la fecha de actualización
     'titulo',
     'rotulo' => 'Columna',
     'enlace',
@@ -23,6 +23,7 @@
 @php
     use App\Support\{Imagen, Pindoor, Texto};
 
+    $comentarios = $modelo instanceof \LakM\Commenter\Contracts\CommentableContract; // las notas no tienen
     $texto = Pindoor::enlazar(Texto::parrafos($contenido));
     $descripcion = Texto::extracto($bajada ?: $contenido, 155);
     $fotoSocial = Imagen::url($foto ?: ($firmas[0]['foto'] ?? null), Imagen::SOCIAL);
@@ -56,7 +57,9 @@
 
 <x-sitio :titulo="$titulo" :descripcion="$descripcion" :imagen="$fotoSocial" tipo="article" :canonica="$enlace" :datos="$schema">
     <x-slot:cabeza>
-        @commenterStyles
+        @if ($comentarios)
+            @commenterStyles
+        @endif
         @if ($fecha)
             <meta property="article:published_time" content="{{ $fecha->toIso8601String() }}">
         @endif
@@ -82,7 +85,9 @@
                     <ul class="mt-7 flex flex-col gap-4">
                         @foreach ($firmas as $firma)
                             <li class="flex items-center gap-4">
-                                <x-retrato :firma="$firma" class="h-20 w-16 text-2xl" />
+                                @if ($anteponer === 'Por' || ($firma['foto'] ?? null))
+                                    <x-retrato :firma="$firma" class="h-20 w-16 text-2xl" />
+                                @endif
                                 <div class="min-w-0">
                                     <p class="font-rotulo text-lg font-bold leading-tight">
                                         {{ $loop->first ? $anteponer : '' }}
@@ -148,7 +153,7 @@
                 @endif
 
                 <div class="mt-10 border-t-2 border-tinta pt-5">
-                    <p class="font-rotulo font-bold">Si te hizo pensar, compártela</p>
+                    <p class="font-rotulo font-bold">Si te hizo pensar, comparte</p>
                     <x-compartir :titulo="$titulo" :enlace="$enlace" class="mt-3" />
                 </div>
             </div>
@@ -159,13 +164,15 @@
 
     <div class="mt-16"><x-suscripcion /></div>
 
-    <section class="marco mt-14" aria-label="Comentarios">
-        <div class="mx-auto max-w-3xl bg-white p-4 sm:p-6">
-            <x-commenter::index :model="$modelo" />
-        </div>
-    </section>
+    @if ($comentarios)
+        <section class="marco mt-14" aria-label="Comentarios">
+            <div class="mx-auto max-w-3xl bg-white p-4 sm:p-6">
+                <x-commenter::index :model="$modelo" />
+            </div>
+        </section>
 
-    @push('final')
-        @commenterScripts
-    @endpush
+        @push('final')
+            @commenterScripts
+        @endpush
+    @endif
 </x-sitio>

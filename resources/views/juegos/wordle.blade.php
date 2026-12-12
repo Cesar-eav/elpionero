@@ -1,11 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portle - El Pionero de Valparaíso</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<x-sitio titulo="Portle" descripcion="Adivina la palabra porteña en seis intentos.">
+    <x-slot:cabeza>
     <style>
         /* --- ESTILOS DEL TABLERO --- */
         .board-row {
@@ -145,30 +139,10 @@
             background-color: #fef3c7;
         }
     </style>
+    </x-slot:cabeza>
 
-        @if (app()->environment('production'))
-        <script type="text/javascript">
-            (function(c, l, a, r, i, t, y) {
-                c[a] = c[a] || function() {
-                    (c[a].q = c[a].q || []).push(arguments)
-                };
-                t = l.createElement(r);
-                t.async = 1;
-                t.src = "https://www.clarity.ms/tag/" + i;
-                y = l.getElementsByTagName(r)[0];
-                y.parentNode.insertBefore(t, y);
-            })(window, document, "clarity", "script", "rsqwi6wyvd");
-        </script>
-    @endif
-</head>
-
-<body class="bg-slate-50 min-h-screen flex flex-col font-sans text-gray-800">
-    
-    <div class="w-full flex-grow flex flex-col">
-        <x-header />
-        <x-navbar />
-
-        <main class="flex-grow w-full max-w-lg mx-auto p-2 md:p-4 flex flex-col items-center justify-start sm:justify-center">
+    <div class="font-rotulo">
+        <div class="flex-grow w-full max-w-lg mx-auto p-2 md:p-4 flex flex-col items-center justify-start sm:justify-center">
             
             <div class="text-center mb-4 md:mb-6 w-full mt-2 md:mt-0">
                 <h1 class="text-3xl md:text-4xl font-black text-gray-900 tracking-tighter mb-1">
@@ -237,10 +211,7 @@
                 </button>
             </div>
 
-        </main>
-        
-        <x-footer />
-    </div>
+        </div>
 
     <div id="instructionsModal" class="fixed inset-0 bg-slate-900/50 hidden items-start md:items-center justify-center z-50 backdrop-blur-sm p-4 overflow-y-auto" onclick="hideInstructions()">
         <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl mt-8 md:mt-0 relative animate-popIn" onclick="event.stopPropagation()">
@@ -270,7 +241,11 @@
             </button>
         </div>
     </div>
+    </div>
 
+    <p class="marco mt-10"><a href="{{ route('juegos.index') }}" class="inline-block py-2 font-rotulo text-sm font-bold underline decoration-rojo decoration-2 underline-offset-4 hover:text-rojo-texto">Más juegos</a></p>
+
+    @push('final')
     <script>
         // DATA ESTRUCTURADA: Objeto { word, hint }
         const PALABRAS_VALPARAISO = [
@@ -512,6 +487,7 @@
             });
 
             document.addEventListener('keydown', (e) => {
+                if (e.target.closest?.('input, textarea, header, footer, dialog') || e.ctrlKey || e.metaKey) return; // se está escribiendo en otra parte
                 if (e.key === 'Enter') handleInput('ENTER');
                 else if (e.key === 'Backspace') handleInput('BACKSPACE');
                 else if (e.key.length === 1 && e.key.match(/[a-zñ]/i)) handleInput(e.key.toUpperCase());
@@ -707,5 +683,5 @@
         .animate-popIn { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
         .animate-popOut { animation: popOut 0.3s ease-in forwards; }
     </style>
-</body>
-</html>
+    @endpush
+</x-sitio>

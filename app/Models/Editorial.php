@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LakM\Commenter\Concerns\Commentable;
 use LakM\Commenter\Contracts\CommentableContract;
@@ -28,6 +29,12 @@ class Editorial extends Model implements CommentableContract
     {
         return $query->where(fn ($q) => $q->whereNull('revista_id')
             ->orWhereHas('revista', fn ($r) => $r->where('publicada', true)));
+    }
+
+    /** La de su número */
+    public function fecha(): ?Carbon
+    {
+        return $this->revista?->fecha_publicacion ?? $this->created_at;
     }
 
     public function enlace(): string

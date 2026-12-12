@@ -32,6 +32,12 @@ class Denuncia extends Model
         });
     }
 
+    /** Fotos que trae, en orden */
+    public function fotos(): array
+    {
+        return array_values(array_filter([$this->imagen1, $this->imagen2, $this->imagen3, $this->imagen4]));
+    }
+
     public static function generarSlug(string $titulo): string
     {
         $base = Str::slug($titulo);
@@ -55,6 +61,8 @@ class Denuncia extends Model
 
     public function resolveRouteBinding($value, $field = null): ?self
     {
-        return static::where('slug', $value)->orWhere('id', $value)->first();
+        // Las antiguas sin slug se enlazan como «denuncia-{id}»
+        return static::where('slug', $value)->first()
+            ?? (preg_match('/^(?:denuncia-)?(\d+)$/', $value, $m) ? static::find($m[1]) : null);
     }
 }

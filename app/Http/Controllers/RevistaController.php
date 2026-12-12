@@ -3,13 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Revista;
-use App\Models\Articulo;
 use Illuminate\Support\Facades\Log;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str; // Para generar slugs
-use Barryvdh\DomPDF\Facade\Pdf; 
-use Illuminate\Support\Facades\View; // 
 
 class RevistaController extends Controller
 {
@@ -99,45 +96,11 @@ class RevistaController extends Controller
         return redirect()->route('revistas.index')->with('success', 'Revista eliminada exitosamente.');
     }
 
+    /** Enlace antiguo: antes se armaba un PDF al vuelo; hoy lleva al PDF impreso, o a la página del número */
     public function generarPDF(Revista $revista)
     {
-        // Una revista en preparación solo la puede descargar el equipo
         abort_unless($revista->publicada || auth()->user()?->esAdmin(), 404);
 
-        // Solo columnas aprobadas
-        $articulos = $revista->articulosPublicados;
-
-        // Compartir la ubicación actual para mostrarla en el PDF
-        $ubicacion = 'Valparaíso, Valparaíso, Chile';
-        $fechaGeneracion = now()->format('Y-m-d H:i:s');
-
-        // Renderizar una vista Blade específica para el PDF
-        $pdf = Pdf::loadView('inicio.revista', compact('revista', 'articulos', 'ubicacion', 'fechaGeneracion'));
-
-        // Descargar el PDF con un nombre específico
-        $nombreArchivo = Str::slug($revista->titulo) . '-' . now()->format('YmdHis') . '.pdf';
-        return $pdf->download($nombreArchivo);
-    }
-
-    public function previsualizarPDF()
-    {
-        // Cargar los artículos relacionados con la revista
-        $articulos = Articulo::publicadas()->inRandomOrder()->limit(5)->get();
-        $articulo_portada = Articulo::publicadas()->inRandomOrder()->first();
-
-
-        // Compartir la ubicación actual para mostrarla en el PDF
-        $ubicacion = 'Valparaíso, Valparaíso, Chile';
-        $fechaGeneracion = now()->format('Y-m-d H:i:s');
-
-        return view('inicio.revista', compact('articulos', 'articulo_portada', 'ubicacion', 'fechaGeneracion'));
-
-
-        // Renderizar la vista Blade del PDF
-        $pdfView = View::make('inicio.revista', compact('revista', 'articulos', 'ubicacion', 'fechaGeneracion'));
-        $html = $pdfView->render();
-
-        // Mostrar la vista de previsualización
-        return view('mostrar-pdf', ['pdfHtml' => $html, 'revista' => $revista]);
+        return redirect()->to($revista->enlacePdf('download') ?? $revista->enlace());
     }
 }

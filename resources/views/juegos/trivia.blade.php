@@ -1,29 +1,5 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>Trivia Porteña - El Pionero de Valparaíso</title>
-
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,800" rel="stylesheet" />
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    @if (app()->environment('production'))
-        <script type="text/javascript">
-            (function(c, l, a, r, i, t, y) {
-                c[a] = c[a] || function() {
-                    (c[a].q = c[a].q || []).push(arguments)
-                };
-                t = l.createElement(r); t.async = 1;
-                t.src = "https://www.clarity.ms/tag/" + i;
-                y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-            })(window, document, "clarity", "script", "rsqwi6wyvd");
-        </script>
-    @endif
-
+<x-sitio titulo="El Pionero pregunta" descripcion="Trivia porteña: cuánto sabes de la historia, la cultura y la actualidad de Valparaíso.">
+    <x-slot:cabeza>
     <style>
         .pionero-border { border: 3px solid #000; }
         .bg-pionero-red { background-color: #fc5648; }
@@ -125,15 +101,10 @@
         }
         .timer-low { animation: pulse-red 0.5s infinite; }
     </style>
-</head>
+    </x-slot:cabeza>
 
-<body class="bg-gray-100 font-['Instrument Sans']">
-
-    <div class="w-full mx-auto md:p-4">
-        <x-header />
-        <x-navbar />
-
-        <main class="max-w-3xl mx-auto px-3 py-3 md:py-6">
+    <div class="font-rotulo">
+        <div class="max-w-3xl mx-auto px-3 py-3 md:py-6">
             <div id="trivia-header" class="border-b-3 border-black mb-3 md:mb-4 pb-2 flex flex-col md:flex-row justify-between items-start md:items-end gap-2">
                 <div>
                     <h1 class="text-xl md:text-3xl font-black italic uppercase tracking-tighter text-gray-900">EL PIONERO PREGUNTA</h1>
@@ -195,7 +166,7 @@
                     <button onclick="toggleCorrectionForm()" class="bg-white text-black font-black py-3 px-8 uppercase border-2 border-black">Reportar Error</button>
                 </div>
             </div>
-        </main>
+        </div>
 
  <section id="reporte-form" class="max-w-3xl mx-auto px-3 py-10 hidden">
     <div class="bg-white pionero-border p-6 shadow-[8px_8px_0px_0px_#000]">
@@ -240,10 +211,11 @@
         </form>
     </div>
 </section>
-
-        <x-footer />
     </div>
 
+    <p class="marco mt-10"><a href="{{ route('juegos.index') }}" class="inline-block py-2 font-rotulo text-sm font-bold underline decoration-rojo decoration-2 underline-offset-4 hover:text-rojo-texto">Más juegos</a></p>
+
+    @push('final')
     <script>
         // Aquí cargarías las 100 preguntas desde tu backend
 const allQuestions = [
@@ -465,5 +437,5 @@ const allQuestions = [
 
         load();
     </script>
-</body>
-</html>
+    @endpush
+</x-sitio>

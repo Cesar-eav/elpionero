@@ -32,15 +32,13 @@ class ArticuloController extends Controller
         return view('inicio.articulo', ['columna' => $columna, 'relacionadas' => Columnas::relacionadas($columna)]);
     }
 
+    /** Ficha pública de quien escribe: todas sus columnas, también las de Cable a Tierra */
     public function showColumnista($id)
     {
         $columnista = Columnista::findOrFail($id);
-        $articulos = Articulo::publicadas()->with('revista')
-            ->where('columnista_id', $id)
-            ->orderByDesc('created_at')
-            ->get();
+        $columnas = Columnas::todas()->filter(fn ($c) => collect($c->firmas())->contains('enlace', $columnista->enlace()))->values();
 
-        return view('inicio.columnista', compact('columnista', 'articulos'));
+        return view('inicio.columnista', compact('columnista', 'columnas'));
     }
 
     /**

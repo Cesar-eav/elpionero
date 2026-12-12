@@ -20,7 +20,7 @@ class NoticiaController extends Controller
 
     public function noticiasIndex()
     {
-        $noticias = Noticia::latest()->paginate(10);
+        $noticias = Noticia::latest('fecha_publicacion')->latest('id')->paginate(12);
         return view('noticias', compact('noticias'));
     }
 

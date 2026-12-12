@@ -30,7 +30,6 @@
                                 </a>
                                 <div>
 
-                                    <a href="{{ route('previsualizar.pdf', $revista) }}" class="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded">{{ __('Previsualizar PDF') }}</a>
 
                                     <a href="{{ route('revistas.edit', $revista) }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-1 px-2 rounded text-sm">{{ __('Editar') }}</a>
                                     <form action="{{ route('revistas.destroy', $revista) }}" method="POST" class="inline">

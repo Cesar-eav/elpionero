@@ -19,5 +19,8 @@ protected $casts = [
     'fecha_publicacion' => 'date',
 ];
 
-
+    public function enlace(): string
+    {
+        return url('noticia/' . $this->slug);
+    }
 }
