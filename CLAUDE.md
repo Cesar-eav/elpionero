@@ -1,6 +1,6 @@
 # El Pionero de Valparaíso — Guía de Proyecto para Claude
 
-Plataforma editorial local (noticias, columnas, revistas, entrevistas) construida en **Laravel 12 + Vue 3 + Tailwind CSS 3**.
+«La revista del Puerto»: revista de **columnas** (no un portal de noticias) con una causa, que Valparaíso se vuelva a levantar. Construida en **Laravel 12 + Vue 3 + Tailwind CSS 3**.
 
 ---
 
@@ -60,13 +60,14 @@ content: [
 
 | Modelo | Tabla | Campos destacados | Relaciones |
 |---|---|---|---|
-| `Revista` | revistas | titulo, slug, fecha_publicacion, descripcion (= tema del número), portada, **publicada**, **cierre_columnas** | hasMany(Articulo), belongsToMany(Columnista) `convocados` |
-| `Articulo` | articulos | revista_id (**null = tema libre**), columnista_id, titulo, slug, contenido, **estado**, nota_editor, enviada_at, aprobada_at | belongsTo(Revista), belongsTo(Columnista) |
+| `Revista` | revistas | titulo, slug, fecha_publicacion, descripcion (= tema del número), portada, **numero** (null = especial), **edicion** («Diciembre 2025»), **pdf** (archivo en `Ediciones/`), **tema_id**, **publicada**, **cierre_columnas** | belongsTo(Tema), hasMany(Articulo), belongsToMany(Columnista) `convocados` |
+| `Articulo` | articulos | revista_id (**null = tema libre**), columnista_id, **tema_id** (null = hereda el de la revista), titulo, slug, contenido, **estado**, nota_editor, enviada_at, aprobada_at | belongsTo(Revista), belongsTo(Columnista) |
 | `Columnista` | columnistas | **user_id**, nombre, email, foto, bio, participa_proximo_numero | hasMany(Articulo), belongsTo(User), belongsToMany(Revista) `convocatorias` |
 | `SolicitudColumnista` | solicitudes_columnista | nombre, correo, whatsapp, sobre_mi, tema_propuesto, estado (pendiente/contactada/aceptada/descartada), columnista_id | belongsTo(Columnista) |
 | `Editorial` | editorials | revista_id, titulo, slug, contenido | belongsTo(Revista) |
 | `Entrevista` | entrevistas | titulo, slug, entrevistado, cargo, contenido, imagen, imagen_desktop, fecha_publicacion | — |
-| `CableATierra` | cable_a_tierra | titulo, slug, autor (nombres unidos, derivado), **autores** (json `[{nombre, foto}]`), resumen, contenido, imagen, imagen_desktop, **video_youtube**, fecha_publicacion | — |
+| `CableATierra` | cable_a_tierra | titulo, slug, autor (nombres unidos, derivado), **autores** (json `[{nombre, foto}]`), resumen, contenido, imagen, imagen_desktop, **video_youtube**, **tema_id**, **publicado**, fecha_publicacion | belongsTo(Tema) |
+| `Tema` | temas | nombre, slug, descripcion, orden | hasMany(Revista, Articulo, CableATierra) |
 | `Noticia` | noticias | titulo, slug, resumen, cuerpo, imagen, fecha_publicacion | — |
 | `Denuncia` | denuncias | titulo, slug, nombre, descripcion, ubicacion, imagen1-4, estado (enum), approved_at | — |
 | `Atractivo` | atractivos | user_id, categoria_id, title, description, tags(json), image, galeria(json), ciudad, lat, lng, horario | belongsTo(User), belongsTo(Categoria) |
@@ -82,6 +83,12 @@ content: [
 
 ```
 GET  /                          InicioController@inicio
+GET  /columnas                  InicioController@columnas (?tema=, paginada, por fecha)
+GET  /temas · /tema/{slug}      InicioController@temas / showTema
+GET  /firmas                    InicioController@firmas (/columnistas es del panel)
+GET  /columnista/{id}           ArticuloController@showColumnista (nunca mostrar su correo)
+GET  /img/{tamano}/{ruta}       ImagenController (copias livianas, ver «Sitio público»)
+GET  /sitemap.xml               SitemapController@index (+ /sitemap-noticias.xml)
 GET  /noticias                  NoticiaController@noticiasIndex
 GET  /noticia/{slug}            NoticiaController@showBySlug
 GET  /editoriales               InicioController@editoriales
@@ -113,6 +120,8 @@ Cada recurso tiene: `GET /`, `POST /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`
 
 ```
 /api/revistas
+/api/revistas/pdfs                  GET   (PDFs que ya están en Ediciones/; va antes de /{id})
+/api/temas                          (+ ordenar; borrar un tema no borra columnas)
 /api/articulos
 /api/columnistas
 /api/editoriales
@@ -140,7 +149,8 @@ Cada recurso tiene: `GET /`, `POST /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`
 
 | Controlador | Métodos especiales |
 |---|---|
-| `RevistaApiController` | CRUD + `publicada`, `cierre_columnas`, sincroniza `convocados[]` (solo si llega `convocados_enviado=1`) y avisa por correo a los nuevos |
+| `TemaApiController` | CRUD + `ordenar()` |
+| `RevistaApiController` | CRUD + número, edición, tema y PDF (`pdfs()`), `publicada`, `cierre_columnas`, sincroniza `convocados[]` (solo si llega `convocados_enviado=1`) y avisa por correo a los nuevos |
 | `ArticuloApiController` | CRUD (lo del admin queda `aprobada`; sin `estado` en el filtro oculta borradores) + `aprobar()`, `devolver()` con correo al columnista |
 | `ColumnistaApiController` | + `getAvailableImages()`, `invitar()`, `estado_cuenta` en el listado |
 | `SolicitudColumnistaApiController` | index, update (estado/correo), `invitar()`, destroy |
@@ -162,6 +172,7 @@ El dashboard admin es una SPA Vue servida desde `/dashboard-vue`. Vue Router man
 |---|---|
 | `DashboardVue.vue` | Stats, menú principal, router |
 | `DashboardLayout.vue` | Layout wrapper |
+| `TemasManager.vue` | Crear, editar y ordenar temas |
 | `RevistasManager.vue` + `RevistasForm.vue` | CRUD revistas |
 | `ArticulosManager.vue` + `ArticulosForm.vue` + `ArticulosTable.vue` | CRUD artículos |
 | `EditorialesManager.vue` + `EditorialesForm.vue` | CRUD editoriales |
@@ -185,45 +196,43 @@ Quill 2.x tiene un bug que hace crash al insertar imágenes via API cuando pierd
 
 ---
 
-## Vistas Blade
+## Sitio público
 
-```
-resources/views/
-├── components/          header, navbar, footer, apoyanos, apoyo-button, forms/*
-├── inicio/
-│   ├── inicio.blade.php                ← Home: Destacada + último Cable a Tierra
-│   ├── articulo.blade.php              ← Detalle de columna
-│   ├── cable-a-tierra.blade.php        ← Listado Cable a Tierra
-│   ├── cable-a-tierra-detalle.blade.php ← Detalle (con YouTube embed)
-│   ├── editorial.blade.php / editoriales.blade.php
-│   ├── entrevista.blade.php / entrevistas.blade.php
-│   ├── revista-detalle.blade.php       ← Detalle revista (PDF hardcodeado para slug "especial-paseo-wheelwright...")
-│   └── revistas.blade.php
-├── admin/               columnistas, noticias, suscriptores
-├── auth/                login, register, etc.
-├── denuncia/            formulario, show, index, gracias
-├── juegos/              trivia, wordle, crucigrama, sopa de letras
-├── labrujula/           index, panoramas, show (sin uso: las rutas redirigen a Pindoor)
-├── noticias.blade.php
-├── noticia-detalle.blade.php
-├── dashboard-vue.blade.php  ← Punto de entrada SPA admin
-└── limpiador-correos.blade.php ← Tool interna: elimina emails del listado por lote
-```
+Todas las páginas públicas usan `<x-sitio>` (`components/sitio.blade.php`): props `titulo`, `descripcion`, `imagen`, `tipo`, `canonica`, `datos` (JSON-LD), `noIndexar`; slot `cabeza` y `@stack('final')`. **No copiar un `<head>` en cada vista.** Estilos en `resources/css/sitio.css` y JS en `resources/js/sitio.js` (aparte de `app.js`, que es del panel).
+
+| Componente | Uso |
+|---|---|
+| `cabecera` / `pie` | Menú y pie |
+| `encabezado` / `portadilla` | Título de una página de listado |
+| `pieza` | Plantilla de lectura: columna, Cable a Tierra, editorial y entrevista |
+| `tarjeta-columna` / `entrada` | Ítem de listado: columna / lo demás |
+| `portada` | Portada de un número (tipográfica si no hay imagen) |
+| `retrato`, `compartir`, `suscripcion`, `paginacion`, `icono` | Piezas chicas |
+
+Apoyo en PHP:
+- Trait `App\Models\Concerns\EsColumna` (`Articulo` y `CableATierra`): `enlace()`, `fecha()`, `firmas()`, `extracto()`, `minutosLectura()`, `temaEfectivo()`.
+- `App\Support\Columnas`: lista única por fecha de columnas de la revista + Cable a Tierra, siempre solo lo publicado. **Usarla para cualquier listado nuevo.**
+- `App\Support\Buscador`: búsqueda sin tildes, solo en lo publicado.
+- `App\Support\Imagen` + `/img/{tamano}/{ruta}`: copias WebP en `storage/app/public/derivadas`; si falla, sirve la original. No enlazar fotos originales en listados.
+
+Vistas: `inicio/*` (portada, columnas, temas, revista, entrevistas, nosotros, búsqueda), `noticias`, `noticia-detalle`, `aportes`, `denuncia/*`, `juegos/*`, `sitemap`. Aparte: `dashboard-vue` (panel), `escribir/*`, `admin/*`, `auth/*`, `emails/*`, `limpiador-correos`. `labrujula/*` está en desuso (redirige a Pindoor).
 
 ---
 
 ## Decisiones de diseño conocidas
 
-### Colores de marca
-- Rojo principal: `#fc5648`
-- Amarillo: `#eba81d`
-- Hover rojo: `#d94439`
+### Estética: «la portada impresa, hecha web»
+- Tokens en `tailwind.config.js`: `tinta`, `papel`, `pliego`, `filete`, `gris`, `rojo` (`#fc5648`, filetes y sobre negro), `rojo-texto` (texto sobre claro), `sol` (solo sobre negro), `verde` (solo Apóyanos).
+- Letras propias (`@fontsource`): `font-gotica` (Germania One, solo cabecera y pie), `font-lectura` (Newsreader), `font-rotulo` (Montserrat).
+- Sin sombras, esquinas redondeadas, degradados ni emojis: se separa con filetes y espacio. Contraste mínimo 4,5:1. (Los juegos conservan su aspecto propio.)
+- **Sin publicidad**: la que había era falsa y se retiró toda, AdSense incluido. Lo vigila `SitioPublicoTest`.
+- Las columnas van primero; Notas, Denuncias y Juegos quedan en segundo plano.
 
 ### Sin registro abierto
 No hay `/register`: las cuentas de columnistas se crean por invitación (ver «Columnistas») y el admin entra por `/login`.
 
-### PDF especial
-`revista-detalle.blade.php` tiene el link de descarga del PDF hardcodeado para el slug `especial-paseo-wheelwright-entre-el-potencial-y-el-olvido`. No hay campo `pdf_url` en la base de datos (es una sola edición especial).
+### PDF de cada número
+Campo `revistas.pdf`: nombre del archivo en `storage/app/public/Ediciones/`. Se sube o se elige desde el panel y se enlaza con `Revista::enlacePdf('view'|'download')`, que pasa por `/pdf/...` para contar descargas.
 
 ### YouTube en Cable a Tierra
 Regex que soporta todos los formatos:
@@ -241,6 +250,8 @@ Imágenes en disco `public`. Paths guardados relativos (sin `/storage/`), se sir
 | Cable a Tierra (portada) | `cable-a-tierra/` |
 | Cable a Tierra (contenido) | `cable-a-tierra/contenido/` |
 | Cable a Tierra (fotos autores) | `cable-a-tierra/autores/` |
+| PDF de los números | `Ediciones/` |
+| Copias livianas (se regeneran solas) | `derivadas/` |
 | Entrevistas | `entrevistas/` |
 | Atractivos | (variable) |
 
@@ -256,7 +267,10 @@ php artisan route:clear
 
 | Sección | URL | Descripción |
 |---|---|---|
-| Home | `/` | Destacada + último Cable a Tierra |
+| Home | `/` | Última columna en grande, recientes, la causa, número actual, temas, firmas |
+| Columnas | `/columnas` | Todas, por fecha y con filtro por tema |
+| Temas | `/temas` | Ascensores, Patrimonio, Transporte… |
+| Firmas | `/firmas` | Quiénes escriben |
 | Noticias | `/noticias` | Listado de noticias |
 | Revista | `/revistas-lista` | Listado de ediciones |
 | Editoriales | `/editoriales` | Editoriales por revista |

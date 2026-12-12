@@ -33,6 +33,18 @@ Si falla a medio camino imprime cómo volver al commit anterior. Si quedó en ma
 
 `--todo` corre todos los pasos aunque no haya commits nuevos (útil para rehacer un build o tras volver a un commit anterior).
 
+## Rediseño (una sola vez, en el primer deploy de la rama `rediseno`)
+
+Después de `scripts/deploy.sh` (que compila y migra), en `~/elpionerodv`:
+
+```bash
+php artisan elpionero:preparar-rediseno --simular   # muestra los cambios y avisa lo que no encuentra
+php artisan elpionero:preparar-rediseno             # temas, número, edición, PDF y autores
+php artisan elpionero:imagenes                      # copias livianas (si no, se crean en la primera visita)
+```
+
+El primero se puede repetir. Busca los PDF en `storage/app/public/Ediciones/`: si alguno no está en el servidor lo avisa, y se sube desde el panel (Revistas → editar) o por FTP. Respaldar la base antes. `storage/app/public/derivadas/` se puede borrar sin riesgo: se vuelve a generar.
+
 ## Lo que no viaja con git
 
 | Qué | Dónde vive | Cómo se actualiza |
