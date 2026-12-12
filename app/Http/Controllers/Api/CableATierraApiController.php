@@ -140,6 +140,7 @@ class CableATierraApiController extends Controller
             'slug' => 'nullable|string|max:255',
             'autores' => 'nullable|array|max:10',
             'autores.*.nombre' => 'required|string|max:255',
+            'autores.*.oficio' => 'nullable|string|max:255',
             'autores.*.foto' => 'nullable|string|max:255',
             'autores.*.foto_file' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048',
             'resumen' => 'required|string',
@@ -153,7 +154,7 @@ class CableATierraApiController extends Controller
     }
 
     /**
-     * Arma `autores` [{nombre, foto}] desde el request, sube fotos nuevas y borra las que ya no se usan.
+     * Arma `autores` [{nombre, oficio, foto}] desde el request, sube fotos nuevas y borra las que ya no se usan.
      * También rellena `autor` con los nombres unidos ("A, B y C") para búsqueda y listados.
      */
     private function procesarAutores(Request $request, array &$validated, ?CableATierra $actual = null): void
@@ -169,7 +170,11 @@ class CableATierraApiController extends Controller
                 // Solo se conserva una foto que ya pertenecía a este artículo
                 $foto = $autor['foto'];
             }
-            $autores[] = ['nombre' => trim($autor['nombre']), 'foto' => $foto];
+            $autores[] = [
+                'nombre' => trim($autor['nombre']),
+                'oficio' => trim($autor['oficio'] ?? '') ?: null,
+                'foto' => $foto,
+            ];
         }
 
         $fotosEnUso = array_filter(array_column($autores, 'foto'));

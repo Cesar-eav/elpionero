@@ -80,7 +80,8 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Fijo: el sitio está en castellano (fechas, comentarios). Lo que no esté en lang/es cae al inglés.
+    'locale' => 'es',
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

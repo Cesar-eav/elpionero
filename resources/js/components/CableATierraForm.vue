@@ -102,9 +102,14 @@
                                     ✕
                                 </button>
                             </div>
-                            <input v-model="autor.nombre" type="text"
-                                class="flex-1 min-w-0 text-sm border-0 border-b border-gray-200 focus:border-[#fc5648] focus:ring-0 pb-1 outline-none placeholder-gray-300"
-                                placeholder="Nombre del autor"/>
+                            <div class="flex-1 min-w-0 space-y-1">
+                                <input v-model="autor.nombre" type="text" aria-label="Nombre del autor"
+                                    class="w-full text-sm border-0 border-b border-gray-200 focus:border-[#fc5648] focus:ring-0 pb-1 outline-none placeholder-gray-300"
+                                    placeholder="Nombre del autor (solo el nombre)"/>
+                                <input v-model="autor.oficio" type="text" aria-label="Oficio o vínculo con la ciudad"
+                                    class="w-full text-xs text-gray-600 border-0 border-b border-gray-200 focus:border-[#fc5648] focus:ring-0 pb-1 outline-none placeholder-gray-300"
+                                    placeholder="Oficio o vínculo con la ciudad: arquitecta, vecino de Playa Ancha…"/>
+                            </div>
                             <button type="button" @click="removeAutor(i)" title="Quitar autor"
                                 class="flex-shrink-0 text-gray-300 hover:text-red-500 transition-colors p-1">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -420,7 +425,7 @@ export default {
             savedArticuloId: null,
             showPreview: false,
             imagenesContenido: [],
-            autores: [], // {key, nombre, foto (path guardado), fotoFile, fotoPreview}
+            autores: [], // {key, nombre, oficio, foto (path guardado), fotoFile, fotoPreview}
             autorKeySeq: 0,
         };
     },
@@ -622,7 +627,7 @@ export default {
             const autores = this.articulo.autores?.length
                 ? this.articulo.autores
                 : (this.articulo.autor ? [{ nombre: this.articulo.autor, foto: null }] : []);
-            this.autores = autores.map(a => this.nuevoAutor(a.nombre, a.foto));
+            this.autores = autores.map(a => this.nuevoAutor(a.nombre, a.foto, a.oficio));
             this.form.resumen = this.articulo.resumen || '';
             this.form.video_youtube = this.articulo.video_youtube || '';
             this.form.fecha_publicacion = this.articulo.fecha_publicacion || new Date().toISOString().split('T')[0];
@@ -682,8 +687,8 @@ export default {
             }
         },
 
-        nuevoAutor(nombre = '', foto = null) {
-            return { key: ++this.autorKeySeq, nombre: nombre || '', foto, fotoFile: null, fotoPreview: null };
+        nuevoAutor(nombre = '', foto = null, oficio = '') {
+            return { key: ++this.autorKeySeq, nombre: nombre || '', oficio: oficio || '', foto, fotoFile: null, fotoPreview: null };
         },
 
         addAutor() {
@@ -848,6 +853,7 @@ export default {
                 formData.append('slug', this.form.slug);
                 this.autoresValidos.forEach((autor, i) => {
                     formData.append(`autores[${i}][nombre]`, autor.nombre.trim());
+                    formData.append(`autores[${i}][oficio]`, autor.oficio.trim());
                     formData.append(`autores[${i}][foto]`, autor.foto || '');
                     if (autor.fotoFile) formData.append(`autores[${i}][foto_file]`, autor.fotoFile);
                 });

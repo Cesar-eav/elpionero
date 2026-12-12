@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 use App\Models\Articulo;
-use App\Models\Noticia;
 use App\Models\Editorial;
 use App\Models\Entrevista;
 use App\Models\CableATierra;
 use App\Models\Revista;
 use App\Models\Denuncia;
+use App\Models\Tema;
+use App\Support\Columnas;
 use App\Support\Pindoor;
 
 
@@ -17,35 +18,61 @@ class InicioController extends Controller
 {
     public function inicio()
     {
-        $columnas = Articulo::publicadas()->with(['revista', 'columnista'])->get();
-        $noticias = Noticia::latest()->paginate(3);
-        $ultimasDenuncias = Denuncia::where('estado', 'aprobada')
-            ->whereNotNull('slug')
-            ->where('slug', '!=', '')
-            ->latest('approved_at')
-            ->take(3)
-            ->get();
+        $columnas = Columnas::todas();
 
-        $ultimaRevista = Revista::publicadas()->latest()->first();
-        $articulosDestacados = $ultimaRevista
-            ? Articulo::publicadas()->with(['revista', 'columnista'])
-                ->where('revista_id', $ultimaRevista->id)
-                ->orderBy('id')
-                ->get()
-            : $columnas->sortByDesc('created_at');
+        // Último número que ya tiene columnas en el sitio
+        $numero = Revista::publicadas()
+            ->whereHas('articulosPublicados')
+            ->orderByDesc('fecha_publicacion')
+            ->first();
+        $numero?->load(['articulosPublicados.columnista', 'editorial']);
 
-        $total = $articulosDestacados->count();
-        $indice = $total > 0 ? (int)(time() / 1800) % $total : 0;
-        $destacada = $articulosDestacados->values()->get($indice)
-            ?? $columnas->sortByDesc('created_at')->first();
+        return view('inicio.inicio', [
+            'columnas' => $columnas,
+            'numero' => $numero,
+            'temas' => Columnas::porTema($columnas),
+            'firmas' => Columnas::porFirma($columnas)->pluck('firma'),
+            'totalNumeros' => Revista::publicadas()->count(),
+            'entrevista' => Entrevista::orderByDesc('fecha_publicacion')->first(),
+            'editorial' => Editorial::publicadas()->with('revista')->get()->sortByDesc('revista.fecha_publicacion')->first(),
+            'denuncias' => Denuncia::where('estado', 'aprobada')->whereNotNull('slug')->where('slug', '!=', '')
+                ->latest('approved_at')->take(3)->get(),
+            'panoramas' => Pindoor::panoramas(3),
+        ]);
+    }
 
-        $ultimoCableATierra = CableATierra::where('publicado', true)->latest('fecha_publicacion')->first();
+    public function temas()
+    {
+        return view('inicio.temas', ['temas' => Columnas::porTema(Columnas::todas())]);
+    }
 
-        $panoramasPindoor = Pindoor::panoramas(4);
+    public function showTema(string $slug)
+    {
+        return $this->listado(Tema::where('slug', $slug)->firstOrFail());
+    }
 
-        return view('inicio.inicio', compact([
-            'columnas', 'noticias', 'destacada', 'ultimasDenuncias', 'ultimoCableATierra', 'panoramasPindoor'
-        ]));
+    public function columnas()
+    {
+        return $this->listado();
+    }
+
+    private function listado(?Tema $tema = null)
+    {
+        $todas = Columnas::todas();
+
+        return view('inicio.columnas', [
+            'tema' => $tema,
+            'temas' => Columnas::porTema($todas),
+            'columnas' => Columnas::paginadas($tema ? $todas->filter(fn ($c) => $c->temaEfectivo()?->is($tema))->values() : $todas),
+        ]);
+    }
+
+    public function firmas()
+    {
+        // Quienes tienen retrato van primero
+        $firmas = Columnas::porFirma(Columnas::todas())->sortBy(fn ($f) => empty($f['firma']['foto']));
+
+        return view('inicio.firmas', compact('firmas'));
     }
 
     public function proximosNumeros()
@@ -109,14 +136,9 @@ class InicioController extends Controller
 
     public function showCableATierra($slug)
     {
-        $articulo = CableATierra::where('slug', $slug)->where('publicado', true)->firstOrFail();
-        $otrosArticulos = CableATierra::where('id', '!=', $articulo->id)
-            ->where('publicado', true)
-            ->latest('fecha_publicacion')
-            ->limit(4)
-            ->get();
+        $columna = CableATierra::publicadas()->with('tema')->where('slug', $slug)->firstOrFail();
 
-        return view('inicio.cable-a-tierra-detalle', compact('articulo', 'otrosArticulos'));
+        return view('inicio.articulo', ['columna' => $columna, 'relacionadas' => Columnas::relacionadas($columna)]);
     }
 
     public function revistas()

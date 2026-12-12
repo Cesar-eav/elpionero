@@ -16,14 +16,18 @@ class NewsletterController extends Controller
 
     public function subscribe(Request $request)
     {
-        $request->validate([
-            'email' => 'required|email|unique:suscriptores,email',
+        $request->validateWithBag('suscripcion', [
+            'email' => 'required|email|max:255|unique:suscriptores,email',
+        ], [
+            'email.required' => 'Escribe tu correo.',
+            'email.email' => 'Revisa el correo: le falta algo.',
+            'email.unique' => 'Este correo ya está suscrito.',
         ]);
 
         Suscriptor::create([
             'email' => $request->email,
         ]);
 
-        return back()->with('success', '¡Gracias por suscribirte al newsletter!');
+        return back()->with('success', '¡Gracias! Quedaste suscrito a El Pionero.');
     }
 }

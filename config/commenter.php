@@ -208,7 +208,7 @@ return [
                 ['link', 'code-block'],
             ],
         ],
-        'placeholder' => 'Your message here',
+        'placeholder' => 'Escribe tu comentario',
         'theme' => 'snow',
     ],
 

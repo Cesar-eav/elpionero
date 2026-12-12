@@ -27,4 +27,14 @@ class Entrevista extends Model implements CommentableContract
     protected $casts = [
         'fecha_publicacion' => 'date:Y-m-d',
     ];
+
+    public function enlace(): string
+    {
+        return url('entrevista/' . $this->slug);
+    }
+
+    public function foto(): ?string
+    {
+        return $this->imagen_desktop ?: $this->imagen;
+    }
 }

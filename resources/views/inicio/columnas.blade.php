@@ -1,170 +1,49 @@
-<!DOCTYPE html>
-<html lang="es">
+{{-- Todas las columnas, o las de un tema. $tema es null en /columnas --}}
+@php
+    $titulo = $tema?->nombre ?? 'Columnas';
+    $pagina = $columnas->currentPage();
+    $descripcion = $tema
+        ? ($tema->descripcion ?: "Columnas de opinión sobre {$tema->nombre} en Valparaíso.")
+        : 'Todas las columnas de El Pionero: miradas diversas sobre los problemas de Valparaíso y cómo resolverlos.';
+    $base = $tema?->enlace() ?? url('columnas');
+@endphp
 
-<head>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7119582402031511"
-     crossorigin="anonymous"></script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>El Pionero de Valparaíso</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @if (app()->environment('production'))
-        <script type="text/javascript">
-            (function(c, l, a, r, i, t, y) {
-                c[a] = c[a] || function() {
-                    (c[a].q = c[a].q || []).push(arguments)
-                };
-                t = l.createElement(r);
-                t.async = 1;
-                t.src = "https://www.clarity.ms/tag/" + i;
-                y = l.getElementsByTagName(r)[0];
-                y.parentNode.insertBefore(t, y);
-            })(window, document, "clarity", "script", "rsqwi6wyvd");
-        </script>
-    @endif
-</head>
+<x-sitio :titulo="$titulo . ($pagina > 1 ? ', página ' . $pagina : '')" :descripcion="$descripcion" :canonica="$pagina > 1 ? $base . '?page=' . $pagina : $base">
+    <x-portadilla :titulo="$titulo" :rotulo="$tema ? 'Tema' : null">
+        {{ $tema ? $tema->descripcion : 'Miradas diversas sobre lo que le pasa a Valparaíso y cómo se arregla.' }}
+    </x-portadilla>
 
-<body class="bg-gray-100 text-gray-900 font-serif text-base">
-    <div class="w-full  mx-auto p-4">
-        <x-header />
+    <div class="marco mt-8">
+        @if ($temas->isNotEmpty())
+            @php $clase = 'flex min-h-[2.75rem] items-center border-2 px-4 py-1 font-rotulo text-sm font-bold transition-colors'; @endphp
+            <nav aria-label="Filtrar por tema" class="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+                <ul class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+                    <li><a href="{{ url('columnas') }}" @if (!$tema) aria-current="page" @endif class="{{ $clase }} {{ $tema ? 'border-filete hover:border-tinta' : 'border-tinta bg-tinta text-papel' }}">Todas</a></li>
+                    @foreach ($temas as ['tema' => $t])
+                        <li><a href="{{ $t->enlace() }}" @if ($tema?->is($t)) aria-current="page" @endif class="{{ $clase }} {{ $tema?->is($t) ? 'border-tinta bg-tinta text-papel' : 'border-filete hover:border-tinta' }}">{{ $t->nombre }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+        @endif
 
-        <div>
-
-            <x-navbar />
-
-            <!-- Newsletter inteligente con Alpine.js -->
-            <section x-data="{
-                abierto: localStorage.getItem('newsletterOculto') !== 'true',
-                successVisible: true
-            }" x-show="abierto" x-transition
-                class="relative bg-white border border-gray-300 shadow-md rounded-lg my-8 p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4 max-w-7xl mx-auto"
-                x-init="@if (session('success')) setTimeout(() => successVisible = false, 4000); @endif">
-                <!-- Botón cerrar -->
-                <button
-                    @click="
-            abierto = false;
-            localStorage.setItem('newsletterOculto', 'true');
-        "
-                    class="absolute top-2 right-2 text-gray-500 hover:text-red-500 text-xl font-bold">
-                    &times;
-                </button>
-
-                <!-- Título y texto -->
-                <div class="text-center md:text-left">
-                    <h2 class="text-xl font-bold text-gray-800">📬 Newsletter</h2>
-                    <p class="text-gray-600 text-sm">Suscríbete y recibe las columnas más recientes de El Pionero en tu
-                        correo.</p>
+        <div class="mt-8 border-t-2 border-tinta pt-8">
+            @if ($columnas->isNotEmpty())
+                <div class="grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($columnas as $columna)
+                        <x-tarjeta-columna :columna="$columna" :tema="!$tema" nivel="h2" extracto />
+                    @endforeach
                 </div>
-
-                <!-- Formulario -->
-                <form method="POST" action="{{ route('newsletter.subscribe') }}"
-                    class="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
-                    @csrf
-                    <input type="email" name="email" required placeholder="Tu correo electrónico"
-                        class="w-full sm:w-72 px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-[#fc5648]" />
-                    <button type="submit"
-                        class="bg-[#fc5648] text-white px-5 py-2 rounded hover:bg-[#d94439] transition-colors">
-                        Suscribirse
-                    </button>
-                </form>
-
-                <!-- Mensaje de éxito -->
-                @if (session('success'))
-                    <div x-show="successVisible" x-transition
-                        class="absolute bottom-[-1.5rem] left-4 text-green-600 text-sm mt-2 font-semibold">
-                        {{ session('success') }}
-                    </div>
-                @endif
-            </section>
-
-
-
-            <!-- Layout principal -->
-            <div class="flex flex-col md:flex-row gap-6">
-
-
-                <!-- Contenido principal -->
-
-                <main class="w-full space-y-6 bg-gray-50 border border-gray-300 rounded-lg p-4 shadow-sm">
-                    <div>
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-2">
-                            <h2 class="text-xl font-semibold text-gray-800">Columnas de Opinión</h2>
-                            <div class="flex items-center gap-3">
-                                <span class="text-sm text-gray-600 font-sans hidden md:inline">¿Tienes algo que decir sobre Valparaíso?</span>
-                                <x-quiero-escribir />
-                            </div>
-                        </div>
-@if ($columnas->isNotEmpty())
-    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 mt-4">
-        @foreach ($columnas as $articulo)
-            <div class="group rounded-xl overflow-hidden shadow hover:shadow-lg transition-all duration-300 bg-black">
-
-                {{-- Link al artículo: solo la imagen --}}
-                <a href="{{ url('articulo/' . $articulo->slug) }}" class="block">
-                    <div class="relative aspect-square md:aspect-[10/7] overflow-hidden">
-
-                        @if ($articulo->columnista && $articulo->columnista->foto)
-                            <img src="{{ asset('storage/' . $articulo->columnista->foto) }}"
-                                 alt="{{ $articulo->columnista->nombre }}"
-                                 class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
-                        @else
-                            <div class="w-full h-full bg-gradient-to-br from-[#fc5648] to-[#eba81d]"></div>
-                        @endif
-
-                        <div class="absolute inset-0 pointer-events-none"
-                             style="background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.25), transparent);">
-                        </div>
-
-                        <div class="absolute bottom-0 left-0 right-0 p-3">
-                            <div style="width:20px; height:2px; background:#eba81d;" class="mb-1.5"></div>
-                            <p class="text-white/70 uppercase tracking-wider mb-1"
-                               style="font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                {{ $articulo->revista->titulo ?? '' }}
-                            </p>
-                            <h4 class="text-white font-bold leading-snug line-clamp-3 md:line-clamp-2 text-xs md:text-md">
-                                {{ $articulo->titulo }}
-                            </h4>
-                        </div>
-                    </div>
-                </a>
-
-                {{-- Link al columnista: barra inferior --}}
-                @if ($articulo->columnista)
-                    <a href="{{ route('columnista.show', $articulo->columnista->id) }}"
-                       class="flex items-center gap-2 px-3 py-2 bg-gray-900 hover:bg-gray-800 transition-colors">
-                        <span style="width:14px; height:1px; background:#eba81d; flex-shrink:0;"></span>
-                        <p class="italic text-xs truncate" style="color:#eba81d;">
-                            {{ $articulo->columnista->nombre }}
-                        </p>
-                    </a>
-                @endif
-
-            </div>
-        @endforeach
-    </div>
-@else
-    <p>No hay artículos en esta revista.</p>
-@endif
-                    </div>
-
-
-                </main>
-            </div>
-
-
-
-            <x-footer />
-
-
-
-            <!-- Pie de página -->
-            <footer class="text-center text-sm text-gray-600 mt-10 pt-4 border-t border-gray-300">
-
-            </footer>
-
-
-            <div class="fixed bottom-2 right-2 text-xs text-gray-400">1</div>
+                {{ $columnas->links('components.paginacion') }}
+            @else
+                <p class="text-xl">Todavía no hay columnas sobre este tema.</p>
+            @endif
         </div>
-</body>
 
-</html>
+        <aside class="mt-16 flex flex-col items-start gap-5 bg-tinta p-6 text-papel sm:p-10 md:flex-row md:items-center md:justify-between">
+            <p class="titular text-2xl sm:text-3xl">¿Tienes algo que decir sobre Valparaíso?</p>
+            <x-quiero-escribir />
+        </aside>
+    </div>
+
+    <div class="mt-16"><x-suscripcion /></div>
+</x-sitio>

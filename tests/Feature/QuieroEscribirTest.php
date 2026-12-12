@@ -61,13 +61,14 @@ class QuieroEscribirTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_el_boton_aparece_en_columnas_y_footer(): void
+    public function test_el_boton_aparece_en_menu_columnas_y_pie_con_un_solo_formulario(): void
     {
         $this->withoutVite();
 
         $html = $this->get('/columnas')->assertOk()->getContent();
 
-        $this->assertSame(2, substr_count($html, '<button type="button" data-quiero-escribir'));
+        // Menú de escritorio, menú móvil, la página y el pie
+        $this->assertSame(4, substr_count($html, '<button type="button" data-quiero-escribir'));
         $this->assertSame(1, substr_count($html, 'id="quiero-escribir"'));
     }
 }

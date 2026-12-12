@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Articulo;
 use App\Models\Revista;
 use App\Models\Columnista;
+use App\Support\Columnas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
@@ -26,19 +27,9 @@ class ArticuloController extends Controller
 
     public function showArticulo($slug)
     {
+        $columna = Articulo::publicadas()->where('slug', $slug)->with(['revista.tema', 'columnista', 'tema'])->firstOrFail();
 
-        $articulo = Articulo::publicadas()->where('slug', $slug)->with(['revista', 'columnista'])->firstOrFail();
-        $articulos = Articulo::publicadas()->with(['revista', 'columnista'])->inRandomOrder()->limit(8)->get();
-
-
-        return view('inicio.articulo', compact('articulo', 'articulos'));
-    }
-
-    public function showColumnas()
-    {
-        $columnas = Articulo::publicadas()->with(['revista', 'columnista'])->inRandomOrder()->get();
-
-        return view('inicio.columnas', compact('columnas'));
+        return view('inicio.articulo', ['columna' => $columna, 'relacionadas' => Columnas::relacionadas($columna)]);
     }
 
     public function showColumnista($id)

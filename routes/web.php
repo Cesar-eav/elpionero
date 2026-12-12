@@ -19,6 +19,7 @@ use App\Http\Controllers\DenunciaController;
 use App\Http\Controllers\SolicitudColumnistaController;
 use App\Http\Controllers\InvitacionController;
 use App\Http\Controllers\EscribirController;
+use App\Http\Controllers\ImagenController;
 
 
 
@@ -26,6 +27,12 @@ use App\Http\Controllers\EscribirController;
 
 
 Route::get('/',[InicioController::class, 'inicio'])->name('inicio');
+
+// Versiones livianas de las fotos subidas (App\Support\Imagen); una vez creadas se sirven desde /storage/derivadas
+Route::get('/img/{tamano}/{ruta}', ImagenController::class)
+    ->where(['tamano' => '160|480|960|1600|social', 'ruta' => '.+'])
+    ->name('imagen');
+
 Route::get('/proximos-numeros',[InicioController::class, 'proximosNumeros'])->name('proximos-numeros');
 
 Route::get('/apoyanos', function () {
@@ -126,7 +133,10 @@ Route::post('/contacto', [ContactoController::class, 'enviarFormulario'])->name(
 
 
 Route::get('articulo/{slug}',[ArticuloController::class, 'showArticulo'])->name('inicio.articulo');
-Route::get('/columnas',[ArticuloController::class, 'showColumnas'])->name('inicio.columnas');
+Route::get('/columnas', [InicioController::class, 'columnas'])->name('inicio.columnas');
+Route::get('/temas', [InicioController::class, 'temas'])->name('temas.index');
+Route::get('/tema/{slug}', [InicioController::class, 'showTema'])->name('tema.show');
+Route::get('/firmas', [InicioController::class, 'firmas'])->name('firmas'); // /columnistas es del panel
 Route::get('/columnista/{id}',[ArticuloController::class, 'showColumnista'])->name('columnista.show');
 
 Route::get('/revistas/{revista}/pdf', [RevistaController::class, 'generarPDF'])->name('revistas.generar-pdf');

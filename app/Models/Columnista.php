@@ -21,6 +21,11 @@ class Columnista extends Model
         return $this->hasMany(\App\Models\Articulo::class);
     }
 
+    public function enlace(): string
+    {
+        return url('columnista/' . $this->id);
+    }
+
     /** Cuenta con la que escribe en /escribir (null si aún no tiene acceso) */
     public function user()
     {

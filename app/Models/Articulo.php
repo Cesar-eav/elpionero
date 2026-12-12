@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Concerns\EsColumna;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use LakM\Commenter\Concerns\Commentable;
 use LakM\Commenter\Contracts\CommentableContract;
@@ -19,6 +21,7 @@ class Articulo extends Model implements CommentableContract
 {
     use HasFactory;
     use Commentable;
+    use EsColumna;
     private $guestMode = true;
 
     public const BORRADOR = 'borrador';
@@ -32,7 +35,8 @@ class Articulo extends Model implements CommentableContract
         'titulo',
         'slug',
         'contenido',
-        'columnista_id'
+        'columnista_id',
+        'tema_id',
     ];
 
     protected $casts = [
@@ -53,6 +57,34 @@ class Articulo extends Model implements CommentableContract
     public function columnista()
     {
         return $this->belongsTo(Columnista::class);
+    }
+
+    public function enlace(): string
+    {
+        return url('articulo/' . $this->slug);
+    }
+
+    /** La de su número; si es de tema libre, cuando se aprobó */
+    public function fecha(): ?Carbon
+    {
+        return $this->revista?->fecha_publicacion ?? $this->aprobada_at ?? $this->created_at;
+    }
+
+    public function firmas(): array
+    {
+        $c = $this->columnista;
+
+        return $c ? [['nombre' => $c->nombre, 'oficio' => $c->bio, 'foto' => $c->foto, 'enlace' => $c->enlace()]] : [];
+    }
+
+    public function rotulo(): string
+    {
+        return 'Columna';
+    }
+
+    public function temaEfectivo(): ?Tema
+    {
+        return $this->tema ?? $this->revista?->tema;
     }
 
     /** Lo que se ve en el sitio público */

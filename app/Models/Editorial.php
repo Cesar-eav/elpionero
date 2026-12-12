@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LakM\Commenter\Concerns\Commentable;
@@ -21,6 +22,18 @@ class Editorial extends Model implements CommentableContract
         'slug',
         'contenido'
     ];
+
+    /** Las de un número que todavía no se publica no se ven */
+    public function scopePublicadas(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->whereNull('revista_id')
+            ->orWhereHas('revista', fn ($r) => $r->where('publicada', true)));
+    }
+
+    public function enlace(): string
+    {
+        return url('editorial/' . $this->slug);
+    }
 
     /**
      * Get the revista that owns the Editorial

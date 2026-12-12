@@ -121,3 +121,5 @@
         </a>
     </div>
 </footer>
+
+@stack('final')
