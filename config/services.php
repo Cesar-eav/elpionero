@@ -38,6 +38,11 @@ return [
         'url' => rtrim(env('PINDOOR_URL', 'https://pindoor.cl'), '/'),
     ],
 
+    // Sitio de Cuidemos el Paseo (antes /cuidemoselpaseo): las rutas viejas redirigen ahí
+    'paseo' => [
+        'url' => rtrim(env('PASEO_URL', 'https://cuidemoselpaseo.cl'), '/'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

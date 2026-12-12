@@ -36,7 +36,7 @@ php artisan migrate
 
 cPanel (cuenta `cla72254`), app en `~/elpionerodv` con `.git` siguiendo `origin/main`; `~/public_html` es symlink a `~/elpionerodv/public`. Deploy: `git push` y en el terminal de cPanel `~/elpionerodv/scripts/deploy.sh` (`--simular` para ver qué haría). Detalle, lo que no viaja con git y pendientes en `docs/DEPLOY.md`.
 
-- `storage/app/public` (imágenes y PDFs subidos) y `public/cuidemos_el_paseo/` **no se versionan**: viven en el servidor. No volver a agregarlos a git.
+- `storage/app/public` (imágenes y PDFs subidos) **no se versiona**: vive en el servidor. No volver a agregarlo a git. (`public/cuidemos_el_paseo/` tampoco, y ya no se usa: ver «Cuidemos el Paseo».)
 - Composer en el servidor: `php ~/composer.phar`; Node 20 en `/opt/alt/alt-nodejs20/root/usr/bin` (el build se compila allá).
 
 ### CRÍTICO: Tailwind + Vue
@@ -292,4 +292,14 @@ Toda la integración pasa por `App\Support\Pindoor` (URL en `config('services.pi
 - **Home**: bloque «Panoramas en Valparaíso» con `Pindoor::panoramas()` (feed Atom de Pindoor) + JSON-LD `NewsMediaOrganization` con Pindoor como `subOrganization`.
 - Si Pindoor no responde: timeout 3 s, reintento en 10 min y se usa la última copia buena (`*.respaldo` en caché). Nunca rompe la página.
 - Tests: `tests/Feature/PindoorTest.php` (sin BD, `Http::fake`).
+
+---
+
+## Cuidemos el Paseo (sitio propio, `https://cuidemoselpaseo.cl`, repo `../cuidemoselpaseo`)
+
+Antes era la sección `/cuidemoselpaseo` de este sitio. Desde el 2026-12-02 es un sitio estático aparte (Jigsaw + Netlify). Las páginas, los datos, el glosario y el formulario se editan **allá**, no aquí.
+
+- `routes/web.php`: `/cuidemoselpaseo` y `/cuidemoselpaseo/{manifiesto|documentos|propuesta|mapa|galeria}` → 301 a la misma página en `config('services.paseo.url')` (env `PASEO_URL`, por defecto `https://cuidemoselpaseo.cl`).
+- `/cuidemos_el_paseo/{ruta}` → 301 a `/archivos/...` del sitio nuevo (documentos, `galeria/web` → `galeria`, `drone/banner` → `banner`). Solo actúa cuando el archivo ya no está en el servidor. `Solicitud_*` y `ORD_4614.pdf` dan 404 porque traen datos personales.
+- Tests: `tests/Feature/PaseoRedireccionTest.php`.
 

@@ -16,7 +16,6 @@ use App\Http\Controllers\PdfTrackingController;
 
 use App\Http\Controllers\AtractivoController;
 use App\Http\Controllers\DenunciaController;
-use App\Http\Controllers\PaseoContactoController;
 use App\Http\Controllers\SolicitudColumnistaController;
 use App\Http\Controllers\InvitacionController;
 use App\Http\Controllers\EscribirController;
@@ -41,84 +40,31 @@ Route::get('/nosotros', [InicioController::class, 'nosotros'])->name('nosotros')
 
 Route::get('/buscar', [BusquedaController::class, 'buscar'])->name('buscar');
 
-// Sección especial Paseo
-Route::get('/cuidemoselpaseo', function () {
-    return view('paseo.index');
-})->name('paseo.index');
+// Cuidemos el Paseo pasó a ser un sitio propio (config('services.paseo.url'), repo cuidemoselpaseo en Netlify):
+// las páginas viejas redirigen con 301 a la misma página allá. Los nombres de ruta se mantienen.
+Route::get('/cuidemoselpaseo', fn () => redirect()->away(config('services.paseo.url') . '/', 301))->name('paseo.index');
+Route::get('/cuidemoselpaseo/{pagina}', fn (string $pagina) => redirect()->away(config('services.paseo.url') . '/' . $pagina, 301))
+    ->whereIn('pagina', ['manifiesto', 'documentos', 'propuesta', 'mapa', 'galeria'])
+    ->name('paseo.pagina');
 
-// Formulario "Únete / pide información" del Paseo: llega por Telegram
-Route::post('/cuidemoselpaseo/contacto', [PaseoContactoController::class, 'store'])
-    ->middleware('throttle:5,10')
-    ->name('paseo.contacto');
-
-// Manifiesto del Paseo: los principios están en resources/data/paseo-manifiesto.php
-Route::get('/cuidemoselpaseo/manifiesto', function () {
-    return view('paseo.manifiesto');
-})->name('paseo.manifiesto');
-
-// Documentos del Paseo y del Parque Barón, explicados: textos en resources/data/paseo-documentos.php y
-// paseo-glosario.php; los PDF están en public/cuidemos_el_paseo/documentos/ (se suben por FTP)
-Route::get('/cuidemoselpaseo/documentos', function () {
-    return view('paseo.documentos', ['carpetas' => \App\Support\PaseoDocumentos::carpetas()]);
-})->name('paseo.documentos');
-
-// Propuesta: que la institución del Parque Barón se haga cargo del Paseo (puntos en resources/data/paseo-propuesta.php)
-Route::get('/cuidemoselpaseo/propuesta', function () {
-    return view('paseo.propuesta', ['puntos' => require resource_path('data/paseo-propuesta.php')]);
-})->name('paseo.propuesta');
-
-// Mapa de quién es dueño y quién administra cada tramo del borde: fichas en resources/data/paseo-mapa.php y
-// geometrías en paseo-mapa.geojson (se incrustan en la página, sin archivos que subir por FTP)
-Route::get('/cuidemoselpaseo/mapa', function () {
-    return view('paseo.mapa', [
-        'mapa' => require resource_path('data/paseo-mapa.php'),
-        'geojson' => json_decode(file_get_contents(resource_path('data/paseo-mapa.geojson')), true),
-    ]);
-})->name('paseo.mapa');
-
-// Galería del Paseo: los textos están en resources/data/paseo-galeria.php y la fecha sale del nombre de cada foto
-Route::get('/cuidemoselpaseo/galeria', function () {
-    $salas = require resource_path('data/paseo-galeria.php');
-    $web = 'cuidemos_el_paseo/galeria/web/';
-
-    $todas = collect($salas)->flatMap(function ($sala) use ($web) {
-        return array_map(function ($foto) use ($sala, $web) {
-            $nombre = pathinfo($foto['f'], PATHINFO_FILENAME);
-            // AAAAMMDD_HHMMSS, con o sin prefijo IMG_
-            preg_match('/(\d{8})_(\d{6})/', $nombre, $m);
-            [$w, $h] = @getimagesize(public_path($web . $nombre . '-800.webp')) ?: [800, 600];
-
-            return $foto + [
-                'fecha' => \Carbon\Carbon::createFromFormat('YmdHis', $m[1] . $m[2])->locale('es'),
-                'src' => asset($web . $nombre . '-800.webp'),
-                'src2' => asset($web . $nombre . '-1800.webp'),
-                'w' => $w,
-                'h' => $h,
-                'sn' => $sala['num'],
-                'sala' => $sala['titulo'],
-                // Videos: los webp son el póster y el video va en web/<nombre>.mp4
-                'video' => str_ends_with($foto['f'], '.mp4') ? asset($web . $nombre . '.mp4') : null,
-            ];
-        }, $sala['fotos']);
-    })
-        // Numeración global en orden cronológico, la que recorre el visor
-        ->sortBy('fecha')->values()
-        ->map(fn ($foto, $i) => $foto + ['i' => $i])
-        ->keyBy('f');
-
-    foreach ($salas as $s => $sala) {
-        $salas[$s]['fotos'] = array_map(fn ($foto) => $todas[$foto['f']], $sala['fotos']);
-        // Fecha de apertura de la etapa: la de su primera foto
-        $salas[$s]['apertura'] = collect($salas[$s]['fotos'])->min('fecha');
-        if (isset($sala['diptico'])) {
-            $salas[$s]['diptico']['a'] = $todas[$sala['diptico']['a']];
-            $salas[$s]['diptico']['b'] = $todas[$sala['diptico']['b']];
-        }
+// Archivos del Paseo (PDF, fotos, banners): mientras public/cuidemos_el_paseo/ siga en el servidor, Apache los sirve
+// directo y esta ruta no se usa; cuando se borre, cada enlace viejo redirige a su copia en el sitio nuevo.
+// Las solicitudes de Transparencia y el ORD 4614 original traen datos personales: no se publican en ninguna parte.
+Route::get('/cuidemos_el_paseo/{ruta}', function (string $ruta) {
+    if (preg_match('/(^|\/)Solicitud_|(^|\/)ORD_4614\.pdf$/i', $ruta)) {
+        abort(404);
     }
-    $todas = $todas->values();
+    $destino = match (true) {
+        str_starts_with($ruta, 'documentos/') => 'archivos/' . $ruta,
+        str_starts_with($ruta, 'galeria/web/') => 'archivos/galeria/' . substr($ruta, strlen('galeria/web/')),
+        str_starts_with($ruta, 'drone/banner/') => 'archivos/banner/' . substr($ruta, strlen('drone/banner/')),
+        default => '',
+    };
+    $destino = implode('/', array_map('rawurlencode', explode('/', $destino)));
 
-    return view('paseo.galeria', ['salas' => $salas, 'todas' => $todas]);
-})->name('paseo.galeria');
+    return redirect()->away(config('services.paseo.url') . '/' . $destino, 301);
+})->where('ruta', '.*')->name('paseo.archivo');
+Route::get('/logo_cuidemoselpaseo.jpeg', fn () => redirect()->away(config('services.paseo.url') . '/logo_cuidemoselpaseo.jpeg', 301));
 
 // Rutas de Juegos
 Route::get('/juegos', function () {
