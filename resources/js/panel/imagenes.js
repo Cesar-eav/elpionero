@@ -1,6 +1,6 @@
 // Imágenes dentro del texto de Cable a Tierra. El editor es solo de texto: al abrir se separan las imágenes
 // y al guardar se vuelven a poner, cada una después de su bloque (párrafo, subtítulo, ítem de lista o cita).
-// Funciones puras, sin DOM: se prueban con `node --test tests/js`.
+// Funciones puras, sin DOM: se prueban con `npm test`.
 
 const CIERRE = '</(?:p|h[1-6]|li|blockquote)>';
 

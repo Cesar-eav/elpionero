@@ -1,4 +1,4 @@
-// Correr con: node --test tests/js
+// Correr con: npm test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { armarContenido, contarLineas, extraerImagenes, repartir, trasladar, trozos } from '../../resources/js/panel/imagenes.js';
