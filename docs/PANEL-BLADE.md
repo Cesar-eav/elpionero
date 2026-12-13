@@ -4,7 +4,7 @@
 
 Marcar cada fase al cerrarla, con su commit y lo que la siguiente deba saber (una línea).
 
-- [ ] 1. Base e inicio
+- [x] 1. Base e inicio — 054da8e. Nombrar los listados `panel.{seccion}.index` (claves en App\Support\Panel) y el menú enlaza solo; x-panel.area/selector/editor aplican old() por dentro, x-campo no (pasar :value=old(...)); al editar, guardar el texto solo si !ContenidoSeguro::esIgual($nuevo, $guardado); ojo: ContenidoSeguro::limpiar no admite h1 ni tablas, y la API de noticias hoy no lo usa; `maximo` de x-panel.archivo va en MB y debe calzar con la validación; x-panel.borrar va fuera del formulario de edición; Slug::unico queda por crear en la fase 2.
 - [ ] 2. Noticias, Entrevistas y Editoriales
 - [ ] 3. Columnas y revisión
 - [ ] 4. Revistas y Temas
