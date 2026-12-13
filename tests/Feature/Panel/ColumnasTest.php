@@ -7,7 +7,9 @@ use App\Models\Columnista;
 use App\Models\Tema;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\Feature\CreaColumnas;
 use Tests\TestCase;
 
@@ -150,6 +152,32 @@ class ColumnasTest extends TestCase
         $this->delete("/panel/columnas/{$columna->id}")->assertRedirect('/panel/columnas')->assertSessionHas('status');
 
         $this->assertModelMissing($columna);
+    }
+
+    public function test_portada_resumen_y_video(): void
+    {
+        Storage::fake('public');
+        $this->entrarComoAdmin();
+        $this->get('/panel/columnas/create')->assertOk()->assertSee('name="imagen_desktop"', false)->assertSee('data-galeria', false);
+
+        $this->post('/panel/columnas', $this->datos([
+            'resumen' => 'De qué trata', 'video_youtube' => 'https://youtu.be/1GA1rMtMlKU',
+            'imagen' => UploadedFile::fake()->image('a.jpg'), 'imagen_desktop' => UploadedFile::fake()->image('b.jpg'),
+        ]))->assertSessionHasNoErrors();
+        $columna = Articulo::sole();
+        Storage::disk('public')->assertExists([$columna->imagen, $columna->imagen_desktop]);
+        $this->get("/panel/columnas/{$columna->id}")->assertOk()->assertSee('De qué trata');
+        $this->get($columna->enlace())->assertOk()->assertSee('embed/1GA1rMtMlKU', false);
+
+        // Sin elegir otra, queda la actual
+        $this->put("/panel/columnas/{$columna->id}", $this->datos(['imagen' => UploadedFile::fake()->image('c.jpg')]))->assertSessionHasNoErrors();
+        $nueva = $columna->fresh();
+        Storage::disk('public')->assertMissing($columna->imagen)->assertExists([$nueva->imagen, $columna->imagen_desktop]);
+
+        $this->post('/panel/columnas', $this->datos(['titulo' => 'Otra', 'imagen' => UploadedFile::fake()->create('a.pdf', 5, 'application/pdf')]))->assertSessionHasErrors('imagen');
+
+        $this->delete("/panel/columnas/{$columna->id}");
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
     private function entrarComoAdmin(): void

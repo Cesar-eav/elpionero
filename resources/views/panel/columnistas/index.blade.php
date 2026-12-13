@@ -13,6 +13,7 @@
                 </thead>
                 <tbody>
                     @foreach ($columnistas as $columnista)
+                        @php $cuantas = $columnista->articulos_count + $columnista->coautorias_count; @endphp
                         <tr>
                             <td>
                                 <div class="flex items-start gap-3">
@@ -20,7 +21,7 @@
                                     <div class="min-w-0 [overflow-wrap:anywhere]">
                                         <span class="font-bold">{{ $columnista->nombre }}</span>
                                         <span class="menor block">{{ $columnista->email ?: 'Sin correo' }}</span>
-                                        <span class="menor block">{{ $columnista->articulos_count }} {{ $columnista->articulos_count === 1 ? 'columna' : 'columnas' }}</span>
+                                        <span class="menor block">{{ $cuantas }} {{ $cuantas === 1 ? 'columna' : 'columnas' }}</span>
                                         <div class="sm:hidden">
                                             <x-panel.estado :valor="\App\Support\Columnistas::estadoCuenta($columnista)" />
                                             @include('panel.columnistas._invitar')
@@ -37,7 +38,7 @@
                                     'antes' => ['Ficha', route('panel.columnistas.show', $columnista)],
                                     'editar' => route('panel.columnistas.edit', $columnista),
                                     'ver' => $columnista->enlace(),
-                                    'borrar' => $columnista->todas_count ? null : route('panel.columnistas.destroy', $columnista),
+                                    'borrar' => $columnista->todas_count + $columnista->coautorias_count ? null : route('panel.columnistas.destroy', $columnista),
                                     'pregunta' => "¿Borrar a {$columnista->nombre}? No se puede deshacer.",
                                 ])
                             </td>

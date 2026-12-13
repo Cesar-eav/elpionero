@@ -10,7 +10,7 @@
         </x-slot:acciones>
     @endif
 
-    <form method="POST" action="{{ $articulo->exists ? route('panel.columnas.update', $articulo) : route('panel.columnas.store') }}" class="max-w-3xl space-y-6">
+    <form method="POST" action="{{ $articulo->exists ? route('panel.columnas.update', $articulo) : route('panel.columnas.store') }}" enctype="multipart/form-data" data-cable class="max-w-3xl space-y-6">
         @csrf
         @if ($articulo->exists)
             @method('PUT')
@@ -19,11 +19,17 @@
         <x-campo nombre="titulo" etiqueta="Título" :value="old('titulo', $articulo->titulo)" maxlength="255" required
             :ayuda="$articulo->exists ? 'Si cambias el título, cambia también la dirección de la columna.' : null" />
         <x-panel.selector nombre="columnista_id" etiqueta="Columnista" :opciones="$columnistas" :valor="$articulo->columnista_id" vacio="Elige quién firma" required />
+        @if ($articulo->coautores->isNotEmpty())
+            <p class="menor !text-sm">También la firma{{ $articulo->coautores->count() > 1 ? 'n' : '' }} {{ $articulo->coautores->pluck('nombre')->join(', ', ' y ') }}.</p>
+        @endif
         <div class="grid gap-6 sm:grid-cols-2">
             <x-panel.selector nombre="revista_id" etiqueta="Número" :opciones="$revistas" :valor="$articulo->revista_id" vacio="Tema libre (sin revista)" />
             <x-panel.selector nombre="tema_id" etiqueta="Tema" :opciones="$temas" :valor="$articulo->tema_id" vacio="El de su número, si tiene" />
         </div>
-        <x-panel.editor nombre="contenido" etiqueta="Texto" :valor="$articulo->contenido" />
+        <x-panel.area nombre="resumen" etiqueta="Resumen" :valor="$articulo->resumen" :filas="4" maxlength="5000" ayuda="Opcional. Va bajo el título y en los listados; si no hay, en los listados sale el comienzo del texto." />
+        @include('panel._portada', ['pieza' => $articulo])
+        <x-panel.editor nombre="contenido" etiqueta="Texto" :valor="$articulo->contenido" ayuda="Las imágenes se agregan abajo, no dentro del editor." />
+        @include('panel._galeria')
 
         <div class="flex flex-wrap items-center gap-4">
             <button type="submit" class="boton-tinta">Guardar</button>

@@ -19,7 +19,7 @@
                         <tr>
                             <td class="[overflow-wrap:anywhere]">
                                 <span class="font-bold">{{ $cable->titulo }}</span>
-                                <span class="menor block">{{ $cable->autor ?: 'Sin firma' }}{{ $cable->tema ? " · {$cable->tema->nombre}" : '' }}<span class="sm:hidden"> · {{ $fecha }}</span></span>
+                                <span class="menor block">{{ $cable->autor ?: 'El Pionero de Valparaíso' }}{{ $cable->tema ? " · {$cable->tema->nombre}" : '' }}<span class="sm:hidden"> · {{ $fecha }}</span></span>
                                 @unless ($cable->publicado)
                                     <span class="mt-1 block"><x-panel.estado valor="sin_publicar" /></span>
                                 @endunless

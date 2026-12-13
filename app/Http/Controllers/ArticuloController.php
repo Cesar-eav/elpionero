@@ -11,12 +11,12 @@ class ArticuloController extends Controller
 {
     public function showArticulo($slug)
     {
-        $columna = Articulo::publicadas()->where('slug', $slug)->with(['revista.tema', 'columnista', 'tema'])->firstOrFail();
+        $columna = Articulo::publicadas()->where('slug', $slug)->with(['revista.tema', 'columnista', 'coautores', 'tema'])->firstOrFail();
 
         return view('inicio.articulo', ['columna' => $columna, 'relacionadas' => Columnas::relacionadas($columna)]);
     }
 
-    /** Ficha pública de quien escribe: todas sus columnas, también las de Cable a Tierra */
+    /** Ficha pública de quien escribe: todas sus columnas, también las que firma con otras personas */
     public function showColumnista($id)
     {
         $columnista = Columnista::findOrFail($id);

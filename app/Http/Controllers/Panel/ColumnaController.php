@@ -21,6 +21,8 @@ class ColumnaController extends Controller
 {
     use GuardaPublicaciones;
 
+    private const IMAGENES = ['imagen', 'imagen_desktop'];
+
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q'));
@@ -29,16 +31,17 @@ class ColumnaController extends Controller
         $revista = (string) $request->query('revista_id');
         $columnista = (int) $request->query('columnista_id');
 
-        $columnas = Articulo::with(['revista', 'columnista'])
+        $columnas = Articulo::with(['revista', 'columnista', 'coautores'])
             // Sin filtro no salen los borradores: son del columnista hasta que los envía
             ->when($estado, fn ($consulta) => $consulta->where('estado', $estado), fn ($consulta) => $consulta->where('estado', '!=', Articulo::BORRADOR))
             ->when($q !== '', fn ($consulta) => $consulta->where(fn ($w) => $w->where('titulo', 'like', "%{$q}%")
                 ->orWhere('contenido', 'like', "%{$q}%")
-                ->orWhereHas('columnista', fn ($c) => $c->where('nombre', 'like', "%{$q}%"))))
+                ->orWhereHas('columnista', fn ($c) => $c->where('nombre', 'like', "%{$q}%"))
+                ->orWhereHas('coautores', fn ($c) => $c->where('nombre', 'like', "%{$q}%"))))
             ->when($revista !== '', fn ($consulta) => $revista === 'libre'
                 ? $consulta->whereNull('revista_id')
                 : $consulta->where('revista_id', (int) $revista))
-            ->when($columnista, fn ($consulta) => $consulta->where('columnista_id', $columnista))
+            ->when($columnista, fn ($consulta) => $consulta->firmadasPor($columnista))
             ->orderByRaw('CASE WHEN estado = ? THEN 0 ELSE 1 END', [Articulo::ENVIADA])
             ->latest()->latest('id')
             ->paginate(15)->withQueryString();
@@ -63,7 +66,7 @@ class ColumnaController extends Controller
         $articulo->estado = Articulo::APROBADA;
         $articulo->aprobada_at = now();
 
-        $this->guardar($articulo, $this->validar($request), 'contenido', enlaceSiNoHay: 'columna');
+        $this->guardar($articulo, $this->validar($request), 'contenido', self::IMAGENES, 'columnas', 'columna');
 
         return redirect()->route('panel.columnas.index')->with('status', 'Columna creada.');
     }
@@ -81,7 +84,7 @@ class ColumnaController extends Controller
 
     public function update(Request $request, Articulo $articulo): RedirectResponse
     {
-        $this->guardar($articulo, $this->validar($request, $articulo), 'contenido', enlaceSiNoHay: 'columna');
+        $this->guardar($articulo, $this->validar($request, $articulo), 'contenido', self::IMAGENES, 'columnas', 'columna');
 
         return redirect()->route('panel.columnas.index')->with('status', 'Columna guardada.');
     }
@@ -89,6 +92,7 @@ class ColumnaController extends Controller
     public function destroy(Articulo $articulo): RedirectResponse
     {
         $articulo->delete();
+        $this->borrarArchivos([$articulo->imagen, $articulo->imagen_desktop]);
 
         return redirect()->route('panel.columnas.index')->with('status', 'Columna borrada.');
     }
@@ -188,7 +192,11 @@ class ColumnaController extends Controller
             'columnista_id' => 'required|exists:columnistas,id',
             'revista_id' => 'nullable|exists:revistas,id',
             'tema_id' => 'nullable|exists:temas,id',
+            'resumen' => 'nullable|string|max:5000',
             'contenido' => 'required|string|max:60000',
+            'imagen' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048',
+            'imagen_desktop' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048',
+            'video_youtube' => 'nullable|string|max:255',
         ], ['titulo.unique' => 'Ya hay una columna con ese título.']);
     }
 }

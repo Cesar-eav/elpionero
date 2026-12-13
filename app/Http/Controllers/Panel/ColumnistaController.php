@@ -28,6 +28,7 @@ class ColumnistaController extends Controller
             ->withCount([
                 'articulos' => fn ($consulta) => $consulta->where('estado', '!=', Articulo::BORRADOR),
                 'articulos as todas_count',
+                'coautorias',
             ])
             ->when($q !== '', fn ($consulta) => $consulta->where(fn ($w) => $w->where('nombre', 'like', "%{$q}%")
                 ->orWhere('email', 'like', "%{$q}%")))
@@ -42,7 +43,7 @@ class ColumnistaController extends Controller
     {
         return view('panel.columnistas.show', [
             'columnista' => $columnista->load('user'),
-            'columnas' => $columnista->articulos()->with('revista')->where('estado', '!=', Articulo::BORRADOR)->latest()->latest('id')->get(),
+            'columnas' => Articulo::firmadasPor($columnista->id)->with('revista')->where('estado', '!=', Articulo::BORRADOR)->latest()->latest('id')->get(),
         ]);
     }
 
@@ -73,7 +74,7 @@ class ColumnistaController extends Controller
     /** La base borra en cascada: con columnas (también borradores) no se permite */
     public function destroy(Columnista $columnista): RedirectResponse
     {
-        if ($columnista->articulos()->exists()) {
+        if (Articulo::firmadasPor($columnista->id)->exists()) {
             return redirect()->route('panel.columnistas.show', $columnista)
                 ->with('status', 'No se borró: tiene columnas y se perderían con su ficha.');
         }

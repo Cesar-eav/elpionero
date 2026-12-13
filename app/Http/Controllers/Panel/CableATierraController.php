@@ -87,8 +87,8 @@ class CableATierraController extends Controller
 
     private function formulario(CableATierra $cable): View
     {
-        // Las más antiguas pueden tener solo el nombre suelto. Una nueva parte con una fila para llenar
-        $autores = $cable->autores ?: ($cable->autor || ! $cable->exists ? [['nombre' => $cable->autor]] : []);
+        // Las más antiguas pueden tener solo el nombre suelto. Una nueva parte sin autores: la firma El Pionero
+        $autores = $cable->autores ?: ($cable->autor ? [['nombre' => $cable->autor]] : []);
 
         return view('panel.cable-a-tierra.form', [
             'cable' => $cable,

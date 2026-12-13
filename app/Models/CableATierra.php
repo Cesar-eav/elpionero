@@ -5,13 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Concerns\EsColumna;
 use App\Support\Autores;
-use App\Support\Texto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use LakM\Commenter\Concerns\Commentable;
 use LakM\Commenter\Contracts\CommentableContract;
 
+/** Las notas de El Pionero entre un número y otro. Las columnas sueltas de otras personas son Articulo sin revista */
 class CableATierra extends Model implements CommentableContract
 {
     use HasFactory;
@@ -57,25 +57,18 @@ class CableATierra extends Model implements CommentableContract
         return $this->fecha_publicacion ?? $this->created_at;
     }
 
+    /** Sin autores, firma El Pionero (`casa`: no es una persona, no cuenta entre quienes escriben) */
     public function firmas(): array
     {
         $autores = $this->autores ?: ($this->autor ? [['nombre' => $this->autor]] : []);
 
-        return array_map(fn ($a) => Autores::firma($a), $autores);
+        return $autores
+            ? array_map(fn ($a) => Autores::firma($a), $autores)
+            : [['nombre' => 'El Pionero de Valparaíso', 'oficio' => null, 'foto' => null, 'enlace' => null, 'casa' => true]];
     }
 
     public function rotulo(): string
     {
         return 'Cable a Tierra';
-    }
-
-    public function foto(): ?string
-    {
-        return $this->imagen_desktop ?: $this->imagen;
-    }
-
-    public function extracto(int $largo = 180): string
-    {
-        return Texto::extracto($this->resumen ?: $this->contenido, $largo);
     }
 }

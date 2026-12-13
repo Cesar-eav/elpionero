@@ -5,6 +5,7 @@ namespace Tests\Feature\Panel;
 use App\Models\CableATierra;
 use App\Models\Tema;
 use App\Models\User;
+use App\Support\Columnas;
 use App\Support\ContenidoSeguro;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -78,6 +79,24 @@ class CableATierraTest extends TestCase
         $this->assertNull($cable->autores[1]['foto']); // no era de esta columna
         Storage::disk('public')->assertExists([$cable->imagen, $cable->imagen_desktop, $cable->autores[0]['foto'], $cable->autores[2]['foto']]);
         $this->get('/cable-a-tierra/un-cable')->assertOk()->assertSee('Ana Soto')->assertSee('embed/1GA1rMtMlKU', false);
+    }
+
+    public function test_sin_autores_firma_el_pionero(): void
+    {
+        $this->entrarComoAdmin();
+        $this->get('/panel/cable-a-tierra/create')->assertOk()->assertDontSee('name="autores[0][nombre]"', false);
+        $this->post('/panel/cable-a-tierra', $this->datos())->assertSessionHasNoErrors();
+
+        $this->get('/panel/cable-a-tierra')->assertSee('El Pionero de Valparaíso');
+        $this->get('/cable-a-tierra')->assertOk()->assertSee('Un cable');
+        $this->get('/cable-a-tierra/un-cable')->assertOk()
+            ->assertSeeInOrder(['Por', 'El Pionero de Valparaíso', 'min de lectura'])
+            ->assertDontSee('"@type":"Person"', false);
+        $this->get('/columnas')->assertOk()->assertSee('Un cable');
+
+        // No es una persona más entre quienes escriben
+        $this->assertCount(1, Columnas::todas());
+        $this->assertCount(0, Columnas::porFirma(Columnas::todas()));
     }
 
     public function test_valida(): void

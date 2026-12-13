@@ -45,7 +45,7 @@
             'name' => $f['nombre'],
             'description' => $f['oficio'] ?? null,
             'url' => $f['enlace'] ?? null,
-        ]), $anteponer === 'Por' ? $firmas : []) ?: [['@type' => 'Organization', 'name' => 'El Pionero de Valparaíso', 'url' => url('/')]],
+        ]), $anteponer === 'Por' ? array_filter($firmas, fn ($f) => empty($f['casa'])) : []) ?: [['@type' => 'Organization', 'name' => 'El Pionero de Valparaíso', 'url' => url('/')]],
         'publisher' => [
             '@type' => 'NewsMediaOrganization',
             'name' => 'El Pionero de Valparaíso',

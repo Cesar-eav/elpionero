@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Articulo;
 use App\Models\CableATierra;
 use App\Models\Columnista;
 use App\Models\Entrevista;
@@ -20,7 +21,7 @@ class GenerarImagenes extends Command
     {
         $retratos = Columnista::whereNotNull('foto')->pluck('foto')
             ->concat(CableATierra::pluck('autores')->flatten(1)->pluck('foto'));
-        $fotos = CableATierra::all()->flatMap(fn ($c) => [$c->imagen, $c->imagen_desktop])
+        $fotos = CableATierra::all()->toBase()->concat(Articulo::all(['id', 'imagen', 'imagen_desktop']))->flatMap(fn ($c) => [$c->imagen, $c->imagen_desktop])
             ->concat(Entrevista::all()->flatMap(fn ($e) => [$e->imagen, $e->imagen_desktop]))
             ->concat(Revista::pluck('portada'));
 

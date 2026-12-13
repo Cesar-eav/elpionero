@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\Concerns\EsColumna;
 use App\Support\Slug;
 use Illuminate\Support\Carbon;
@@ -34,7 +35,11 @@ class Articulo extends Model implements CommentableContract
         'revista_id',
         'titulo',
         'slug',
+        'resumen',
         'contenido',
+        'imagen',
+        'imagen_desktop',
+        'video_youtube',
         'columnista_id',
         'tema_id',
     ];
@@ -59,6 +64,19 @@ class Articulo extends Model implements CommentableContract
         return $this->belongsTo(Columnista::class);
     }
 
+    /** Quienes firman además de `columnista`, en orden */
+    public function coautores(): BelongsToMany
+    {
+        return $this->belongsToMany(Columnista::class, 'articulo_coautor')->orderByPivot('orden');
+    }
+
+    /** Las que firma alguien, también junto a otras personas */
+    public function scopeFirmadasPor(Builder $query, int $columnistaId): Builder
+    {
+        return $query->where(fn ($q) => $q->where('articulos.columnista_id', $columnistaId)
+            ->orWhereHas('coautores', fn ($c) => $c->whereKey($columnistaId)));
+    }
+
     public function enlace(): string
     {
         return url('articulo/' . $this->slug);
@@ -72,9 +90,9 @@ class Articulo extends Model implements CommentableContract
 
     public function firmas(): array
     {
-        $c = $this->columnista;
-
-        return $c ? [['nombre' => $c->nombre, 'oficio' => $c->bio, 'foto' => $c->foto, 'enlace' => $c->enlace()]] : [];
+        return collect([$this->columnista])->concat($this->coautores)->filter()->unique('id')
+            ->map(fn ($c) => ['nombre' => $c->nombre, 'oficio' => $c->bio, 'foto' => $c->foto, 'enlace' => $c->enlace()])
+            ->values()->all();
     }
 
     public function rotulo(): string

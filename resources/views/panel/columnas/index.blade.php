@@ -40,7 +40,7 @@
                         <tr @class(['bg-pliego' => $enviada])>
                             <td class="pl-2 [overflow-wrap:anywhere]">
                                 <span class="font-bold">{{ $articulo->titulo }}</span>
-                                <span class="menor block">{{ $articulo->columnista?->nombre ?? 'Sin firma' }} · {{ $articulo->revista?->titulo ?? 'Tema libre' }}<span class="md:hidden"> · {{ $fecha }}</span></span>
+                                <span class="menor block">{{ collect($articulo->firmas())->pluck('nombre')->join(', ', ' y ') ?: 'Sin firma' }} · {{ $articulo->revista?->titulo ?? 'Tema libre' }}<span class="md:hidden"> · {{ $fecha }}</span></span>
                                 <span class="mt-1 block">@include('panel.columnas._estado')</span>
                             </td>
                             <td class="hidden whitespace-nowrap md:table-cell">{{ $fecha }}</td>

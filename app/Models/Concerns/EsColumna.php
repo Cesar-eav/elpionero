@@ -27,7 +27,7 @@ trait EsColumna
     /** Foto propia de la columna (no el retrato de quien firma) */
     public function foto(): ?string
     {
-        return null;
+        return $this->imagen_desktop ?: $this->imagen;
     }
 
     public function tema(): BelongsTo
@@ -42,7 +42,7 @@ trait EsColumna
 
     public function extracto(int $largo = 180): string
     {
-        return Texto::extracto($this->contenido, $largo);
+        return Texto::extracto($this->resumen ?: $this->contenido, $largo);
     }
 
     public function minutosLectura(): int

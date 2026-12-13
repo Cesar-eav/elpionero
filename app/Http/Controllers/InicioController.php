@@ -22,7 +22,7 @@ class InicioController extends Controller
             ->whereHas('articulosPublicados')
             ->orderByDesc('fecha_publicacion')
             ->first();
-        $numero?->load(['articulosPublicados.columnista', 'editorial']);
+        $numero?->load(['articulosPublicados.columnista', 'articulosPublicados.coautores', 'editorial']);
 
         return view('inicio.inicio', [
             'columnas' => $columnas,
@@ -114,7 +114,12 @@ class InicioController extends Controller
 
     public function showCableATierra($slug)
     {
-        $columna = CableATierra::publicadas()->with('tema')->where('slug', $slug)->firstOrFail();
+        $columna = CableATierra::publicadas()->with('tema')->where('slug', $slug)->first();
+
+        // Los que firmaba una persona pasaron a columnas con el mismo slug
+        if (! $columna) {
+            return redirect(Articulo::publicadas()->where('slug', $slug)->firstOrFail()->enlace(), 301);
+        }
 
         return view('inicio.articulo', ['columna' => $columna, 'relacionadas' => Columnas::relacionadas($columna)]);
     }
@@ -129,7 +134,7 @@ class InicioController extends Controller
     public function showRevista($slug)
     {
         $revista = Revista::publicadas()->with(['tema', 'editorial'])->where('slug', $slug)->firstOrFail();
-        $columnas = $revista->articulosPublicados()->with('columnista')->orderBy('id')->get();
+        $columnas = $revista->articulosPublicados()->with(['columnista', 'coautores'])->orderBy('id')->get();
 
         // El número anterior y el siguiente, para recorrer la colección
         $coleccion = Revista::publicadas()->orderBy('fecha_publicacion')->get();

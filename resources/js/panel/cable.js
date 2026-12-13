@@ -1,4 +1,4 @@
-// Formulario de Cable a Tierra (data-cable): autores repetibles, vista previa del video y galería.
+// Formularios de Cable a Tierra y de columnas (data-cable): vista previa del video y galería; en Cable a Tierra, además, autores repetibles.
 import { iniciarGaleria } from './galeria.js';
 
 function iniciarAutores(raiz) {
@@ -54,6 +54,7 @@ function iniciarVideo(raiz) {
 }
 
 const form = document.querySelector('[data-cable]');
-iniciarAutores(form.querySelector('[data-autores]'));
+const autores = form.querySelector('[data-autores]');
+if (autores) iniciarAutores(autores);
 iniciarVideo(form.querySelector('[data-video]'));
 iniciarGaleria(form.querySelector('[data-galeria]'));

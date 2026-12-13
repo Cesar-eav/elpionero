@@ -45,6 +45,15 @@ php artisan elpionero:imagenes                      # copias livianas (si no, se
 
 El primero se puede repetir. Busca los PDF en `storage/app/public/Ediciones/`: si alguno no está en el servidor lo avisa, y se sube desde el panel (Revistas → editar) o por FTP. Respaldar la base antes. `storage/app/public/derivadas/` se puede borrar sin riesgo: se vuelve a generar.
 
+## Cable a Tierra → columnas (una sola vez, dic. 2026)
+
+Los Cable a Tierra que firmaban personas pasan a columnas de tema libre. Después del deploy (que migra) y con la base respaldada:
+
+```bash
+php artisan elpionero:cables-a-columnas --simular   # muestra los cambios sin guardarlos
+php artisan elpionero:cables-a-columnas
+```
+
 ## Lo que no viaja con git
 
 | Qué | Dónde vive | Cómo se actualiza |

@@ -30,10 +30,10 @@ cPanel (cuenta `cla72254`), app en `~/elpionerodv` siguiendo `origin/main`; `~/p
 | Modelo (tabla) | Campos destacados |
 |---|---|
 | `Revista` | fecha_publicacion, descripcion (= tema del número), portada, **numero** (null = especial), edicion, **pdf**, tema_id, **publicada**, **cierre_columnas**; `convocados` (pivot `columnista_revista`) |
-| `Articulo` | **revista_id null = tema libre**, columnista_id, **tema_id null = hereda el de la revista**, **estado**, nota_editor, enviada_at, aprobada_at |
+| `Articulo` | **revista_id null = tema libre**, columnista_id, **tema_id null = hereda el de la revista**, **estado**, nota_editor, enviada_at, aprobada_at, resumen, imagen, imagen_desktop, video_youtube; `coautores` (pivot `articulo_coautor`: firman además de `columnista`; usar `firmas()` y `firmadasPor()`) |
 | `Columnista` | user_id, nombre, email, foto, bio |
 | `SolicitudColumnista` (solicitudes_columnista) | nombre, correo, whatsapp, sobre_mi, tema_propuesto, estado, columnista_id |
-| `CableATierra` (cable_a_tierra) | **autores** (json `[{nombre, oficio, foto}]`), autor (derivado), resumen, contenido, imagen, imagen_desktop, video_youtube, tema_id, **publicado** |
+| `CableATierra` (cable_a_tierra) | Notas de El Pionero (las columnas sueltas de columnistas van en `Articulo`, tema libre). **autores** (json `[{nombre, oficio, foto}]`; null = firma El Pionero), autor (derivado), resumen, contenido, imagen, imagen_desktop, video_youtube, tema_id, **publicado** |
 | `Editorial`, `Entrevista`, `Noticia` | titulo, slug, contenido/cuerpo, fecha e imágenes |
 | `Tema` | nombre, slug, descripcion, orden |
 | `Denuncia` | nombre, descripcion, ubicacion, imagen1-4, estado; **enlaza por slug** (en el panel: `{denuncia:id}`) |
@@ -56,7 +56,7 @@ Cuidados:
 - `ContenidoSeguro::limpiar()` pasa h1 a h2 y h5-h6 a h4; **lo que no está en su lista lo borra con su texto** (si el editor suma un formato, agregarlo ahí).
 - **Enlaces**: slug único con `App\Support\Slug::unico`; sin cambio de título, el enlace se mantiene.
 - Los formularios con editor consultan `/pulso` cada 10 minutos para que no venza la sesión.
-- **Cable a Tierra**: Quill 2 falla al insertar imágenes (`getSelection()` sin foco), así que las imágenes van aparte: `js/panel/galeria.js` las saca del texto antes de cargar el editor (por eso ahí `panel.js` no carga `editor.js`) y al enviar las sube y arma el HTML (funciones puras en `imagenes.js`).
+- **Cable a Tierra y columnas** (`data-cable`, `panel/_portada` y `panel/_galeria`): Quill 2 falla al insertar imágenes (`getSelection()` sin foco), así que las imágenes van aparte: `js/panel/galeria.js` las saca del texto antes de cargar el editor (por eso ahí `panel.js` no carga `editor.js`) y al enviar las sube y arma el HTML (funciones puras en `imagenes.js`).
 - Revistas: los convocados solo se sincronizan si llega `convocados_enviado=1`; a los nuevos con cuenta se les avisa por correo. No se borran revistas ni columnistas con columnas.
 
 ## Sitio público
@@ -74,6 +74,7 @@ Todas las páginas usan `<x-sitio>` (props `titulo`, `descripcion`, `imagen`, `t
 | `retrato`, `compartir`, `suscripcion`, `paginacion`, `icono` | Piezas chicas |
 
 Apoyo en PHP:
+- Los Cable a Tierra que firmaban personas pasaron a columnas (`php artisan elpionero:cables-a-columnas`, con `--simular`); `/cable-a-tierra/{slug}` redirige (301) a `/articulo/{slug}`. **Mantenerlo.**
 - Trait `App\Models\Concerns\EsColumna` (`Articulo`, `CableATierra`): `enlace()`, `fecha()`, `firmas()`, `extracto()`, `minutosLectura()`, `temaEfectivo()`.
 - `App\Support\Columnas`: lista única por fecha de columnas de revista + Cable a Tierra, solo lo publicado. **Usarla para cualquier listado nuevo.**
 - `App\Support\Buscador`: búsqueda sin tildes, solo en lo publicado.
@@ -91,7 +92,7 @@ Secciones: `/`, `/columnas` (`?tema=`), `/temas`, `/tema/{slug}`, `/firmas`, `/c
 El menú queda fijo al bajar (sitio y panel). Lo que se fije debajo usa `top: var(--menu-fijo)` (en `sitio.css`; en el panel lo mide `panel.js`) y un `z-index` menor que 40. No poner `overflow-hidden` en `body`: lo soltaría.
 
 ### Archivos (disco `public`)
-Rutas guardadas relativas (sin `/storage/`). Carpetas: `portadas/`, `Ediciones/` (PDF), `cable-a-tierra/` (+ `contenido/`, `autores/`), `columnistas/`, `entrevistas/`, `noticias/`, `derivadas/`.
+Rutas guardadas relativas (sin `/storage/`). Carpetas: `portadas/`, `Ediciones/` (PDF), `columnas/`, `cable-a-tierra/` (+ `contenido/`, `autores/`; también los usan las columnas que vinieron de ahí), `columnistas/`, `entrevistas/`, `noticias/`, `derivadas/`.
 
 PDF de cada número: `revistas.pdf` es el nombre del archivo en `Ediciones/`; se enlaza con `Revista::enlacePdf('view'|'download')`, que pasa por `/pdf/...` para contar descargas.
 

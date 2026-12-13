@@ -21,6 +21,12 @@ class Columnista extends Model
         return $this->hasMany(\App\Models\Articulo::class);
     }
 
+    /** Columnas que firma junto a quien figura como `columnista` */
+    public function coautorias()
+    {
+        return $this->belongsToMany(\App\Models\Articulo::class, 'articulo_coautor');
+    }
+
     public function enlace(): string
     {
         return url('columnista/' . $this->id);

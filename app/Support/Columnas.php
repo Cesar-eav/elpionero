@@ -17,7 +17,7 @@ class Columnas
     /** @return Collection<int, Articulo|CableATierra> */
     public static function todas(): Collection
     {
-        $revista = Articulo::publicadas()->with(['revista.tema', 'columnista', 'tema'])->get();
+        $revista = Articulo::publicadas()->with(['revista.tema', 'columnista', 'coautores', 'tema'])->get();
         $cable = CableATierra::publicadas()->with('tema')->get();
 
         return $revista->toBase()->concat($cable)
@@ -56,6 +56,9 @@ class Columnas
 
         foreach ($columnas as $columna) {
             foreach ($columna->firmas() as $firma) {
+                if ($firma['casa'] ?? false) {
+                    continue; // las notas de El Pionero no son de una persona
+                }
                 $lista[$firma['nombre']] ??= ['firma' => $firma, 'columnas' => collect()];
                 $lista[$firma['nombre']]['columnas']->push($columna);
             }

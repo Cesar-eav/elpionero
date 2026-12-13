@@ -16,10 +16,17 @@
                 <x-retrato :firma="$firma" class="h-16 w-14 text-xl" />
             @endif
             <div class="min-w-0">
-                <p class="font-bold">{{ $firma ? "Por {$firma['nombre']}" : 'Sin firma' }}</p>
+                <p class="font-bold">{{ $firma ? 'Por ' . collect($articulo->firmas())->pluck('nombre')->join(', ', ' y ') : 'Sin firma' }}</p>
                 <p class="menor !text-sm">Vista previa · {{ $articulo->revista->titulo ?? 'Tema libre' }}</p>
             </div>
         </div>
+
+        @if ($articulo->resumen)
+            <p class="mt-6 font-lectura text-xl leading-snug text-gris">{{ $articulo->resumen }}</p>
+        @endif
+        @if ($articulo->foto())
+            <img src="{{ \App\Support\Imagen::url($articulo->foto(), 960) }}" alt="Portada" class="mt-6 max-h-[28rem] w-full bg-pliego object-contain">
+        @endif
 
         <div class="lectura py-6">{!! \App\Support\Texto::parrafos($articulo->contenido) !!}</div>
     </article>
