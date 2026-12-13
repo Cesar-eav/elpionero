@@ -99,6 +99,7 @@ PDF de cada número: `revistas.pdf` es el nombre del archivo en `Ediciones/`; se
 
 - **Sin registro abierto** (no hay `/register`); el admin entra por `/login`. «Quiero escribir» (`<x-quiero-escribir>`) → `solicitudes_columnista` + aviso por Telegram (`App\Support\Telegram`).
 - **Invitación**: `App\Support\Columnistas::invitar()` crea el `User` (rol columnista), lo vincula y manda `InvitacionColumnista` con `/bienvenida/{token}` (broker `invitaciones`, 7 días). Al definir contraseña se marca `email_verified_at` (= «activo»).
+- **Cuenta sin correo** (pruebas o si el correo no llega): `php artisan columnista:cuenta correo "Nombre"` la crea y muestra la contraseña.
 - **Roles**: middlewares `admin` (`EsAdmin`) y `columnista` (`EsColumnista`, exige ficha vinculada). `User::inicio()` decide adónde va tras el login.
 - **Estados** (`Articulo::BORRADOR|ENVIADA|APROBADA|DEVUELTA`): el autor edita solo `borrador`/`devuelta` (`ArticuloPolicy`). Enviar avisa por Telegram; aprobar/devolver avisa por correo. Lo que crea el admin queda aprobado.
 - **Publicación**: `Articulo::publicadas()` = aprobada y (tema libre **o** revista `publicada`). **Toda lectura pública de columnas debe usar ese scope**; revistas públicas con `Revista::publicadas()`.
