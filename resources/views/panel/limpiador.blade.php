@@ -297,7 +297,7 @@
             }
 
             // Crear contenido CSV (compatible con Excel)
-            let csvContent = '﻿'; // BOM para UTF-8
+            let csvContent = '\ufeff'; // BOM para UTF-8
             csvContent += 'Correo Electrónico\n'; // Encabezado
 
             // Agregar cada correo en una fila
