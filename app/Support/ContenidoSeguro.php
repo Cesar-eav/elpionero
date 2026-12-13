@@ -45,6 +45,11 @@ class ContenidoSeguro
                 ->allowElement('tr')
                 ->allowElement('th', ['colspan', 'rowspan'])
                 ->allowElement('td', ['colspan', 'rowspan', 'data-row'])
+                // No están en la barra del editor, pero al pegar las deja pasar (los div, con el código)
+                ->allowElement('sup')
+                ->allowElement('sub')
+                ->allowElement('code')
+                ->allowElement('div')
                 ->allowLinkSchemes(['https', 'http', 'mailto'])
                 ->allowMediaSchemes(['https', 'http'])
                 ->allowRelativeLinks()
@@ -53,7 +58,10 @@ class ContenidoSeguro
                 ->withMaxInputLength(500_000)
         );
 
-        return trim($sanitizer->sanitize((string) $html));
+        // Lo que no está en la lista se borra con su texto: los títulos pegados se pasan al nivel más cercano
+        $html = preg_replace(['~<(/?)h1\b~i', '~<(/?)h[56]\b~i'], ['<$1h2', '<$1h4'], (string) $html);
+
+        return trim($sanitizer->sanitize($html));
     }
 
     /**

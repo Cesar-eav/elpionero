@@ -93,6 +93,14 @@ class ComponentesTest extends TestCase
         $this->get('/lista?q=puerto')->assertSee('value="puerto"', false)->assertSee('Quitar filtros');
     }
 
+    public function test_limpiar_no_borra_el_texto_que_el_editor_deja_pegar(): void
+    {
+        $this->assertSame('<h2>Uno</h2><h4>Dos</h4><h4 class="ql-align-center">Tres</h4>', ContenidoSeguro::limpiar('<h1>Uno</h1><h5>Dos</h5><H6 class="ql-align-center">Tres</H6>'));
+        $this->assertSame('<p>Nota<sup>1</sup>, CO<sub>2</sub> y <code>código</code></p>', ContenidoSeguro::limpiar('<p>Nota<sup>1</sup>, CO<sub>2</sub> y <code>código</code></p>'));
+        $this->assertSame('<div><div>Línea</div></div>', ContenidoSeguro::limpiar('<div class="ql-code-block-container" onclick="x()"><div class="ql-code-block">Línea</div></div>'));
+        $this->assertSame('', ContenidoSeguro::limpiar('<script>alert(1)</script><style>p{}</style>'));
+    }
+
     public function test_reconoce_un_texto_sin_cambios(): void
     {
         $this->assertTrue(ContenidoSeguro::esIgual(str_replace("\n", "\r\n", $this->cuerpo), $this->cuerpo . "\n"));

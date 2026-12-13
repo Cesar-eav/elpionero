@@ -79,7 +79,7 @@ class ColumnistaController extends Controller
         }
 
         $columnista->delete();
-        $this->borrarSiSobra($columnista->foto);
+        Columnistas::borrarFoto($columnista->foto);
 
         return redirect()->route('panel.columnistas.index')->with('status', 'Columnista borrado.');
     }
@@ -142,15 +142,7 @@ class ColumnistaController extends Controller
 
         // Solo al subir una nueva se borra la anterior: elegir otra del servidor la deja disponible
         if ($request->hasFile('foto')) {
-            $this->borrarSiSobra($anterior);
-        }
-    }
-
-    /** Las fotos se pueden compartir entre fichas: solo se borra la que ya nadie usa */
-    private function borrarSiSobra(?string $ruta): void
-    {
-        if ($ruta && str_starts_with($ruta, 'columnistas/') && ! Columnista::where('foto', $ruta)->exists()) {
-            Storage::disk('public')->delete($ruta);
+            Columnistas::borrarFoto($anterior);
         }
     }
 }

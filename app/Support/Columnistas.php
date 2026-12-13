@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\InvitacionColumnista;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -82,6 +83,14 @@ class Columnistas
         $solicitud->update(['columnista_id' => $columnista->id, 'estado' => 'aceptada']);
 
         return $user;
+    }
+
+    /** Borra una foto que se dejó de usar. Varias fichas pueden compartirla: solo se va si ya no la usa ninguna */
+    public static function borrarFoto(?string $ruta): void
+    {
+        if ($ruta && str_starts_with($ruta, 'columnistas/') && ! Columnista::where('foto', $ruta)->exists()) {
+            Storage::disk('public')->delete($ruta);
+        }
     }
 
     /** sin_cuenta | invitado (aún no entra nunca) | activo */

@@ -33,8 +33,7 @@ trait GuardaPublicaciones
 
         // Los textos antiguos solo se tocan si la persona los cambió
         if (! ContenidoSeguro::esIgual($datos[$texto], $pieza->{$texto})) {
-            // limpiar() no admite h1 y lo borraría con su texto
-            $pieza->{$texto} = ContenidoSeguro::limpiar(preg_replace('~<(/?)h1\b~i', '<$1h2', $datos[$texto]));
+            $pieza->{$texto} = ContenidoSeguro::limpiar($datos[$texto]);
         }
         unset($datos[$texto]);
 

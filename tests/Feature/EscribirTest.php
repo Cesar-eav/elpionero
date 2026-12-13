@@ -211,6 +211,52 @@ class EscribirTest extends TestCase
         Storage::disk('public')->assertExists($user->columnista->fresh()->foto);
     }
 
+    public function test_al_cambiar_su_foto_no_borra_una_que_usa_otra_ficha(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('columnistas/compartida.jpg', 'x');
+        $user = $this->columnistaConCuenta();
+        $otra = $this->columnistaConCuenta()->columnista;
+        $user->columnista->update(['foto' => 'columnistas/compartida.jpg']);
+        $otra->update(['foto' => 'columnistas/compartida.jpg']);
+
+        $this->actingAs($user)->put('/escribir/perfil', ['nombre' => 'Ana', 'foto' => UploadedFile::fake()->image('yo.jpg')])->assertSessionHasNoErrors();
+        Storage::disk('public')->assertExists('columnistas/compartida.jpg');
+
+        // La suya, que no usa nadie más, sí se borra
+        $propia = $user->columnista->fresh()->foto;
+        $this->actingAs($user->fresh())->put('/escribir/perfil', ['nombre' => 'Ana', 'foto' => UploadedFile::fake()->image('yo2.jpg')])->assertSessionHasNoErrors();
+        Storage::disk('public')->assertMissing($propia);
+    }
+
+    public function test_un_titulo_grande_pegado_no_se_pierde(): void
+    {
+        $user = $this->columnistaConCuenta();
+
+        $this->actingAs($user)->post('/escribir', ['titulo' => 'Pegada', 'contenido' => '<h1>Título</h1><p>Texto</p><h5>Cierre</h5>'])->assertSessionHasNoErrors();
+
+        $this->assertSame('<h2>Título</h2><p>Texto</p><h4>Cierre</h4>', Articulo::sole()->contenido);
+    }
+
+    public function test_corregir_una_devuelta_sin_tocar_el_texto_ni_el_titulo_los_deja_igual(): void
+    {
+        $user = $this->columnistaConCuenta();
+        $antiguo = '<p style="text-align:center">Uno</p>' . "\n" . '<p>Dos</p>';
+        $articulo = $this->columna($user->columnista, ['titulo' => 'Antigua', 'estado' => Articulo::DEVUELTA, 'contenido' => $antiguo]);
+        $articulo->update(['slug' => 'enlace-compartido']);
+
+        $this->actingAs($user)->put("/escribir/{$articulo->id}", ['titulo' => 'Antigua', 'contenido' => str_replace("\n", "\r\n", $antiguo)])->assertSessionHasNoErrors();
+
+        $articulo->refresh();
+        $this->assertSame([$antiguo, 'enlace-compartido'], [$articulo->contenido, $articulo->slug]);
+    }
+
+    public function test_un_texto_que_no_cabe_en_la_base_se_explica(): void
+    {
+        $this->actingAs($this->columnistaConCuenta())->post('/escribir', ['titulo' => 'Larga', 'contenido' => '<p>' . str_repeat('a', 60000) . '</p>'])
+            ->assertSessionHasErrors('contenido');
+    }
+
     public function test_una_cuenta_sin_ficha_de_columnista_no_entra(): void
     {
         $user = \App\Models\User::factory()->create(['rol' => 'columnista']);

@@ -53,7 +53,7 @@ cPanel (cuenta `cla72254`), app en `~/elpionerodv` siguiendo `origin/main`; `~/p
 
 Cuidados:
 - **No alterar textos viejos**: Quill reescribe el HTML al cargarlo. Guardar el texto solo si `! ContenidoSeguro::esIgual($nuevo, $guardado)` (trait `Panel\Concerns\GuardaPublicaciones`).
-- `ContenidoSeguro::limpiar()` admite tablas pero **no h1** (lo borra con su texto).
+- `ContenidoSeguro::limpiar()` pasa h1 a h2 y h5-h6 a h4; **lo que no está en su lista lo borra con su texto** (si el editor suma un formato, agregarlo ahí).
 - **Enlaces**: slug único con `App\Support\Slug::unico`; sin cambio de título, el enlace se mantiene.
 - Los formularios con editor consultan `/pulso` cada 10 minutos para que no venza la sesión.
 - **Cable a Tierra**: Quill 2 falla al insertar imágenes (`getSelection()` sin foco), así que las imágenes van aparte: `js/panel/galeria.js` las saca del texto antes de cargar el editor (por eso ahí `panel.js` no carga `editor.js`) y al enviar las sube y arma el HTML (funciones puras en `imagenes.js`).

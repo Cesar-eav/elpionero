@@ -4,13 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Articulo;
 use App\Models\Columnista;
+use App\Support\Columnistas;
 use App\Support\ContenidoSeguro;
 use App\Support\Telegram;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -125,14 +125,14 @@ class EscribirController extends Controller
         $columnista->nombre = $data['nombre'];
         $columnista->bio = $data['bio'] ?? null;
 
+        $fotoAnterior = null;
         if ($request->hasFile('foto')) {
-            if ($columnista->foto && str_starts_with($columnista->foto, 'columnistas/')) {
-                Storage::disk('public')->delete($columnista->foto);
-            }
+            $fotoAnterior = $columnista->foto;
             $columnista->foto = $request->file('foto')->store('columnistas', 'public');
         }
 
         $columnista->save();
+        Columnistas::borrarFoto($fotoAnterior);
         $request->user()->update(['name' => $data['nombre']]);
 
         return redirect()->route('escribir.perfil')->with('status', 'Perfil actualizado.');
@@ -164,7 +164,7 @@ class EscribirController extends Controller
     {
         $data = $request->validate([
             'titulo' => ['required', 'string', 'max:255', Rule::unique('articulos', 'titulo')->ignore($articulo->id)],
-            'contenido' => 'nullable|string|max:200000',
+            'contenido' => 'nullable|string|max:60000', // el mismo tope del panel: más no cabe en la base
             'revista_id' => ['nullable', 'integer', Rule::in($revistas->pluck('id')->all())],
         ], [
             'titulo.required' => 'Ponle un título a tu columna.',
@@ -172,10 +172,16 @@ class EscribirController extends Controller
             'revista_id.in' => 'No estás convocado a ese número o la convocatoria ya cerró.',
         ]);
 
+        // Igual que en el panel: sin cambios, el enlace y el texto quedan como estaban
+        if (! $articulo->exists || trim((string) $articulo->titulo) !== $data['titulo']) {
+            $articulo->slug = Articulo::slugUnico($data['titulo'], $articulo->id);
+        }
+        if (! $articulo->exists || ! ContenidoSeguro::esIgual($data['contenido'] ?? '', $articulo->contenido)) {
+            $articulo->contenido = ContenidoSeguro::limpiar($data['contenido'] ?? '');
+        }
+
         $articulo->titulo = $data['titulo'];
-        $articulo->contenido = ContenidoSeguro::limpiar($data['contenido'] ?? '');
         $articulo->revista_id = $data['revista_id'] ?? null;
-        $articulo->slug = Articulo::slugUnico($data['titulo'], $articulo->id);
         $articulo->save();
     }
 
