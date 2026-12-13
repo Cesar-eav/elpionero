@@ -26,10 +26,6 @@ yarn-error.log
 /.vscode
 /.zed
 
-# Cuidemos el Paseo: imágenes y videos se suben por FTP
-/public/cuidemos_el_paseo
-/public/logo_cuidemoselpaseo.jpeg
-
 # Dumps de base de datos (contienen datos reales)
 /*.sql
 

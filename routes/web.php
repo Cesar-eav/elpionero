@@ -54,8 +54,7 @@ Route::get('/cuidemoselpaseo/{pagina}', fn (string $pagina) => redirect()->away(
     ->whereIn('pagina', ['manifiesto', 'documentos', 'propuesta', 'mapa', 'galeria'])
     ->name('paseo.pagina');
 
-// Archivos del Paseo (PDF, fotos, banners): mientras public/cuidemos_el_paseo/ siga en el servidor, Apache los sirve
-// directo y esta ruta no se usa; cuando se borre, cada enlace viejo redirige a su copia en el sitio nuevo.
+// Archivos del Paseo (PDF, fotos, banners): cada enlace viejo redirige a su copia en el sitio nuevo.
 // Las solicitudes de Transparencia y el ORD 4614 original traen datos personales: no se publican en ninguna parte.
 Route::get('/cuidemos_el_paseo/{ruta}', function (string $ruta) {
     if (preg_match('/(^|\/)Solicitud_|(^|\/)ORD_4614\.pdf$/i', $ruta)) {
@@ -71,7 +70,7 @@ Route::get('/cuidemos_el_paseo/{ruta}', function (string $ruta) {
 
     return redirect()->away(config('services.paseo.url') . '/' . $destino, 301);
 })->where('ruta', '.*')->name('paseo.archivo');
-Route::get('/logo_cuidemoselpaseo.jpeg', fn () => redirect()->away(config('services.paseo.url') . '/logo_cuidemoselpaseo.jpeg', 301));
+Route::get('/logo_cuidemoselpaseo.jpeg', fn () => redirect()->away(config('services.paseo.url') . '/logo-cuidemoselpaseo.png', 301));
 
 // Rutas de Juegos
 Route::get('/juegos', function () {

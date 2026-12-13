@@ -40,7 +40,7 @@ class PaseoRedireccionTest extends TestCase
         $this->get('/cuidemos_el_paseo/galeria/Fotos/20260822_103432.jpg')
             ->assertStatus(301)->assertRedirect('https://cuidemoselpaseo.cl/');
         $this->get('/logo_cuidemoselpaseo.jpeg')
-            ->assertStatus(301)->assertRedirect('https://cuidemoselpaseo.cl/logo_cuidemoselpaseo.jpeg');
+            ->assertStatus(301)->assertRedirect('https://cuidemoselpaseo.cl/logo-cuidemoselpaseo.png');
     }
 
     public function test_los_documentos_con_datos_personales_no_redirigen_a_ninguna_parte(): void

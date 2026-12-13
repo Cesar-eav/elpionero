@@ -51,7 +51,6 @@ El primero se puede repetir. Busca los PDF en `storage/app/public/Ediciones/`: s
 |---|---|---|
 | `.env` | `~/elpionerodv/.env` | A mano en el servidor. Tras editarlo: `php artisan config:cache` |
 | Imágenes y PDFs subidos (`storage/app/public`) | Servidor | Desde el panel o por FTP. **No se versionan** (se sacaron de git antes de vincular el servidor; si volvieran a git, un `pull` posterior que los quite los borraría del servidor) |
-| `public/cuidemos_el_paseo/` (fotos, videos y documentos del Paseo) | Servidor | **Ya no se usa**: el Paseo se mudó a `cuidemoselpaseo.cl` (ver Pendientes) |
 | `public/build` | Servidor | Lo genera el deploy (`npm run build`) |
 | `vendor`, `node_modules` | Servidor | Los genera el deploy |
 
@@ -59,7 +58,6 @@ El primero se puede repetir. Busca los PDF en `storage/app/public/Ediciones/`: s
 
 - **Correo:** `MAIL_MAILER=log` y `MAIL_FROM_ADDRESS="hello@example.com"`. Los avisos a columnistas (aprobada, devuelta, convocatoria) quedan en el log y no llegan. Falta elegir SMTP de cPanel o Mailgun y configurar el `.env`.
 - **Limpieza en el servidor** (archivos sin versionar que ya no se usan, ninguna ruta los carga): `app/app/` (copia anidada de un FTP), `app/Http/Controllers/Auth/RegisteredUserController.php`, `resources/views/auth/register.blade.php`, vistas viejas en `resources/views/` (`git status --short` las lista), `navbar.blade.php`, `laravel.log`, `public/error_log`.
-- **Paseo mudado a `https://cuidemoselpaseo.cl`** (repo `cuidemoselpaseo`, Netlify): `/cuidemoselpaseo/*` redirige con 301. Cuando el sitio nuevo esté funcionando, borrar en el servidor `~/elpionerodv/public/cuidemos_el_paseo/` y `public/logo_cuidemoselpaseo.jpeg` (unos 270 MB). Desde ese momento, la ruta `/cuidemos_el_paseo/{ruta}` redirige los enlaces viejos a PDF y fotos, y además dejan de quedar a la vista la solicitud de Transparencia y el ORD 4614 original.
 - **Respaldos** del 28-11-2026 en `~/respaldo-elpionero-db-20261128.sql.gz` y `~/respaldo-elpionerodv-20261128.tar.gz` (447 MB, cuentan en la cuota de 4 GB). Borrarlos cuando ya no hagan falta.
 
 ## Cómo se vinculó (28-11-2026, referencia)
