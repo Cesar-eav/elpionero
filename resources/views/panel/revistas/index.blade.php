@@ -13,12 +13,6 @@
                 </thead>
                 <tbody>
                     @foreach ($revistas as $revista)
-                        @php
-                            $borra = collect([
-                                $revista->todas_count ? ($revista->todas_count === 1 ? 'su columna' : "sus {$revista->todas_count} columnas") : null,
-                                $revista->editorial_count ? ($revista->editorial_count === 1 ? 'su editorial' : "sus {$revista->editorial_count} editoriales") : null,
-                            ])->filter()->implode(' y ');
-                        @endphp
                         <tr>
                             <td class="[overflow-wrap:anywhere]">
                                 <span class="menor block">{{ $revista->etiqueta() }}</span>
@@ -45,8 +39,8 @@
                                 @include('panel._acciones', [
                                     'editar' => route('panel.revistas.edit', $revista),
                                     'ver' => $revista->publicada ? $revista->enlace() : null,
-                                    'borrar' => route('panel.revistas.destroy', $revista),
-                                    'pregunta' => "¿Borrar «{$revista->titulo}»?" . ($borra ? " También se borran {$borra}." : '') . ' No se puede deshacer.',
+                                    'borrar' => $revista->todas_count ? null : route('panel.revistas.destroy', $revista),
+                                    'pregunta' => "¿Borrar «{$revista->titulo}»?" . ($revista->editorial_count ? ' También se borra su editorial.' : '') . ' No se puede deshacer.',
                                 ])
                             </td>
                         </tr>

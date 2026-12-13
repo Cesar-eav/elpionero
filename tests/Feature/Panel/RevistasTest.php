@@ -52,12 +52,12 @@ class RevistasTest extends TestCase
         $cerros = $this->revista(['titulo' => 'Los cerros', 'publicada' => false, 'cierre_columnas' => '2027-02-10']);
         $columnista = Columnista::create(['nombre' => 'Juana']);
         $this->columna($columnista, ['revista_id' => $puerto->id, 'estado' => Articulo::APROBADA]);
-        $this->columna($columnista, ['revista_id' => $puerto->id]); // borrador: no se cuenta a la vista, pero se borra
+        $this->columna($columnista, ['revista_id' => $puerto->id]); // borrador: no se cuenta a la vista, pero igual impide borrar
 
         $this->get('/panel/revistas')->assertOk()
             ->assertSee('El puerto')->assertSee('Los cerros')->assertSee('Nº 3')->assertSee('Sin publicar')->assertSee('Cierre:')
             ->assertSee(route('panel.columnas.index', ['revista_id' => $puerto->id]), false)->assertSee('1 columna')
-            ->assertSee('También se borran sus 2 columnas.')
+            ->assertDontSee('¿Borrar «' . $puerto->titulo)->assertSee('¿Borrar «Los cerros»')
             ->assertSee($puerto->enlace(), false)->assertDontSee($cerros->enlace(), false);
         $this->get('/panel/revistas?q=puerto')->assertSee('El puerto')->assertDontSee('Los cerros');
         $this->get('/panel/revistas?q=nada')->assertSee('Ninguna revista calza');
@@ -199,6 +199,31 @@ class RevistasTest extends TestCase
 
         $this->assertModelMissing($revista);
         Storage::disk('public')->assertMissing('portadas/tapa.jpg');
+    }
+
+    public function test_no_borra_una_revista_con_columnas_ni_con_borradores(): void
+    {
+        $this->entrarComoAdmin();
+        Storage::disk('public')->put('portadas/tapa.jpg', 'x');
+        $revista = $this->revista(['portada' => 'portadas/tapa.jpg']);
+        $borrador = $this->columna(Columnista::create(['nombre' => 'Juana Pérez']), ['revista_id' => $revista->id]);
+
+        $this->get("/panel/revistas/{$revista->id}/edit")->assertSee('no se puede borrar')->assertDontSee('¿Borrar «');
+        $this->followingRedirects()->delete("/panel/revistas/{$revista->id}")->assertOk()->assertSee('No se borró');
+
+        $this->assertModelExists($revista);
+        $this->assertModelExists($borrador);
+        Storage::disk('public')->assertExists('portadas/tapa.jpg');
+    }
+
+    public function test_una_revista_nueva_parte_sin_publicar(): void
+    {
+        $this->entrarComoAdmin();
+
+        $html = $this->get('/panel/revistas/create')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<input type="checkbox" name="publicada"[^>]*>/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<input type="checkbox" name="publicada"[^>]*checked/', $html);
     }
 
     private function entrarComoAdmin(): void

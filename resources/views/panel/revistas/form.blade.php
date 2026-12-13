@@ -84,8 +84,12 @@
 
     @if ($revista->exists)
         <div class="mt-10 max-w-3xl border-t border-filete pt-4">
-            <x-panel.borrar :accion="route('panel.revistas.destroy', $revista)"
-                :pregunta="'¿Borrar «' . $revista->titulo . '»? También se borran ' . ($cuantas ? 'sus columnas (' . $cuantas . ') y ' : '') . 'su editorial, si tiene. No se puede deshacer.'">Borrar esta revista</x-panel.borrar>
+            @if ($cuantas)
+                <p class="menor !text-sm">Esta revista no se puede borrar porque tiene {{ $cuantas === 1 ? 'una columna' : "{$cuantas} columnas" }}, contando los borradores. <a href="{{ route('panel.columnas.index', ['revista_id' => $revista->id]) }}" class="{{ $enlazado }}">Ver sus columnas</a></p>
+            @else
+                <x-panel.borrar :accion="route('panel.revistas.destroy', $revista)"
+                    :pregunta="'¿Borrar «' . $revista->titulo . '»? También se borra su editorial, si tiene. No se puede deshacer.'">Borrar esta revista</x-panel.borrar>
+            @endif
         </div>
     @endif
 </x-panel>

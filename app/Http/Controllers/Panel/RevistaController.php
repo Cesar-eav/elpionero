@@ -28,7 +28,7 @@ class RevistaController extends Controller
         $q = trim((string) $request->query('q'));
 
         $revistas = Revista::query()
-            // `articulos_count` son las que muestra el listado de columnas; `todas_count`, las que se borran con el número
+            // `articulos_count` son las que muestra el listado de columnas; `todas_count` suma los borradores: si hay, no se borra
             ->withCount([
                 'articulos' => fn ($consulta) => $consulta->where('estado', '!=', Articulo::BORRADOR),
                 'articulos as todas_count',
@@ -45,7 +45,8 @@ class RevistaController extends Controller
 
     public function create(): View
     {
-        return $this->formulario(new Revista(['publicada' => true]));
+        // Sin publicar: así se puede convocar, y el número sale cuando está listo
+        return $this->formulario(new Revista(['publicada' => false]));
     }
 
     public function store(Request $request): RedirectResponse
@@ -67,9 +68,14 @@ class RevistaController extends Controller
         return redirect()->route('panel.revistas.index')->with('status', trim("Revista guardada. {$aviso}"));
     }
 
-    /** La base borra con el número sus columnas y editoriales: la confirmación lo dice */
+    /** La base borra en cascada: con columnas (también borradores) no se permite; su editorial sí se va, y la confirmación lo dice */
     public function destroy(Revista $revista): RedirectResponse
     {
+        if ($revista->articulos()->exists()) {
+            return redirect()->route('panel.revistas.edit', $revista)
+                ->with('status', 'No se borró: la revista tiene columnas. Cámbialas de número o bórralas antes.');
+        }
+
         $revista->delete();
 
         if ($revista->portada) {
