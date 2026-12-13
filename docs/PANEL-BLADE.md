@@ -12,7 +12,7 @@ Marcar cada fase al cerrarla, con su commit y lo que la siguiente deba saber (un
 - [x] 6. Cable a Tierra — 4c2c9d8. editor.js ahora exporta `editores` ({quill, campo, cambio}) y en Cable a Tierra lo carga galeria.js, no panel.js; GuardaPublicaciones acepta un `slug` escrito a mano; ContenidoSeguro ya admite tablas (h1 sigue sin admitirse); los tests de JS no los corre `php artisan test`; el caso de Cable a Tierra en TemasTest sigue contra /api/* (fase 8) y ya está cubierto en tests/Feature/Panel/.
 - [x] 7. Área del columnista, perfil y vistas simples — 3b4bac0. Fase 8: quitar las redirecciones /suscriptores, /admin/suscriptores y /limpiador-correos (y la dirección de respaldo en Panel::SECCIONES) cuando no quede Vue ni layouts/navigation que las usen; admin/*, layouts Breeze y contacto/* siguen ahí.
 - [x] 8. Cambio definitivo y limpieza — b5951c5. Fase 8 hecha: 255 tests y build en verde; fuera de la redirección, '/dashboard-vue' solo queda en AuthenticatedSessionController, para que el enlace viejo de Telegram sobreviva al login.
-- [ ] Revisión final
+- [x] Revisión final — dea01ef. Revisión final hecha: 261 tests en verde y build sin errores; comparando los controladores de la API antigua con los del panel no encontré permisos, validaciones ni avisos perdidos, y en app, resources y routes «dashboard-vue» solo queda en la redirección y en el login (a propósito).
 
 ## Contexto
 
