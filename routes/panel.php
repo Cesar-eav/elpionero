@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Panel\EditorialController;
+use App\Http\Controllers\Panel\EntrevistaController;
 use App\Http\Controllers\Panel\InicioController;
+use App\Http\Controllers\Panel\NoticiaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -9,3 +12,7 @@ use Illuminate\Support\Facades\Route;
  */
 
 Route::get('/', InicioController::class)->name('inicio');
+
+Route::resource('noticias', NoticiaController::class)->except('show');
+Route::resource('entrevistas', EntrevistaController::class)->except('show');
+Route::resource('editoriales', EditorialController::class)->except('show')->parameters(['editoriales' => 'editorial']);

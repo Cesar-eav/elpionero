@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Concerns\EsColumna;
+use App\Support\Slug;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use LakM\Commenter\Concerns\Commentable;
 use LakM\Commenter\Contracts\CommentableContract;
 
@@ -103,14 +103,6 @@ class Articulo extends Model implements CommentableContract
     /** Slug único: agrega -2, -3… si ya existe otro con el mismo */
     public static function slugUnico(string $titulo, ?int $ignorarId = null): string
     {
-        $base = Str::slug($titulo) ?: 'columna';
-        $slug = $base;
-        $n = 2;
-
-        while (static::where('slug', $slug)->when($ignorarId, fn ($q) => $q->where('id', '!=', $ignorarId))->exists()) {
-            $slug = $base . '-' . $n++;
-        }
-
-        return $slug;
+        return Slug::unico(static::class, $titulo, $ignorarId, 'columna');
     }
 }
