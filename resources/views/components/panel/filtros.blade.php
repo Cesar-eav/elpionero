@@ -1,6 +1,6 @@
 {{--
     Búsqueda y filtros de un listado, por GET. En el contenido van los <x-panel.selector>, con
-    :valor="request('estado')". `buscar` es la etiqueta del buscador (null: sin buscador); llega en `q`.
+    :valor="request('estado')". `buscar` es la etiqueta del buscador (false: sin buscador; con null, Blade usaría el valor por defecto); llega en `q`.
 --}}
 @props(['buscar' => 'Buscar'])
 

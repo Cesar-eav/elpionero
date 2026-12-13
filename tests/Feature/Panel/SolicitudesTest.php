@@ -39,7 +39,8 @@ class SolicitudesTest extends TestCase
     public function test_lista_y_filtra_por_estado(): void
     {
         $this->entrarComoAdmin();
-        $this->get('/panel/solicitudes')->assertOk()->assertSee('Todavía no hay solicitudes.');
+        $this->get('/panel/solicitudes')->assertOk()->assertSee('Todavía no hay solicitudes.')
+            ->assertDontSee('name="q"', false); // solo se filtra por estado
 
         $this->solicitud(['nombre' => 'Ana Pendiente', 'whatsapp' => '9 1111 2222']);
         $this->solicitud(['nombre' => 'Luis Descartado', 'estado' => 'descartada']);

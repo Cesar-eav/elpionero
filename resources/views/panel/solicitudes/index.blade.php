@@ -5,7 +5,7 @@
 @endphp
 
 <x-panel titulo="Quieren escribir" intro="Personas que llenaron «Quiero escribir». Contáctalas y, si corresponde, crea su cuenta: les llega un correo con el enlace para definir su contraseña.">
-    <x-panel.filtros :buscar="null">
+    <x-panel.filtros :buscar="false">
         <x-panel.selector nombre="estado" etiqueta="Estado" :opciones="$filtros" :valor="$estado" vacio="Todas" />
     </x-panel.filtros>
 
