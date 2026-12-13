@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\ColumnaAprobada;
 use App\Notifications\ColumnaDevuelta;
 use App\Notifications\ConvocatoriaRevista;
+use App\Support\Columnistas;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -177,7 +178,8 @@ class RevisionColumnasTest extends TestCase
         $this->columnistaConCuenta(['nombre' => 'Activa']);
         Columnista::create(['nombre' => 'Sin cuenta']);
 
-        $datos = collect($this->actingAs($this->admin)->getJson('/api/columnistas')->json('data'))->pluck('estado_cuenta', 'nombre');
+        $columnistas = $this->actingAs($this->admin)->get('/panel/columnistas')->assertOk()->viewData('columnistas');
+        $datos = $columnistas->getCollection()->mapWithKeys(fn (Columnista $c) => [$c->nombre => Columnistas::estadoCuenta($c)]);
 
         $this->assertSame('activo', $datos['Activa']);
         $this->assertSame('sin_cuenta', $datos['Sin cuenta']);

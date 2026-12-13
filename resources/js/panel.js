@@ -4,3 +4,5 @@ import './panel/archivos.js';
 
 // El editor pesa: se carga solo en las páginas que lo usan
 if (document.querySelector('[data-editor]')) import('./panel/editor.js');
+// Lo mismo cropperjs: solo el formulario de columnistas
+if (document.querySelector('[data-recorte]')) import('./panel/recorte.js');

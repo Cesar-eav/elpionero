@@ -5,6 +5,7 @@ return [
     'array' => 'El campo :attribute debe ser una lista.',
     'boolean' => 'El campo :attribute debe ser sí o no.',
     'date' => 'El campo :attribute no es una fecha válida.',
+    'email' => 'El campo :attribute no es un correo válido.',
     'exists' => 'La opción elegida en :attribute no existe.',
     'file' => 'El campo :attribute debe ser un archivo.',
     'image' => 'El archivo de :attribute debe ser una imagen.',
@@ -26,7 +27,14 @@ return [
     'uploaded' => 'No se pudo subir el archivo de :attribute. Prueba con uno más liviano.',
 
     'attributes' => [
+        'bio' => 'biografía',
         'cargo' => 'cargo',
+        'correo' => 'correo',
+        'email' => 'correo',
+        'estado' => 'estado',
+        'foto' => 'foto',
+        'foto_existente' => 'foto',
+        'participa_proximo_numero' => 'próximo número',
         'cierre_columnas' => 'cierre de columnas',
         'columnista_id' => 'columnista',
         'contenido' => 'texto',

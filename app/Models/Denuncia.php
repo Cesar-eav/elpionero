@@ -61,6 +61,11 @@ class Denuncia extends Model
 
     public function resolveRouteBinding($value, $field = null): ?self
     {
+        // Las rutas que piden un campo ({denuncia:id}, en el panel) no pasan por el slug
+        if ($field) {
+            return static::where($field, $value)->first();
+        }
+
         // Las antiguas sin slug se enlazan como «denuncia-{id}»
         return static::where('slug', $value)->first()
             ?? (preg_match('/^(?:denuncia-)?(\d+)$/', $value, $m) ? static::find($m[1]) : null);
