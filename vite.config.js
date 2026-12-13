@@ -5,8 +5,8 @@ import vue from '@vitejs/plugin-vue';
 export default defineConfig({
     plugins: [
         laravel({
-            // app.*: panel y /escribir; sitio.*: páginas públicas
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/escribir.js', 'resources/css/sitio.css', 'resources/js/sitio.js'],
+            // sitio.*: todas las páginas nuevas; panel.js: además, /panel. app.* y escribir.js: panel Vue y /escribir
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/escribir.js', 'resources/css/sitio.css', 'resources/js/sitio.js', 'resources/js/panel.js'],
             refresh: true,
         }),
         vue({

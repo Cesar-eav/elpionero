@@ -1,0 +1,95 @@
+/* Quill con el aspecto del panel y sus textos en castellano */
+[data-editor] .ql-toolbar.ql-snow,
+[data-editor] .ql-container.ql-snow {
+    border: 2px solid theme('colors.tinta');
+    font-family: theme('fontFamily.rotulo');
+}
+
+[data-editor] .ql-toolbar.ql-snow {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom-width: 1px;
+    background: theme('colors.pliego');
+}
+
+[data-editor] .ql-container.ql-snow {
+    border-top: 0;
+}
+
+[data-editor] .ql-editor {
+    min-height: 26rem;
+    padding: 1.25rem;
+    font-family: theme('fontFamily.lectura');
+    font-size: 1.1875rem;
+    line-height: 1.6;
+}
+
+[data-editor] .ql-editor > * + * {
+    margin-top: 0.8em;
+}
+
+[data-editor] .ql-editor > :is(h1, h2, h3, h4) {
+    margin-top: 1.3em;
+    font-size: 1.3em;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+[data-editor] .ql-editor > h3 {
+    font-size: 1.12em;
+}
+
+[data-editor] .ql-editor blockquote {
+    border-left: 4px solid theme('colors.rojo.DEFAULT');
+    font-style: italic;
+}
+
+[data-editor] .ql-editor.ql-blank::before {
+    left: 1.25rem;
+    color: theme('colors.gris');
+}
+
+[data-editor] .ql-snow .ql-picker.ql-header {
+    width: 9.5rem;
+}
+
+[data-editor] .ql-snow .ql-header :is(.ql-picker-label, .ql-picker-item)::before {
+    content: 'Texto';
+}
+
+[data-editor] .ql-snow .ql-header :is(.ql-picker-label, .ql-picker-item)[data-value='2']::before {
+    content: 'Subtítulo';
+}
+
+[data-editor] .ql-snow .ql-header :is(.ql-picker-label, .ql-picker-item)[data-value='3']::before {
+    content: 'Subtítulo menor';
+}
+
+[data-editor] .ql-snow .ql-header .ql-picker-item::before {
+    font-size: 1rem;
+}
+
+[data-editor] .ql-snow .ql-tooltip {
+    z-index: 10;
+}
+
+[data-editor] .ql-snow .ql-tooltip::before {
+    content: 'Enlace:';
+}
+
+[data-editor] .ql-snow .ql-tooltip[data-mode='link']::before {
+    content: 'Dirección:';
+}
+
+[data-editor] .ql-snow .ql-tooltip a.ql-action::after {
+    content: 'Cambiar';
+}
+
+[data-editor] .ql-snow .ql-tooltip.ql-editing a.ql-action::after {
+    content: 'Guardar';
+}
+
+[data-editor] .ql-snow .ql-tooltip a.ql-remove::before {
+    content: 'Quitar';
+}

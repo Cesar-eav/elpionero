@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -31,8 +32,9 @@ class AuthenticatedSessionController extends Controller
         // Admin al panel Vue, columnista a /escribir. Se respeta la URL pedida solo si es de su propia área
         $inicio = $request->user()->inicio();
         $pedida = $request->session()->pull('url.intended');
+        $areas = $request->user()->esAdmin() ? [$inicio, '/panel'] : [$inicio];
 
-        return redirect(is_string($pedida) && str_starts_with(parse_url($pedida, PHP_URL_PATH) ?? '', $inicio) ? $pedida : $inicio);
+        return redirect(is_string($pedida) && Str::startsWith(parse_url($pedida, PHP_URL_PATH) ?? '', $areas) ? $pedida : $inicio);
     }
 
     /**

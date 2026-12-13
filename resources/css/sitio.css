@@ -119,6 +119,19 @@
         @apply min-h-[2.75rem] w-full border-2 border-tinta bg-white px-3 py-2 font-rotulo text-base text-tinta placeholder:text-gris focus:border-tinta focus:ring-2 focus:ring-sol;
     }
 
+    /* Listados del panel. Va dentro de un <div class="overflow-x-auto"> */
+    .tabla {
+        @apply w-full border-collapse text-left font-rotulo text-[0.9375rem];
+    }
+
+    .tabla th {
+        @apply whitespace-nowrap border-b-2 border-tinta py-2 pr-4 text-left text-[0.8125rem] font-bold text-gris last:pr-0;
+    }
+
+    .tabla td {
+        @apply border-b border-filete py-2.5 pr-4 align-top last:pr-0;
+    }
+
     /* Cuerpo de columnas, editoriales y entrevistas */
     .lectura {
         @apply font-lectura text-[1.1875rem] leading-[1.65] text-tinta md:text-[1.3125rem];

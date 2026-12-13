@@ -182,6 +182,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Los formularios con editor la consultan cada 10 minutos: mantiene la sesión y entrega el token vigente
+Route::get('/pulso', fn () => response()->json(['token' => csrf_token()]))->middleware('auth')->name('pulso');
+
+// Panel nuevo, en Blade (docs/PANEL-BLADE.md)
+Route::middleware(['auth', 'admin'])->prefix('panel')->name('panel.')->group(base_path('routes/panel.php'));
+
 // Panel del equipo: solo rol admin
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/limpiador-correos', function () {

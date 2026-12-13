@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Str;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
@@ -46,5 +47,17 @@ class ContenidoSeguro
         );
 
         return trim($sanitizer->sanitize((string) $html));
+    }
+
+    /**
+     * ¿Llegó del formulario el mismo texto que ya estaba guardado? Entonces no hay que volver a limpiarlo ni
+     * guardarlo: los textos antiguos traen tablas y estilos que se perderían. El navegador envía los saltos
+     * de línea como \r\n y Laravel recorta los extremos, así que esas diferencias no cuentan.
+     */
+    public static function esIgual(?string $nuevo, ?string $guardado): bool
+    {
+        $normal = fn (?string $html) => Str::trim(str_replace(["\r\n", "\r"], "\n", (string) $html));
+
+        return $normal($nuevo) === $normal($guardado);
     }
 }
