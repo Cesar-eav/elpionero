@@ -105,6 +105,7 @@ PDF de cada número: `revistas.pdf` es el nombre del archivo en `Ediciones/`; se
 - **Estados** (`Articulo::BORRADOR|ENVIADA|APROBADA|DEVUELTA`): el autor edita solo `borrador`/`devuelta` (`ArticuloPolicy`). Enviar avisa por Telegram; aprobar/devolver avisa por correo. Lo que crea el admin queda aprobado.
 - **Publicación**: `Articulo::publicadas()` = aprobada y (tema libre **o** revista `publicada`). **Toda lectura pública de columnas debe usar ese scope**; revistas públicas con `Revista::publicadas()`.
 - **Convocatoria**: el columnista solo elige revistas `abiertas()` (sin publicar y antes de `cierre_columnas`) a las que fue convocado; al editar conserva la que tenía.
+- **Portada**: el columnista la sube en `/escribir` (`articulos.imagen`, hasta 20 MB; la encuadra en 16:9 (`js/panel/portada.js`) y se guarda en WebP de máx. 1920×1080 con `Imagen::aWebp`, y el original se descarta); sin ella puede guardar borrador, pero no enviar. Si la cambia, se borra la `imagen_desktop` que hubiera puesto el equipo.
 - **HTML**: se limpia al guardar con `App\Support\ContenidoSeguro`, en `/escribir` y en el panel.
 - **Correos**: plantilla `emails/columnista` (base `CorreoColumnista`), sin cola. Producción necesita SMTP real en `.env`.
 

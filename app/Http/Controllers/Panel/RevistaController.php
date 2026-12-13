@@ -46,7 +46,10 @@ class RevistaController extends Controller
     public function create(): View
     {
         // Sin publicar: así se puede convocar, y el número sale cuando está listo
-        return $this->formulario(new Revista(['publicada' => false]));
+        // Se propone el número que sigue (los especiales no cuentan: no tienen número)
+        $ultima = Revista::whereNotNull('numero')->orderByDesc('numero')->first();
+
+        return $this->formulario(new Revista(['publicada' => false, 'numero' => ($ultima?->numero ?? 0) + 1]), $ultima);
     }
 
     public function store(Request $request): RedirectResponse
@@ -85,12 +88,13 @@ class RevistaController extends Controller
         return redirect()->route('panel.revistas.index')->with('status', 'Revista borrada.');
     }
 
-    private function formulario(Revista $revista): View
+    private function formulario(Revista $revista, ?Revista $ultima = null): View
     {
         $convocados = $revista->exists ? $revista->convocados()->pluck('columnistas.id')->all() : [];
 
         return view('panel.revistas.form', [
             'revista' => $revista,
+            'ultima' => $ultima,
             'temas' => Tema::orderBy('orden')->orderBy('nombre')->pluck('nombre', 'id')->all(),
             'pdfs' => $this->pdfs($revista),
             'pdfMaximo' => $this->maximoMb(),

@@ -67,7 +67,7 @@ class EscribirTest extends TestCase
     public function test_enviar_a_revision_avisa_y_bloquea_la_edicion(): void
     {
         $user = $this->columnistaConCuenta();
-        $articulo = $this->columna($user->columnista, ['titulo' => 'Mi columna']);
+        $articulo = $this->columna($user->columnista, ['titulo' => 'Mi columna', 'imagen' => 'columnas/portada.jpg']);
 
         $this->actingAs($user)->post("/escribir/{$articulo->id}/enviar")->assertRedirect('/escribir');
 
@@ -91,10 +91,81 @@ class EscribirTest extends TestCase
         $this->assertSame(Articulo::BORRADOR, Articulo::firstOrFail()->estado);
     }
 
+    public function test_no_se_envia_sin_portada(): void
+    {
+        Storage::fake('public');
+        $user = $this->columnistaConCuenta();
+        $datos = ['titulo' => 'Sin foto', 'contenido' => '<p>Texto</p>', 'accion' => 'enviar'];
+
+        $this->actingAs($user)->post('/escribir', $datos)->assertSessionHasErrors('imagen');
+        $articulo = Articulo::sole();
+        $this->actingAs($user)->post("/escribir/{$articulo->id}/enviar")->assertSessionHasErrors('imagen');
+        $this->assertSame(Articulo::BORRADOR, $articulo->fresh()->estado);
+
+        $this->actingAs($user)->put("/escribir/{$articulo->id}", $datos + ['imagen' => UploadedFile::fake()->image('portada.jpg')])
+            ->assertSessionHasNoErrors();
+
+        $articulo->refresh();
+        $this->assertSame(Articulo::ENVIADA, $articulo->estado);
+        $this->assertStringStartsWith('columnas/', $articulo->imagen);
+        Storage::disk('public')->assertExists($articulo->imagen);
+    }
+
+    public function test_la_portada_se_guarda_en_webp_y_reducida(): void
+    {
+        Storage::fake('public');
+        $user = $this->columnistaConCuenta();
+
+        $this->actingAs($user)->post('/escribir', ['titulo' => 'Grande', 'imagen' => UploadedFile::fake()->image('foto.jpg', 3000, 2000)])
+            ->assertSessionHasNoErrors();
+
+        $ruta = Articulo::sole()->imagen;
+        $this->assertStringEndsWith('.webp', $ruta);
+        $info = getimagesize(Storage::disk('public')->path($ruta));
+        $this->assertSame([1920, 1080, 'image/webp'], [$info[0], $info[1], $info['mime']]);
+        $this->assertSame([$ruta], Storage::disk('public')->allFiles());
+    }
+
+    public function test_rechaza_una_portada_muy_pesada_o_ilegible(): void
+    {
+        Storage::fake('public');
+        $user = $this->columnistaConCuenta();
+
+        foreach ([UploadedFile::fake()->image('pesada.jpg')->size(20481), UploadedFile::fake()->create('rota.jpg', 10, 'image/jpeg')] as $i => $imagen) {
+            $this->actingAs($user)->post('/escribir', ['titulo' => "Portada {$i}", 'imagen' => $imagen])
+                ->assertSessionHasErrors('imagen');
+        }
+
+        $this->assertSame(0, Articulo::count());
+    }
+
+    public function test_cambiar_o_eliminar_la_portada_borra_los_archivos(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('columnas/vieja.jpg', 'x');
+        Storage::disk('public')->put('columnas/ancha.jpg', 'x');
+        $user = $this->columnistaConCuenta();
+        $articulo = $this->columna($user->columnista, ['titulo' => 'Con foto', 'estado' => Articulo::DEVUELTA, 'imagen' => 'columnas/vieja.jpg']);
+        $articulo->update(['imagen_desktop' => 'columnas/ancha.jpg']);
+
+        $this->actingAs($user)->put("/escribir/{$articulo->id}", ['titulo' => 'Con foto', 'imagen' => UploadedFile::fake()->create('nota.pdf', 10, 'application/pdf')])
+            ->assertSessionHasErrors('imagen');
+
+        $this->actingAs($user)->put("/escribir/{$articulo->id}", ['titulo' => 'Con foto', 'imagen' => UploadedFile::fake()->image('nueva.jpg')])
+            ->assertSessionHasNoErrors();
+        $articulo->refresh();
+        $this->assertNull($articulo->imagen_desktop);
+        Storage::disk('public')->assertMissing(['columnas/vieja.jpg', 'columnas/ancha.jpg']);
+
+        $borrador = $this->columna($user->columnista, ['imagen' => $articulo->imagen]);
+        $this->actingAs($user)->delete("/escribir/{$borrador->id}")->assertRedirect('/escribir');
+        Storage::disk('public')->assertMissing($borrador->imagen);
+    }
+
     public function test_una_devuelta_se_puede_corregir_y_reenviar(): void
     {
         $user = $this->columnistaConCuenta();
-        $articulo = $this->columna($user->columnista, ['estado' => Articulo::DEVUELTA]);
+        $articulo = $this->columna($user->columnista, ['estado' => Articulo::DEVUELTA, 'imagen' => 'columnas/portada.jpg']);
 
         $this->actingAs($user)->put("/escribir/{$articulo->id}", [
             'titulo' => 'Corregida', 'contenido' => '<p>Mejor</p>', 'accion' => 'enviar',

@@ -6,11 +6,14 @@ use App\Models\Articulo;
 use App\Models\Columnista;
 use App\Support\Columnistas;
 use App\Support\ContenidoSeguro;
+use App\Support\Imagen;
 use App\Support\Telegram;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -99,6 +102,7 @@ class EscribirController extends Controller
         Gate::authorize('delete', $articulo);
 
         $articulo->delete();
+        Storage::disk('public')->delete(array_values(array_filter([$articulo->imagen, $articulo->imagen_desktop])));
 
         return redirect()->route('escribir.index')->with('status', 'Borrador eliminado.');
     }
@@ -166,10 +170,14 @@ class EscribirController extends Controller
             'titulo' => ['required', 'string', 'max:255', Rule::unique('articulos', 'titulo')->ignore($articulo->id)],
             'contenido' => 'nullable|string|max:60000', // el mismo tope del panel: más no cabe en la base
             'revista_id' => ['nullable', 'integer', Rule::in($revistas->pluck('id')->all())],
+            'imagen' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp|max:20480', // se guarda convertida a WebP
         ], [
             'titulo.required' => 'Ponle un título a tu columna.',
             'titulo.unique' => 'Ya hay una columna con ese título. Prueba con otro.',
             'revista_id.in' => 'No estás convocado a ese número o la convocatoria ya cerró.',
+            'imagen.image' => 'La portada debe ser una imagen (JPG, PNG, GIF o WebP).',
+            'imagen.mimes' => 'La portada debe ser una imagen (JPG, PNG, GIF o WebP).',
+            'imagen.max' => 'La portada no puede pesar más de 20 MB.',
         ]);
 
         // Igual que en el panel: sin cambios, el enlace y el texto quedan como estaban
@@ -182,7 +190,21 @@ class EscribirController extends Controller
 
         $articulo->titulo = $data['titulo'];
         $articulo->revista_id = $data['revista_id'] ?? null;
+
+        // La portada que elige reemplaza a las anteriores, también la de pantalla grande que haya puesto el equipo
+        $reemplazadas = [];
+        if ($request->hasFile('imagen')) {
+            $webp = Imagen::aWebp($request->file('imagen')->getRealPath())
+                ?? throw ValidationException::withMessages(['imagen' => 'No pudimos procesar esa imagen. Prueba con otra o con una de menor tamaño.']);
+
+            $reemplazadas = array_values(array_filter([$articulo->imagen, $articulo->imagen_desktop]));
+            $articulo->imagen = 'columnas/' . Str::random(40) . '.webp';
+            Storage::disk('public')->put($articulo->imagen, $webp);
+            $articulo->imagen_desktop = null;
+        }
+
         $articulo->save();
+        Storage::disk('public')->delete($reemplazadas);
     }
 
     private function despuesDeGuardar(Request $request, Articulo $articulo): RedirectResponse
@@ -198,9 +220,15 @@ class EscribirController extends Controller
 
     private function enviarARevision(Articulo $articulo): void
     {
+        $faltan = [];
         if (trim(html_entity_decode(strip_tags((string) $articulo->contenido))) === '') {
-            throw ValidationException::withMessages(['contenido' => 'La columna está vacía: escribe el texto antes de enviarla.'])
-                ->redirectTo(route('escribir.edit', $articulo));
+            $faltan['contenido'] = 'La columna está vacía: escribe el texto antes de enviarla.';
+        }
+        if (! $articulo->foto()) {
+            $faltan['imagen'] = 'Elige una imagen de portada antes de enviar la columna.';
+        }
+        if ($faltan) {
+            throw ValidationException::withMessages($faltan)->redirectTo(route('escribir.edit', $articulo));
         }
 
         $reenvio = $articulo->estado === Articulo::DEVUELTA;

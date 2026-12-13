@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Articulo;
 use App\Models\SolicitudColumnista;
 use App\Models\User;
@@ -21,6 +23,7 @@ class RecorridoColumnistaTest extends TestCase
 
     public function test_de_la_solicitud_a_la_columna_publicada(): void
     {
+        Storage::fake('public');
         Notification::fake();
         config(['services.telegram.token' => 'TOKEN', 'services.telegram.chat_id' => '123']);
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true]), '*' => Http::response([], 500)]);
@@ -45,7 +48,7 @@ class RecorridoColumnistaTest extends TestCase
         $this->get('/escribir')->assertOk()->assertSee('Hola, Ana');
 
         // Escribir y enviar
-        $this->post('/escribir', ['titulo' => 'El ascensor detenido', 'contenido' => '<p>Primera versión</p>', 'accion' => 'enviar'])->assertRedirect('/escribir');
+        $this->post('/escribir', ['titulo' => 'El ascensor detenido', 'contenido' => '<p>Primera versión</p>', 'imagen' => UploadedFile::fake()->image('portada.jpg'), 'accion' => 'enviar'])->assertRedirect('/escribir');
         $columna = Articulo::sole();
         Http::assertSent(fn (Request $r) => str_contains($r['text'] ?? '', route('panel.columnas.index')));
 

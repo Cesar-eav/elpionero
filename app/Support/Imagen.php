@@ -74,6 +74,22 @@ class Imagen
         return $derivada;
     }
 
+    /**
+     * La foto recién subida pasada a WebP: derecha (según el EXIF), recortada al centro en 16:9 y con
+     * a lo más ese ancho.
+     * Null si no se puede leer o no alcanza la memoria.
+     */
+    public static function aWebp(string $archivo, int $ancho = 1920): ?string
+    {
+        try {
+            return self::procesar($archivo, $ancho, apaisada: true);
+        } catch (\Throwable $e) {
+            Log::warning("Imagen: no se pudo convertir a WebP: {$e->getMessage()}");
+
+            return null;
+        }
+    }
+
     /** Solo fotos del disco público, en los tamaños previstos */
     public static function admite(string $ruta, int|string $tamano): bool
     {
@@ -93,7 +109,7 @@ class Imagen
         return implode('/', array_map('rawurlencode', explode('/', $ruta)));
     }
 
-    private static function procesar(string $archivo, int|string $tamano): ?string
+    private static function procesar(string $archivo, int|string $tamano, bool $apaisada = false): ?string
     {
         $info = function_exists('imagewebp') ? @getimagesize($archivo) : false;
         if (! $info || ! self::alcanzaMemoria($info[0], $info[1])) {
@@ -115,6 +131,11 @@ class Imagen
             // Con la foto girada 90°, el ancho que se verá es el alto del archivo
             $visible = abs($giro) === 90 ? $alto : $ancho;
             $imagen = self::rotar(self::escalar($original, (int) round($ancho * min(1, $tamano / $visible))), $giro);
+        }
+
+        if ($apaisada) {
+            $util = min(imagesx($imagen), intdiv(imagesy($imagen) * 16, 9));
+            $imagen = self::recortar($imagen, $util, (int) round($util * 9 / 16));
         }
 
         ob_start();

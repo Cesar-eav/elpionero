@@ -40,6 +40,7 @@ trait CreaColumnas
             'titulo' => $titulo,
             'slug' => Str::slug($titulo),
             'contenido' => $datos['contenido'] ?? '<p>Texto de la columna</p>',
+            'imagen' => $datos['imagen'] ?? null,
             'columnista_id' => $columnista->id,
             'revista_id' => $datos['revista_id'] ?? null,
         ]);

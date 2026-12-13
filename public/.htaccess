@@ -1,5 +1,5 @@
-php_value upload_max_filesize 5M
-php_value post_max_size 20M
+php_value upload_max_filesize 20M
+php_value post_max_size 25M
 
 # El sitio responde en dos dominios y los archivos compilados se piden siempre al principal (ASSET_URL):
 # sin esto el navegador bloquea las letras y el JavaScript en el otro.

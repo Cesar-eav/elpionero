@@ -64,6 +64,19 @@ class RevistasTest extends TestCase
         $this->get('/panel')->assertSee(route('panel.revistas.index'), false);
     }
 
+    public function test_al_crear_propone_el_numero_que_sigue_y_muestra_el_ultimo(): void
+    {
+        $this->entrarComoAdmin();
+        $this->get('/panel/revistas/create')->assertOk()->assertViewHas('revista', fn ($r) => $r->numero === 1)->assertDontSee('El último es');
+
+        $this->revista(['titulo' => 'Nueve', 'numero' => 9, 'edicion' => 'Abril 2026', 'publicada' => false]);
+        $this->revista(['titulo' => 'Ocho', 'numero' => 8, 'fecha_publicacion' => '2027-01-01']);
+        $this->revista(['titulo' => 'Especial', 'numero' => null]);
+
+        $this->get('/panel/revistas/create')->assertViewHas('revista', fn ($r) => $r->numero === 10)
+            ->assertSee('value="10"', false)->assertSee('El último es el Nº 9 · Abril 2026 (sin publicar).');
+    }
+
     public function test_crea_con_portada_numero_tema_y_pdf_elegido(): void
     {
         $this->entrarComoAdmin();

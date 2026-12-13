@@ -21,7 +21,7 @@
         <x-campo nombre="fecha_publicacion" tipo="date" etiqueta="Fecha de publicación" :value="old('fecha_publicacion', $revista->fecha_publicacion?->format('Y-m-d'))" required />
 
         <div class="grid gap-6 sm:grid-cols-2">
-            <x-campo nombre="numero" tipo="number" etiqueta="Número" :value="old('numero', $revista->numero)" min="1" max="9999" ayuda="Vacío si es un especial." />
+            <x-campo nombre="numero" tipo="number" etiqueta="Número" :value="old('numero', $revista->numero)" min="1" max="9999" :ayuda="($ultima ? 'El último es el ' . $ultima->etiqueta() . ($ultima->publicada ? '' : ' (sin publicar)') . '. ' : '') . 'Vacío si es un especial.'" />
             <x-campo nombre="edicion" etiqueta="Edición" :value="old('edicion', $revista->edicion)" maxlength="40" placeholder="Abril 2026" ayuda="El mes que dice la portada." />
         </div>
 

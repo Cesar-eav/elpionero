@@ -14,7 +14,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ $articulo->exists ? route('escribir.update', $articulo) : route('escribir.store') }}" class="max-w-3xl space-y-6">
+    <form method="POST" action="{{ $articulo->exists ? route('escribir.update', $articulo) : route('escribir.store') }}" enctype="multipart/form-data" class="max-w-3xl space-y-6">
         @csrf
         @if ($articulo->exists)
             @method('PUT')
@@ -26,8 +26,11 @@
 
         <x-campo nombre="titulo" etiqueta="Título" :value="old('titulo', $articulo->titulo)" maxlength="255" required placeholder="Un título claro y con gancho" />
 
+        <x-panel.archivo nombre="imagen" etiqueta="Imagen de portada" :actual="$articulo->foto()" :maximo="20" encuadrar acepta="image/jpeg,image/png,image/gif,image/webp"
+            :ayuda="'La que acompaña tu columna en el sitio, en formato horizontal 16:9. JPG, PNG, GIF o WebP de hasta 20 MB. ' . ($articulo->foto() ? 'Si no eliges otra, queda la actual.' : 'La necesitas para enviar a revisión.')" />
+
         <x-panel.editor nombre="contenido" etiqueta="Tu columna" :valor="$articulo->contenido" guia="Escribe aquí tu columna…"
-            ayuda="Usa subtítulos para ordenar las ideas. Las imágenes y fotos las agrega el equipo al publicar." />
+            ayuda="Usa subtítulos para ordenar las ideas. Si quieres más imágenes dentro del texto, las agrega el equipo al publicar." />
 
         <div class="flex flex-wrap items-center gap-3">
             {{-- Va primero: es el que se usa al presionar Enter en el título --}}
