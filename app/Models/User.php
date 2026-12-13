@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\RestablecerContrasena;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -63,6 +64,12 @@ class User extends Authenticatable implements CommenterContract
     public function columnista()
     {
         return $this->hasOne(Columnista::class);
+    }
+
+    /** Correo de «Olvidé mi contraseña», en castellano */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new RestablecerContrasena($token));
     }
 
     /** Adónde va después de entrar */

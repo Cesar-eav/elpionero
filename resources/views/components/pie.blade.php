@@ -58,6 +58,7 @@
                 &copy; {{ date('Y') }} El Pionero de Valparaíso ·
                 <a href="mailto:coordinacionelpionero@gmail.com" class="inline-block py-1 underline underline-offset-4 hover:text-rojo">coordinacionelpionero@gmail.com</a>
                 <span class="block">Proyecto hermano: <a href="{{ \App\Support\Pindoor::url() }}" target="_blank" rel="noopener" class="inline-block py-1 underline underline-offset-4 hover:text-rojo">Pindoor, guía turística de Valparaíso</a></span>
+                <span class="block">¿Ya escribes en la revista? <a href="{{ route('login') }}" class="inline-block py-1 underline underline-offset-4 hover:text-rojo">Entrar</a></span>
             </p>
             <ul class="-ml-3 flex sm:ml-0">
                 @foreach ($redes as $icono => [$texto, $enlace])

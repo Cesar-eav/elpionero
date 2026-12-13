@@ -60,7 +60,7 @@ class SitioPublicoTest extends TestCase
             '/', '/columnas', '/temas', '/firmas', '/revistas-lista', '/revista/numero-publicado', '/editoriales', '/editorial/editorial-visible',
             '/entrevistas', '/entrevista/entrevista-visible', '/cable-a-tierra', '/cable-a-tierra/cable-visible', '/articulo/escaleras-del-cerro',
             '/noticias', '/noticia/nota-visible', '/denuncias', '/denuncias/hoyo-visible', '/denuncia', '/denuncia/gracias', '/nosotros', '/apoyanos',
-            '/gracias-aporte', '/buscar', '/buscar?q=escaleras', '/juegos', '/juegos/trivia', '/juegos/portle', '/juegos/sopa-letras',
+            '/gracias-aporte', '/buscar', '/buscar?q=escaleras', '/juegos', '/juegos/trivia', '/juegos/portle', '/juegos/sopa-letras', '/login', '/forgot-password', '/reset-password/abc?email=luis@ejemplo.cl', '/bienvenida/abc?email=luis@ejemplo.cl',
         ])->mapWithKeys(fn ($p) => [$p => [$p]])->all();
     }
 

@@ -1,31 +1,8 @@
-<x-guest-layout>
-    <h1 class="text-xl font-bold text-gray-900">Bienvenido/a a El Pionero</h1>
-    <p class="mt-2 mb-6 text-sm text-gray-600">Define tu contraseña para entrar a escribir tus columnas.</p>
+<x-acceso titulo="Define tu contraseña" rotulo="Te damos la bienvenida" :accion="route('bienvenida.store')" intro="Con ella entrarás a escribir tus columnas en El Pionero.">
+    <x-campo nombre="email" etiqueta="Correo" tipo="email" :value="old('email', $email)" required autocomplete="username" />
+    <x-campo nombre="password" etiqueta="Contraseña" tipo="password" ayuda="Al menos 8 caracteres." required autofocus autocomplete="new-password" />
+    <x-campo nombre="password_confirmation" etiqueta="Repite la contraseña" tipo="password" required autocomplete="new-password" />
 
-    <form method="POST" action="{{ route('bienvenida.store') }}">
-        @csrf
-        <input type="hidden" name="token" value="{{ $token }}">
-
-        <div>
-            <x-input-label for="email" value="Correo" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $email)" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="mt-4">
-            <x-input-label for="password" value="Contraseña" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autofocus autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" value="Repite la contraseña" />
-            <x-text-input id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-6">
-            <x-primary-button>Entrar a escribir</x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+    <button type="submit" class="boton-rojo w-full sm:w-auto sm:px-10">Entrar a escribir</button>
+    <input type="hidden" name="token" value="{{ $token }}">
+</x-acceso>

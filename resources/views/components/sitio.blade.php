@@ -11,6 +11,7 @@
     'datos' => null,        // datos estructurados (array de schema.org)
     'grande' => false,      // cabecera grande: solo la portada
     'noIndexar' => false,
+    'medir' => true,        // false: sin Clarity (páginas con datos de acceso en la dirección)
 ])
 
 @php
@@ -55,7 +56,7 @@
         <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org'] + $datos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endif
 
-    @if (app()->environment('production'))
+    @if ($medir && app()->environment('production'))
         <script>
             (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","rsqwi6wyvd");
         </script>

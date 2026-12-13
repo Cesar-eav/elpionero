@@ -32,6 +32,15 @@ class LoginRequest extends FormRequest
         ];
     }
 
+    public function messages(): array
+    {
+        return [
+            'email.required' => 'Escribe tu correo.',
+            'email.email' => 'Ese correo no parece válido.',
+            'password.required' => 'Escribe tu contraseña.',
+        ];
+    }
+
     /**
      * Attempt to authenticate the request's credentials.
      *

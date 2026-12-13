@@ -198,7 +198,7 @@ Quill 2.x tiene un bug que hace crash al insertar imágenes via API cuando pierd
 
 ## Sitio público
 
-Todas las páginas públicas usan `<x-sitio>` (`components/sitio.blade.php`): props `titulo`, `descripcion`, `imagen`, `tipo`, `canonica`, `datos` (JSON-LD), `noIndexar`; slot `cabeza` y `@stack('final')`. **No copiar un `<head>` en cada vista.** Estilos en `resources/css/sitio.css` y JS en `resources/js/sitio.js` (aparte de `app.js`, que es del panel).
+Todas las páginas públicas usan `<x-sitio>` (`components/sitio.blade.php`): props `titulo`, `descripcion`, `imagen`, `tipo`, `canonica`, `datos` (JSON-LD), `noIndexar`, `medir` (false = sin Clarity); slot `cabeza` y `@stack('final')`. **No copiar un `<head>` en cada vista.** Estilos en `resources/css/sitio.css` y JS en `resources/js/sitio.js` (aparte de `app.js`, que es del panel).
 
 | Componente | Uso |
 |---|---|
@@ -207,6 +207,7 @@ Todas las páginas públicas usan `<x-sitio>` (`components/sitio.blade.php`): pr
 | `pieza` | Plantilla de lectura: columna, Cable a Tierra, editorial y entrevista |
 | `tarjeta-columna` / `entrada` | Ítem de listado: columna / lo demás |
 | `portada` | Portada de un número (tipográfica si no hay imagen) |
+| `acceso` / `campo` | Entrar, recuperar contraseña y bienvenida (sin Clarity: la dirección trae el token) / campo con etiqueta, ayuda y error |
 | `retrato`, `compartir`, `suscripcion`, `paginacion`, `icono` | Piezas chicas |
 
 Apoyo en PHP:
