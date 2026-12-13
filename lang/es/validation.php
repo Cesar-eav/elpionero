@@ -2,9 +2,17 @@
 
 // Mensajes de las reglas que usan los formularios del panel. Las que falten salen en inglés.
 return [
+    'array' => 'El campo :attribute debe ser una lista.',
+    'boolean' => 'El campo :attribute debe ser sí o no.',
     'date' => 'El campo :attribute no es una fecha válida.',
     'exists' => 'La opción elegida en :attribute no existe.',
+    'file' => 'El campo :attribute debe ser un archivo.',
     'image' => 'El archivo de :attribute debe ser una imagen.',
+    'in' => 'La opción elegida en :attribute no es válida.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'min' => [
+        'numeric' => 'El campo :attribute no puede ser menor que :min.',
+    ],
     'max' => [
         'array' => 'En :attribute no puede haber más de :max elementos.',
         'file' => 'El archivo de :attribute no puede pesar más de :max KB.',
@@ -19,14 +27,26 @@ return [
 
     'attributes' => [
         'cargo' => 'cargo',
+        'cierre_columnas' => 'cierre de columnas',
         'columnista_id' => 'columnista',
         'contenido' => 'texto',
+        'convocados' => 'convocados',
+        'convocados.*' => 'convocados',
         'cuerpo' => 'texto',
+        'descripcion' => 'descripción',
+        'direccion' => 'dirección',
+        'edicion' => 'edición',
         'entrevistado' => 'entrevistado',
         'fecha_publicacion' => 'fecha de publicación',
         'imagen' => 'imagen',
         'imagen_desktop' => 'imagen para pantalla grande',
+        'nombre' => 'nombre',
         'nota_editor' => 'nota para el columnista',
+        'numero' => 'número',
+        'pdf' => 'PDF',
+        'pdf_archivo' => 'PDF',
+        'portada' => 'portada',
+        'publicada' => 'publicada',
         'resumen' => 'resumen',
         'revista_id' => 'número',
         'tema_id' => 'tema',

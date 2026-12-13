@@ -145,14 +145,15 @@ class RevisionColumnasTest extends TestCase
         $revista = $this->revista(['publicada' => false]);
         $revista->convocados()->attach($otroConCuenta->columnista->id);
 
-        $this->actingAs($this->admin)->putJson("/api/revistas/{$revista->id}", [
+        $this->actingAs($this->admin)->put("/panel/revistas/{$revista->id}", [
             'titulo' => $revista->titulo,
             'fecha_publicacion' => now()->toDateString(),
             'publicada' => '0',
             'convocados_enviado' => '1',
             'convocados' => [$conCuenta->columnista->id, $otroConCuenta->columnista->id, $sinCuenta->id],
-        ])->assertOk()->assertJsonPath('data.convocados_count', 3);
+        ])->assertRedirect('/panel/revistas')->assertSessionHasNoErrors();
 
+        $this->assertSame(3, $revista->convocados()->count());
         Notification::assertSentTo($conCuenta, ConvocatoriaRevista::class);
         Notification::assertNotSentTo($otroConCuenta, ConvocatoriaRevista::class);
     }
@@ -163,10 +164,10 @@ class RevisionColumnasTest extends TestCase
         $revista = $this->revista(['publicada' => false]);
         $revista->convocados()->attach($user->columnista->id);
 
-        $this->actingAs($this->admin)->putJson("/api/revistas/{$revista->id}", [
+        $this->actingAs($this->admin)->put("/panel/revistas/{$revista->id}", [
             'titulo' => $revista->titulo,
             'fecha_publicacion' => now()->toDateString(),
-        ])->assertOk();
+        ])->assertRedirect('/panel/revistas')->assertSessionHasNoErrors();
 
         $this->assertSame(1, $revista->convocados()->count());
     }
