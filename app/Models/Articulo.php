@@ -95,9 +95,26 @@ class Articulo extends Model implements CommentableContract
                 ->orWhereHas('revista', fn ($r) => $r->where('publicada', true)));
     }
 
+    /** La misma regla de scopePublicadas(), para una columna ya cargada */
+    public function estaPublicada(): bool
+    {
+        return $this->estado === self::APROBADA && (! $this->revista_id || (bool) $this->revista?->publicada);
+    }
+
     public function esEditablePorAutor(): bool
     {
         return in_array($this->estado, [self::BORRADOR, self::DEVUELTA], true);
+    }
+
+    /** Qué puede decidir el equipo según el estado (los borradores son solo del autor) */
+    public function sePuedeAprobar(): bool
+    {
+        return in_array($this->estado, [self::ENVIADA, self::DEVUELTA], true);
+    }
+
+    public function sePuedeDevolver(): bool
+    {
+        return in_array($this->estado, [self::ENVIADA, self::APROBADA], true);
     }
 
     /** Slug único: agrega -2, -3… si ya existe otro con el mismo */

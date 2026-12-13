@@ -27,12 +27,12 @@ class EditorialController extends Controller
             ->latest()->latest('id')
             ->paginate(15)->withQueryString();
 
-        return view('panel.editoriales.index', ['editoriales' => $editoriales, 'revistas' => $this->revistas()]);
+        return view('panel.editoriales.index', ['editoriales' => $editoriales, 'revistas' => Revista::opciones()]);
     }
 
     public function create(): View
     {
-        return view('panel.editoriales.form', ['editorial' => new Editorial, 'revistas' => $this->revistas()]);
+        return view('panel.editoriales.form', ['editorial' => new Editorial, 'revistas' => Revista::opciones()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -44,7 +44,7 @@ class EditorialController extends Controller
 
     public function edit(Editorial $editorial): View
     {
-        return view('panel.editoriales.form', ['editorial' => $editorial, 'revistas' => $this->revistas()]);
+        return view('panel.editoriales.form', ['editorial' => $editorial, 'revistas' => Revista::opciones()]);
     }
 
     public function update(Request $request, Editorial $editorial): RedirectResponse
@@ -59,14 +59,6 @@ class EditorialController extends Controller
         $editorial->delete();
 
         return redirect()->route('panel.editoriales.index')->with('status', 'Editorial borrada.');
-    }
-
-    /** id => «Nº 9 · Abril 2026 — Título», la más nueva primero */
-    private function revistas(): array
-    {
-        return Revista::latest('fecha_publicacion')->latest('id')->get()
-            ->mapWithKeys(fn (Revista $r) => [$r->id => "{$r->etiqueta()} — {$r->titulo}"])
-            ->all();
     }
 
     private function validar(Request $request, ?Editorial $editorial = null): array

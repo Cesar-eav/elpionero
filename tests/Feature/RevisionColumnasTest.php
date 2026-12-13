@@ -31,10 +31,12 @@ class RevisionColumnasTest extends TestCase
         $this->columna($columnista, ['titulo' => 'Borrador privado']);
         $this->columna($columnista, ['titulo' => 'Para revisar', 'estado' => Articulo::ENVIADA]);
 
-        $this->actingAs($this->admin)->getJson('/api/articulos')->assertOk()
-            ->assertJsonPath('por_revisar', 1)
-            ->assertJsonPath('total', 1)
-            ->assertJsonPath('data.0.titulo', 'Para revisar');
+        $respuesta = $this->actingAs($this->admin)->get('/panel/columnas')->assertOk()
+            ->assertSee('Para revisar')->assertDontSee('Borrador privado')
+            ->assertSee('Hay una columna esperando revisión');
+
+        $this->assertSame(1, $respuesta->viewData('porRevisar'));
+        $this->assertSame(1, $respuesta->viewData('columnas')->total());
     }
 
     public function test_aprobar_avisa_al_columnista(): void
@@ -42,7 +44,8 @@ class RevisionColumnasTest extends TestCase
         $user = $this->columnistaConCuenta();
         $articulo = $this->columna($user->columnista, ['estado' => Articulo::ENVIADA]);
 
-        $this->actingAs($this->admin)->postJson("/api/articulos/{$articulo->id}/aprobar")->assertOk();
+        $this->actingAs($this->admin)->post("/panel/columnas/{$articulo->id}/aprobar")
+            ->assertRedirect('/panel/columnas')->assertSessionHas('status');
 
         $this->assertSame(Articulo::APROBADA, $articulo->fresh()->estado);
         $this->assertNotNull($articulo->fresh()->aprobada_at);
@@ -53,25 +56,68 @@ class RevisionColumnasTest extends TestCase
     {
         $user = $this->columnistaConCuenta();
         $articulo = $this->columna($user->columnista, ['estado' => Articulo::ENVIADA]);
+        $revision = "/panel/columnas/{$articulo->id}";
 
-        $this->actingAs($this->admin)->postJson("/api/articulos/{$articulo->id}/devolver")->assertStatus(422);
-        $this->actingAs($this->admin)->postJson("/api/articulos/{$articulo->id}/devolver", ['nota_editor' => 'Acorta el inicio'])->assertOk();
+        $this->actingAs($this->admin)->from($revision)->post("{$revision}/devolver")
+            ->assertRedirect($revision)->assertSessionHasErrors(['nota_editor' => 'Escribe qué debe revisar.']);
+        $this->assertSame(Articulo::ENVIADA, $articulo->fresh()->estado);
+        Notification::assertNothingSent();
+
+        $this->actingAs($this->admin)->post("{$revision}/devolver", ['nota_editor' => 'Acorta el inicio'])->assertRedirect('/panel/columnas');
 
         $this->assertSame(Articulo::DEVUELTA, $articulo->fresh()->estado);
         $this->assertSame('Acorta el inicio', $articulo->fresh()->nota_editor);
         Notification::assertSentTo($user, ColumnaDevuelta::class);
     }
 
+    public function test_la_pantalla_de_revision_ofrece_lo_que_corresponde_al_estado(): void
+    {
+        $columnista = $this->columnistaConCuenta()->columnista;
+        $enviada = $this->columna($columnista, ['estado' => Articulo::ENVIADA, 'contenido' => '<p>El texto a revisar</p>']);
+        $devuelta = $this->columna($columnista, ['estado' => Articulo::DEVUELTA]);
+        $devuelta->forceFill(['nota_editor' => 'Falta una fuente'])->save();
+        $aprobada = $this->columna($columnista, ['estado' => Articulo::APROBADA]);
+        $borrador = $this->columna($columnista);
+        $this->actingAs($this->admin);
+
+        $aprobar = fn (Articulo $a) => route('panel.columnas.aprobar', $a);
+        $devolver = fn (Articulo $a) => route('panel.columnas.devolver', $a);
+
+        $this->get("/panel/columnas/{$enviada->id}")->assertOk()
+            ->assertSee('<p>El texto a revisar</p>', false)->assertSee('name="nota_editor"', false)
+            ->assertSee($aprobar($enviada), false)->assertSee($devolver($enviada), false);
+        // La nota anterior se muestra, pero no queda escrita para que no se reenvíe sin querer
+        $this->get("/panel/columnas/{$devuelta->id}")->assertSee('Falta una fuente')->assertSee('></textarea>', false)
+            ->assertSee($aprobar($devuelta), false)->assertDontSee($devolver($devuelta), false);
+        $this->get("/panel/columnas/{$aprobada->id}")->assertDontSee($aprobar($aprobada), false)->assertSee($devolver($aprobada), false);
+        $this->get("/panel/columnas/{$borrador->id}")->assertSee('todavía no lo envía')->assertDontSee('name="nota_editor"', false);
+    }
+
+    public function test_no_decide_sobre_un_estado_que_no_corresponde(): void
+    {
+        $user = $this->columnistaConCuenta();
+        $borrador = $this->columna($user->columnista);
+        $aprobada = $this->columna($user->columnista, ['estado' => Articulo::APROBADA]);
+        $this->actingAs($this->admin);
+
+        $this->post("/panel/columnas/{$borrador->id}/aprobar")->assertRedirect("/panel/columnas/{$borrador->id}");
+        $this->post("/panel/columnas/{$borrador->id}/devolver", ['nota_editor' => 'x'])->assertRedirect();
+        $this->post("/panel/columnas/{$aprobada->id}/aprobar")->assertRedirect(); // doble envío: no repite el correo
+
+        $this->assertSame(Articulo::BORRADOR, $borrador->fresh()->estado);
+        Notification::assertNothingSent();
+    }
+
     public function test_lo_que_crea_el_admin_queda_aprobado_y_puede_ser_tema_libre(): void
     {
         $columnista = Columnista::create(['nombre' => 'Histórico']);
 
-        $this->actingAs($this->admin)->postJson('/api/articulos', [
+        $this->actingAs($this->admin)->post('/panel/columnas', [
             'titulo' => 'Columna del equipo',
             'contenido' => '<p>Hola</p><script>x</script>',
             'columnista_id' => $columnista->id,
             'revista_id' => '',
-        ])->assertCreated();
+        ])->assertRedirect('/panel/columnas')->assertSessionHasNoErrors();
 
         $articulo = Articulo::firstOrFail();
         $this->assertSame(Articulo::APROBADA, $articulo->estado);

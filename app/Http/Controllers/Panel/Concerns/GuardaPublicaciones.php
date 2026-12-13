@@ -8,19 +8,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-/** Guardar y borrar noticias, entrevistas y editoriales: enlace, texto e imágenes */
+/** Guardar y borrar columnas, noticias, entrevistas y editoriales: enlace, texto e imágenes */
 trait GuardaPublicaciones
 {
     /**
      * @param array $datos   lo que devolvió validate()
      * @param string $texto  campo con el HTML del editor
      * @param array $imagenes  campos de imagen
+     * @param string $enlaceSiNoHay  enlace para los títulos sin letras ni números
      */
-    private function guardar(Model $pieza, array $datos, string $texto, array $imagenes = [], string $carpeta = ''): void
+    private function guardar(Model $pieza, array $datos, string $texto, array $imagenes = [], string $carpeta = '', string $enlaceSiNoHay = 'publicacion'): void
     {
         // Sin cambio de título el enlace se mantiene, para no romper lo ya compartido
         if (! $pieza->exists || trim((string) $pieza->titulo) !== $datos['titulo']) {
-            $pieza->slug = Slug::unico($pieza::class, $datos['titulo'], $pieza->getKey());
+            $pieza->slug = Slug::unico($pieza::class, $datos['titulo'], $pieza->getKey(), $enlaceSiNoHay);
         }
 
         // Los textos antiguos solo se tocan si la persona los cambió

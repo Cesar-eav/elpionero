@@ -74,6 +74,14 @@ class Revista extends Model
         return ($this->numero ? "Nº {$this->numero}" : 'Especial') . ' · ' . $this->nombreEdicion();
     }
 
+    /** Para las listas desplegables del panel: id => «Nº 9 · Abril 2026 — Título», la más nueva primero */
+    public static function opciones(): array
+    {
+        return static::latest('fecha_publicacion')->latest('id')->get()
+            ->mapWithKeys(fn (self $r) => [$r->id => "{$r->etiqueta()} — {$r->titulo}"])
+            ->all();
+    }
+
     /** Enlace que cuenta la visita o la descarga (PdfTrackingController) */
     public function enlacePdf(string $accion = 'view'): ?string
     {

@@ -19,14 +19,17 @@ return [
 
     'attributes' => [
         'cargo' => 'cargo',
+        'columnista_id' => 'columnista',
         'contenido' => 'texto',
         'cuerpo' => 'texto',
         'entrevistado' => 'entrevistado',
         'fecha_publicacion' => 'fecha de publicación',
         'imagen' => 'imagen',
         'imagen_desktop' => 'imagen para pantalla grande',
+        'nota_editor' => 'nota para el columnista',
         'resumen' => 'resumen',
         'revista_id' => 'número',
+        'tema_id' => 'tema',
         'titulo' => 'título',
     ],
 ];

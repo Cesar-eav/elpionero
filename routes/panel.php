@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Panel\ColumnaController;
 use App\Http\Controllers\Panel\EditorialController;
 use App\Http\Controllers\Panel\EntrevistaController;
 use App\Http\Controllers\Panel\InicioController;
@@ -12,6 +13,11 @@ use Illuminate\Support\Facades\Route;
  */
 
 Route::get('/', InicioController::class)->name('inicio');
+
+// El `show` de una columna es su pantalla de revisión
+Route::resource('columnas', ColumnaController::class)->parameters(['columnas' => 'articulo']);
+Route::post('columnas/{articulo}/aprobar', [ColumnaController::class, 'aprobar'])->name('columnas.aprobar');
+Route::post('columnas/{articulo}/devolver', [ColumnaController::class, 'devolver'])->name('columnas.devolver');
 
 Route::resource('noticias', NoticiaController::class)->except('show');
 Route::resource('entrevistas', EntrevistaController::class)->except('show');
