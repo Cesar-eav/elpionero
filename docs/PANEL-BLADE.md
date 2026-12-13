@@ -10,7 +10,7 @@ Marcar cada fase al cerrarla, con su commit y lo que la siguiente deba saber (un
 - [x] 4. Revistas y Temas — f80bef7. Menú e inicio ya enlazan solos a panel.revistas y panel.temas; tests/Feature/TemasTest.php sigue contra /api/* (migrarlo en la fase 8, sus casos de revistas y temas ya están cubiertos en tests/Feature/Panel/).
 - [x] 5. Columnistas, Solicitudes y Denuncias — 36d763c. InvitacionColumnistaTest y SeguridadPanelTest siguen contra /api/* (migrarlos en la fase 8, sus casos ya están cubiertos en tests/Feature/Panel/); la API de denuncias no daba 404: el modelo ya resolvía ids.
 - [x] 6. Cable a Tierra — 4c2c9d8. editor.js ahora exporta `editores` ({quill, campo, cambio}) y en Cable a Tierra lo carga galeria.js, no panel.js; GuardaPublicaciones acepta un `slug` escrito a mano; ContenidoSeguro ya admite tablas (h1 sigue sin admitirse); los tests de JS no los corre `php artisan test`; el caso de Cable a Tierra en TemasTest sigue contra /api/* (fase 8) y ya está cubierto en tests/Feature/Panel/.
-- [ ] 7. Área del columnista, perfil y vistas simples
+- [x] 7. Área del columnista, perfil y vistas simples — 3b4bac0. Fase 8: quitar las redirecciones /suscriptores, /admin/suscriptores y /limpiador-correos (y la dirección de respaldo en Panel::SECCIONES) cuando no quede Vue ni layouts/navigation que las usen; admin/*, layouts Breeze y contacto/* siguen ahí.
 - [ ] 8. Cambio definitivo y limpieza
 - [ ] Revisión final
 
