@@ -52,6 +52,18 @@ class RevisionColumnasTest extends TestCase
         Notification::assertSentTo($user, ColumnaAprobada::class);
     }
 
+    public function test_si_el_correo_falla_la_decision_queda_y_se_avisa_al_equipo(): void
+    {
+        $user = $this->columnistaConCuenta();
+        $articulo = $this->columna($user->columnista, ['estado' => Articulo::ENVIADA]);
+        Notification::shouldReceive('send')->once()->andThrow(new \RuntimeException('SMTP caído'));
+
+        $this->actingAs($this->admin)->followingRedirects()->post("/panel/columnas/{$articulo->id}/aprobar")
+            ->assertOk()->assertSee('el correo no salió')->assertSee($user->email);
+
+        $this->assertSame(Articulo::APROBADA, $articulo->fresh()->estado);
+    }
+
     public function test_devolver_exige_nota_y_avisa(): void
     {
         $user = $this->columnistaConCuenta();

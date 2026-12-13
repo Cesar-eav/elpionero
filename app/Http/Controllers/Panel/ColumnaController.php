@@ -147,7 +147,14 @@ class ColumnaController extends Controller
             return 'No se envió correo: su firma no tiene cuenta.';
         }
 
-        $usuario->notify($correo);
+        // La decisión ya quedó guardada y no se puede repetir: si el correo falla, hay que decirlo
+        try {
+            $usuario->notify($correo);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return "Pero el correo no salió: avísale directamente a {$usuario->email}.";
+        }
 
         return 'Le avisamos por correo.';
     }
