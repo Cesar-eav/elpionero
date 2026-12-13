@@ -5,7 +5,7 @@
 Marcar cada fase al cerrarla, con su commit y lo que la siguiente deba saber (una línea).
 
 - [x] 1. Base e inicio — 054da8e. Nombrar los listados `panel.{seccion}.index` (claves en App\Support\Panel) y el menú enlaza solo; x-panel.area/selector/editor aplican old() por dentro, x-campo no (pasar :value=old(...)); al editar, guardar el texto solo si !ContenidoSeguro::esIgual($nuevo, $guardado); ojo: ContenidoSeguro::limpiar no admite h1 ni tablas, y la API de noticias hoy no lo usa; `maximo` de x-panel.archivo va en MB y debe calzar con la validación; x-panel.borrar va fuera del formulario de edición; Slug::unico queda por crear en la fase 2.
-- [ ] 2. Noticias, Entrevistas y Editoriales
+- [x] 2. Noticias, Entrevistas y Editoriales — 5200d8b. Para guardar contenido está el trait Panel\Concerns\GuardaPublicaciones (slug, texto, imágenes) y panel/_acciones para las filas; lang/es/validation.php es nuevo: agregar ahí las reglas y los atributos de cada formulario (lo que falte sale en inglés).
 - [ ] 3. Columnas y revisión
 - [ ] 4. Revistas y Temas
 - [ ] 5. Columnistas, Solicitudes y Denuncias
