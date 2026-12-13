@@ -59,14 +59,13 @@
             <div class="overflow-x-auto">
                 <table class="tabla">
                     <thead>
-                        <tr><th scope="col">Archivo</th><th scope="col">Acción</th><th scope="col">IP</th><th scope="col">Fecha</th></tr>
+                        <tr><th scope="col">Archivo</th><th scope="col">Acción</th><th scope="col">Fecha</th></tr>
                     </thead>
                     <tbody>
                         @foreach ($pdf['recientes'] as $registro)
                             <tr>
                                 <td>{{ $registro->pdf_name }}</td>
                                 <td>{{ $registro->action === 'download' ? 'Descarga' : 'Vista' }}</td>
-                                <td>{{ $registro->ip_address }}</td>
                                 <td class="whitespace-nowrap">{{ \App\Support\Texto::fecha($registro->created_at->timezone('America/Santiago'), 'D MMM YYYY, HH:mm') }}</td>
                             </tr>
                         @endforeach

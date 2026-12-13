@@ -86,7 +86,8 @@ class InicioTest extends TestCase
         $this->pdf('dos.pdf', 'view', '2025-03-31 10:00:00'); // hace más de 12 meses
 
         $respuesta = $this->actingAs(User::factory()->admin()->create())->get('/panel')
-            ->assertSee('Marzo 2026')->assertSee('uno.pdf')->assertSee('14 mar. 2026');
+            ->assertSee('Marzo 2026')->assertSee('uno.pdf')->assertSee('14 mar. 2026')
+            ->assertDontSee('203.0.113.7'); // la IP es un dato personal
         $pdf = $respuesta->viewData('pdf');
 
         $this->assertSame([2, 3], [$pdf['descargas'], $pdf['vistas']]);
@@ -112,7 +113,7 @@ class InicioTest extends TestCase
 
     private function pdf(string $nombre, string $accion, string $fecha): void
     {
-        $registro = new PdfTracking(['pdf_name' => $nombre, 'action' => $accion, 'ip_address' => '127.0.0.1']);
+        $registro = new PdfTracking(['pdf_name' => $nombre, 'action' => $accion, 'ip_address' => '203.0.113.7']);
         $registro->created_at = $fecha;
         $registro->save();
     }
