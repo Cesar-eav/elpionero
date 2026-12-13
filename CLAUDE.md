@@ -87,6 +87,9 @@ Secciones: `/`, `/columnas` (`?tema=`), `/temas`, `/tema/{slug}`, `/firmas`, `/c
 - Sin sombras, esquinas redondeadas, degradados ni emojis: se separa con filetes y espacio. Contraste mínimo 4,5:1. El panel usa el mismo diseño en versión compacta. (Los juegos conservan su aspecto.)
 - **Sin publicidad** (la que había era falsa, AdSense incluido). Lo vigila `SitioPublicoTest`.
 
+### Menú fijo
+El menú queda fijo al bajar (sitio y panel). Lo que se fije debajo usa `top: var(--menu-fijo)` (en `sitio.css`; en el panel lo mide `panel.js`) y un `z-index` menor que 40. No poner `overflow-hidden` en `body`: lo soltaría.
+
 ### Archivos (disco `public`)
 Rutas guardadas relativas (sin `/storage/`). Carpetas: `portadas/`, `Ediciones/` (PDF), `cable-a-tierra/` (+ `contenido/`, `autores/`), `columnistas/`, `entrevistas/`, `noticias/`, `derivadas/`.
 

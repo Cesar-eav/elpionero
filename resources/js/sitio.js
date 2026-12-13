@@ -18,7 +18,7 @@ botones.forEach((boton) => {
         cerrarOtros(boton);
         alternar(boton, abrir);
         // Solo el buscador: en el menú del celular el foco levantaría el teclado encima de las opciones
-        if (abrir && panel(boton).id === 'buscador') panel(boton).querySelector('input').focus();
+        if (abrir && panel(boton).id === 'buscador') panel(boton).querySelector('input').focus({ preventScroll: true });
     });
 });
 

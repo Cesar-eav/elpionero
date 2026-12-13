@@ -35,7 +35,8 @@
 <body class="sitio !font-rotulo text-[0.9375rem]">
     <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-sol focus:px-4 focus:py-3 focus:font-bold focus:text-tinta">Saltar al contenido</a>
 
-    <header class="border-b-4 border-rojo bg-tinta text-papel">
+    {{-- Fijo al bajar. En pantallas grandes la barra de arriba (3.5rem) se va con el texto y quedan las secciones --}}
+    <header class="sticky top-0 z-40 border-b-4 border-rojo bg-tinta text-papel lg:-top-14">
         <div class="marco flex min-h-[3.5rem] items-center gap-x-5">
             <a href="{{ $menu[0]['enlace'] }}" class="flex min-w-0 flex-1 items-center gap-2.5">
                 <img src="{{ asset('img/barco.webp') }}" alt="" width="320" height="316" class="h-9 w-9 shrink-0">
@@ -54,7 +55,7 @@
             </button>
         </div>
 
-        <nav id="menu-panel" hidden aria-label="Panel" class="border-t border-papel/25 lg:!block">
+        <nav id="menu-panel" hidden aria-label="Panel" class="absolute inset-x-0 top-full max-h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-b-4 border-t border-b-rojo border-t-papel/25 bg-tinta lg:static lg:!block lg:max-h-none lg:border-b-0">
             <ul class="marco grid grid-cols-2 gap-x-4 py-2 text-sm font-semibold lg:flex lg:flex-wrap lg:py-0 lg:text-[0.8125rem]">
                 @foreach ($menu as $item)
                     <li>
@@ -98,7 +99,7 @@
         @endif
 
         {{-- Lo muestra pulso.js en las páginas con editor --}}
-        <p data-sesion="{{ route('pulso', absolute: false) }}" role="alert" hidden class="sticky top-0 z-30 mb-6 border-l-4 border-rojo bg-sol p-4 font-semibold">
+        <p data-sesion="{{ route('pulso', absolute: false) }}" role="alert" hidden class="sticky top-[var(--menu-fijo)] z-30 mb-6 border-l-4 border-rojo bg-sol p-4 font-semibold">
             Tu sesión se cerró, pero tu texto sigue aquí. No cierres esta página:
             <a href="{{ route('login') }}" target="_blank" rel="noopener" class="underline underline-offset-4">entra de nuevo en otra pestaña</a> y vuelve para guardar.
         </p>

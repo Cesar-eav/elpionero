@@ -28,6 +28,19 @@
 }
 
 @layer base {
+    /* Alto del menú fijo: para que no tape los #enlaces, los campos con foco ni la barra del editor.
+       En el panel lo ajusta panel.js, porque ahí el menú puede ocupar dos filas */
+    :root {
+        --menu-fijo: 5.375rem;
+        scroll-padding-top: calc(var(--menu-fijo) + 1rem);
+    }
+
+    @screen lg {
+        :root {
+            --menu-fijo: 3.3125rem;
+        }
+    }
+
     .sitio {
         @apply bg-papel font-lectura text-tinta antialiased;
         font-optical-sizing: auto;

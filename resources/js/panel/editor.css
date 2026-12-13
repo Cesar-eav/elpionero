@@ -7,7 +7,7 @@
 
 [data-editor] .ql-toolbar.ql-snow {
     position: sticky;
-    top: 0;
+    top: var(--menu-fijo);
     z-index: 20;
     border-bottom-width: 1px;
     background: theme('colors.pliego');
