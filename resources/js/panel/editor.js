@@ -1,5 +1,6 @@
 // <x-panel.editor>: Quill solo con texto.
-// Sin imágenes a propósito (Quill 2.x falla al insertarlas cuando pierde el foco).
+// Sin imágenes a propósito (Quill 2.x falla al insertarlas cuando pierde el foco): las de Cable a Tierra
+// van aparte, en galeria.js.
 import Quill from 'quill';
 import 'quill/dist/quill.snow.css';
 import './editor.css';
@@ -69,10 +70,10 @@ function iniciarEditor(raiz) {
 
     campo.form.addEventListener('submit', sincronizar);
 
-    return cambio;
+    return { quill, campo, cambio };
 }
 
-const editores = [...document.querySelectorAll('[data-editor]')].map(iniciarEditor);
+export const editores = [...document.querySelectorAll('[data-editor]')].map(iniciarEditor);
 
 // Avisar antes de salir con algo sin guardar
 let otrosCambios = false;
@@ -85,7 +86,7 @@ document.addEventListener('input', marcar);
 document.addEventListener('change', marcar);
 window.addEventListener('submit', (e) => { enviando = !e.defaultPrevented; });
 window.addEventListener('beforeunload', (e) => {
-    if (!enviando && (otrosCambios || editores.some((cambio) => cambio()))) e.preventDefault();
+    if (!enviando && (otrosCambios || editores.some(({ cambio }) => cambio()))) e.preventDefault();
 });
 
 iniciarPulso();

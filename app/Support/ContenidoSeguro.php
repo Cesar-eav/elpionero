@@ -38,6 +38,13 @@ class ContenidoSeguro
                 ->allowElement('figure')
                 ->allowElement('figcaption')
                 ->allowElement('span', ['class'])
+                // Hay textos con tablas y el editor las conserva: sin esto se borrarían con su contenido al editarlos
+                ->allowElement('table')
+                ->allowElement('thead')
+                ->allowElement('tbody')
+                ->allowElement('tr')
+                ->allowElement('th', ['colspan', 'rowspan'])
+                ->allowElement('td', ['colspan', 'rowspan', 'data-row'])
                 ->allowLinkSchemes(['https', 'http', 'mailto'])
                 ->allowMediaSchemes(['https', 'http'])
                 ->allowRelativeLinks()

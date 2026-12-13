@@ -19,8 +19,15 @@ trait GuardaPublicaciones
      */
     private function guardar(Model $pieza, array $datos, string $texto, array $imagenes = [], string $carpeta = '', string $enlaceSiNoHay = 'publicacion'): void
     {
+        $enlace = $datos['slug'] ?? null; // solo en los formularios que dejan escribirlo
+        unset($datos['slug']);
+
+        if ($enlace) {
+            if ($enlace !== $pieza->slug) {
+                $pieza->slug = Slug::unico($pieza::class, $enlace, $pieza->getKey(), $enlaceSiNoHay);
+            }
         // Sin cambio de título el enlace se mantiene, para no romper lo ya compartido
-        if (! $pieza->exists || trim((string) $pieza->titulo) !== $datos['titulo']) {
+        } elseif (! $pieza->exists || trim((string) $pieza->titulo) !== $datos['titulo']) {
             $pieza->slug = Slug::unico($pieza::class, $datos['titulo'], $pieza->getKey(), $enlaceSiNoHay);
         }
 

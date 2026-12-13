@@ -27,6 +27,16 @@ return [
     'uploaded' => 'No se pudo subir el archivo de :attribute. Prueba con uno más liviano.',
 
     'attributes' => [
+        'autores' => 'autores',
+        'autores.*' => 'autores',
+        'autores.*.nombre' => 'nombre del autor',
+        'autores.*.oficio' => 'oficio del autor',
+        'autores.*.foto' => 'foto del autor',
+        'autores.*.foto_file' => 'foto del autor',
+        'autores.*.quitar_foto' => 'quitar la foto del autor',
+        'publicado' => 'publicada',
+        'slug' => 'dirección',
+        'video_youtube' => 'video de YouTube',
         'bio' => 'biografía',
         'cargo' => 'cargo',
         'correo' => 'correo',

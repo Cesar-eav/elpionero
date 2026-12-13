@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Panel\CableATierraController;
 use App\Http\Controllers\Panel\ColumnaController;
 use App\Http\Controllers\Panel\ColumnistaController;
 use App\Http\Controllers\Panel\DenunciaController;
@@ -27,6 +28,10 @@ Route::post('columnas/{articulo}/devolver', [ColumnaController::class, 'devolver
 Route::resource('revistas', RevistaController::class)->except('show');
 Route::resource('temas', TemaController::class)->only('index', 'store', 'update', 'destroy');
 Route::post('temas/{tema}/mover', [TemaController::class, 'mover'])->name('temas.mover');
+
+// El `show` es la vista previa de lo guardado
+Route::resource('cable-a-tierra', CableATierraController::class)->parameters(['cable-a-tierra' => 'cable']);
+Route::post('cable-a-tierra/imagenes', [CableATierraController::class, 'subirImagen'])->name('cable-a-tierra.imagenes');
 
 Route::resource('columnistas', ColumnistaController::class);
 Route::post('columnistas/{columnista}/invitar', [ColumnistaController::class, 'invitar'])->name('columnistas.invitar');
