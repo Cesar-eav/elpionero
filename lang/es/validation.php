@@ -4,6 +4,9 @@
 return [
     'array' => 'El campo :attribute debe ser una lista.',
     'boolean' => 'El campo :attribute debe ser sí o no.',
+    'confirmed' => 'La confirmación de :attribute no coincide.',
+    'current_password' => 'La contraseña no es correcta.',
+    'lowercase' => 'Escribe :attribute en minúsculas.',
     'date' => 'El campo :attribute no es una fecha válida.',
     'email' => 'El campo :attribute no es un correo válido.',
     'exists' => 'La opción elegida en :attribute no existe.',
@@ -13,6 +16,7 @@ return [
     'integer' => 'El campo :attribute debe ser un número entero.',
     'min' => [
         'numeric' => 'El campo :attribute no puede ser menor que :min.',
+        'string' => 'El campo :attribute debe tener al menos :min caracteres.',
     ],
     'max' => [
         'array' => 'En :attribute no puede haber más de :max elementos.',
@@ -58,6 +62,9 @@ return [
         'imagen' => 'imagen',
         'imagen_desktop' => 'imagen para pantalla grande',
         'nombre' => 'nombre',
+        'name' => 'nombre',
+        'password' => 'contraseña',
+        'current_password' => 'contraseña actual',
         'nota_editor' => 'nota para el columnista',
         'numero' => 'número',
         'pdf' => 'PDF',

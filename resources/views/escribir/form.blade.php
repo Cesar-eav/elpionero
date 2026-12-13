@@ -1,82 +1,40 @@
-@extends('escribir.layout')
-
-@section('titulo', $articulo->exists ? 'Editar columna' : 'Nueva columna')
-
-@section('contenido')
-    <a href="{{ route('escribir.index') }}" class="text-sm text-gray-600 hover:underline">← Mis columnas</a>
-
-    <div class="mt-3 mb-6 flex flex-wrap items-center gap-3">
-        <h1 class="font-serif text-3xl font-bold">{{ $articulo->exists ? 'Editar columna' : 'Nueva columna' }}</h1>
-        @if ($articulo->exists)
+{{-- «No se guardó» no sirve aquí: al enviar una columna vacía el borrador sí queda guardado --}}
+<x-panel :titulo="$articulo->exists ? 'Editar columna' : 'Nueva columna'" :volver="['Volver a mis columnas', route('escribir.index')]" falla="Revisa lo siguiente:">
+    @if ($articulo->exists)
+        <x-slot:acciones>
             @include('escribir._estado')
-        @endif
-    </div>
-
-    @if ($articulo->estado === 'devuelta' && $articulo->nota_editor)
-        <div class="mb-6 rounded-lg border-l-4 border-[#eba81d] bg-[#fdf3e1] px-4 py-3 whitespace-pre-line"><strong>Comentarios del editor:</strong>
-{{ $articulo->nota_editor }}</div>
+            <a href="{{ route('escribir.show', $articulo) }}" class="boton-linea">Vista previa</a>
+        </x-slot:acciones>
     @endif
 
-    @if ($errors->any())
-        <div class="mb-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-800">
-            <ul class="list-disc pl-5 space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+    @if ($articulo->estado === \App\Models\Articulo::DEVUELTA && $articulo->nota_editor)
+        <div class="mb-6 max-w-3xl border-l-4 border-rojo bg-pliego p-4">
+            <p class="font-bold">Comentarios del editor</p>
+            <p class="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">{{ $articulo->nota_editor }}</p>
         </div>
     @endif
 
-    <form method="POST" action="{{ $articulo->exists ? route('escribir.update', $articulo) : route('escribir.store') }}" data-columna class="space-y-6">
+    <form method="POST" action="{{ $articulo->exists ? route('escribir.update', $articulo) : route('escribir.store') }}" class="max-w-3xl space-y-6">
         @csrf
         @if ($articulo->exists)
             @method('PUT')
         @endif
 
-        <div class="rounded-xl bg-white p-5 shadow-sm">
-            <label for="revista_id" class="block text-sm font-semibold mb-2">¿Para dónde escribes?</label>
-            <select id="revista_id" name="revista_id" class="w-full rounded-lg border-gray-300 focus:border-[#fc5648] focus:ring-[#fc5648]">
-                <option value="">Tema libre</option>
-                @foreach ($revistas as $revista)
-                    <option value="{{ $revista->id }}" @selected((string) old('revista_id', $articulo->revista_id) === (string) $revista->id)>
-                        {{ $revista->titulo }}{{ $revista->cierre_columnas ? ' — cierra el ' . $revista->cierre_columnas->locale('es')->isoFormat('D [de] MMMM') : '' }}
-                    </option>
-                @endforeach
-            </select>
-            <p class="mt-2 text-xs text-gray-500">
-                @if ($revistas->isEmpty())
-                    Por ahora no tienes convocatorias abiertas: tu columna será de tema libre y se publicará cuando la aprobemos.
-                @else
-                    Las de tema libre se publican al aprobarlas. Las de un número salen cuando se publica esa revista.
-                @endif
-            </p>
-        </div>
+        <x-panel.selector nombre="revista_id" etiqueta="¿Para dónde escribes?" vacio="Tema libre" :valor="$articulo->revista_id"
+            :opciones="$revistas->mapWithKeys(fn ($r) => [$r->id => $r->titulo . ($r->cierre_columnas ? ' — cierra el ' . \App\Support\Texto::fecha($r->cierre_columnas, 'D [de] MMMM') : '')])->all()"
+            :ayuda="$revistas->isEmpty() ? 'Por ahora no tienes convocatorias abiertas: tu columna será de tema libre y se publicará cuando la aprobemos.' : 'Las de tema libre se publican al aprobarlas. Las de un número salen cuando se publica esa revista.'" />
 
-        <div class="rounded-xl bg-white p-5 shadow-sm">
-            <label for="titulo" class="block text-sm font-semibold mb-2">Título</label>
-            <input id="titulo" name="titulo" type="text" maxlength="255" required value="{{ old('titulo', $articulo->titulo) }}"
-                class="w-full rounded-lg border-gray-300 font-serif text-2xl font-bold focus:border-[#fc5648] focus:ring-[#fc5648]"
-                placeholder="Un título claro y con gancho">
-        </div>
+        <x-campo nombre="titulo" etiqueta="Título" :value="old('titulo', $articulo->titulo)" maxlength="255" required placeholder="Un título claro y con gancho" />
 
-        <div class="rounded-xl bg-white p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-2">
-                <span class="block text-sm font-semibold">Tu columna</span>
-                <span class="text-xs text-gray-500" data-contador>0 palabras</span>
-            </div>
-            <input type="hidden" name="contenido" value="{{ old('contenido', $articulo->contenido) }}" data-contenido>
-            <div data-editor class="font-serif text-lg"></div>
-            <p class="mt-2 text-xs text-gray-500">Usa subtítulos para ordenar las ideas. Las imágenes y fotos las agrega el equipo al publicar.</p>
-        </div>
+        <x-panel.editor nombre="contenido" etiqueta="Tu columna" :valor="$articulo->contenido" guia="Escribe aquí tu columna…"
+            ayuda="Usa subtítulos para ordenar las ideas. Las imágenes y fotos las agrega el equipo al publicar." />
 
-        <div class="flex flex-wrap items-center justify-end gap-3">
-            <button type="submit" name="accion" value="guardar" class="px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-800 font-semibold hover:bg-gray-50">
-                Guardar borrador
-            </button>
-            <button type="submit" name="accion" value="enviar" data-enviar class="px-5 py-2.5 rounded-lg bg-[#fc5648] hover:bg-[#d94439] text-white font-semibold shadow">
-                Enviar a revisión
-            </button>
+        <div class="flex flex-wrap items-center gap-3">
+            {{-- Va primero: es el que se usa al presionar Enter en el título --}}
+            <button type="submit" name="accion" value="guardar" class="boton-linea">Guardar borrador</button>
+            <button type="submit" name="accion" value="enviar" class="boton-rojo"
+                data-confirmar="¿Enviar la columna a revisión? Después no podrás editarla, salvo que te la devolvamos con comentarios.">Enviar a revisión</button>
         </div>
-        <p class="text-right text-xs text-gray-500">Una vez enviada no podrás editarla, salvo que te la devolvamos con comentarios.</p>
+        <p class="menor !text-sm">Una vez enviada no podrás editarla, salvo que te la devolvamos con comentarios.</p>
     </form>
-@endsection
+</x-panel>

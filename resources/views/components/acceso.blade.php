@@ -16,5 +16,6 @@
             {{ $slot }}
             @csrf {{-- al final: arriba suma un espacio de más --}}
         </form>
+        {{ $despues ?? '' }} {{-- para un segundo formulario, que no puede ir dentro del primero --}}
     </div>
 </x-sitio>

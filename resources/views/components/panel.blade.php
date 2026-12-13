@@ -7,13 +7,14 @@
     </x-panel>
 
     `volver` es [texto, dirección] y va sobre el título en los formularios. Los avisos de
-    with('status', …) y el resumen de errores salen solos.
+    with('status', …) y el resumen de errores (de todas las bolsas) salen solos; `falla` es su encabezado.
 --}}
-@props(['titulo', 'volver' => null, 'intro' => null])
+@props(['titulo', 'volver' => null, 'intro' => null, 'falla' => 'No se guardó. Revisa lo siguiente:'])
 
 @php
     $usuario = auth()->user();
     $menu = \App\Support\Panel::menu($usuario);
+    $errores = collect($errors->getBags())->flatMap(fn ($bolsa) => $bolsa->all())->unique();
 @endphp
 
 <!DOCTYPE html>
@@ -41,7 +42,7 @@
                 <span class="font-gotica text-2xl leading-none">El Pionero</span>
                 <span class="hidden text-sm font-semibold text-sol sm:block">{{ $usuario->esAdmin() ? 'Panel del equipo' : 'Escritorio de columnistas' }}</span>
             </a>
-            <span class="hidden max-w-[12rem] truncate text-sm md:block">{{ $usuario->name }}</span>
+            <a href="{{ route('profile.edit') }}" title="Mi cuenta" class="hidden min-h-[2.75rem] max-w-[12rem] items-center text-sm underline-offset-4 hover:underline md:flex"><span class="truncate">{{ $usuario->name }}</span></a>
             <a href="{{ route('inicio') }}" target="_blank" rel="noopener" class="hidden min-h-[2.75rem] items-center text-sm font-semibold underline-offset-4 hover:underline sm:flex">Ver el sitio</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -85,11 +86,11 @@
             <p role="status" class="mb-6 border-l-4 border-verde bg-pliego p-4 font-semibold">{{ session('status') }}</p>
         @endif
 
-        @if ($errors->any())
+        @if ($errores->isNotEmpty())
             <div role="alert" class="mb-6 border-l-4 border-rojo bg-pliego p-4">
-                <p class="font-bold">No se guardó. Revisa lo siguiente:</p>
+                <p class="font-bold">{{ $falla }}</p>
                 <ul class="mt-2 list-disc space-y-1 pl-5">
-                    @foreach (array_unique($errors->all()) as $error)
+                    @foreach ($errores as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
@@ -103,6 +104,12 @@
         </p>
 
         {{ $slot }}
+
+        @unless ($usuario->esAdmin())
+            <p class="menor mt-12 border-t border-filete pt-4">
+                ¿Dudas? Escríbenos a <a href="https://www.instagram.com/elpionerodevalparaiso/" class="underline underline-offset-4" target="_blank" rel="noopener">Instagram</a> o responde el correo de invitación.
+            </p>
+        @endunless
     </main>
 
     @stack('final')

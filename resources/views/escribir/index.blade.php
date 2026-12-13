@@ -1,37 +1,23 @@
-@extends('escribir.layout')
+@php $clase = 'inline-flex min-h-[2.75rem] items-center text-sm font-bold underline decoration-rojo decoration-2 underline-offset-4 hover:text-rojo-texto'; @endphp
 
-@section('titulo', 'Mis columnas')
-
-@section('contenido')
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
-        <div>
-            <h1 class="font-serif text-3xl font-bold">Hola, {{ strtok($columnista->nombre, ' ') }}</h1>
-            <p class="text-gray-600 mt-1">Escribe tus columnas, guárdalas como borrador y envíalas cuando estén listas.</p>
-        </div>
-        <a href="{{ route('escribir.create') }}" class="inline-flex items-center gap-2 bg-[#fc5648] hover:bg-[#d94439] text-white font-semibold px-5 py-2.5 rounded-lg shadow transition-colors">
-            + Nueva columna
-        </a>
-    </div>
+<x-panel :titulo="'Hola, ' . strtok($columnista->nombre, ' ')" intro="Escribe tus columnas, guárdalas como borrador y envíalas cuando estén listas.">
+    <x-slot:acciones><a href="{{ route('escribir.create') }}" class="boton-rojo">Nueva columna</a></x-slot:acciones>
 
     @if ($convocatorias->isNotEmpty())
         <section class="mb-10">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 mb-3">Te invitamos a escribir para</h2>
+            <x-encabezado titulo="Te invitamos a escribir para" class="!mb-4" />
             <div class="grid gap-4 md:grid-cols-2">
                 @foreach ($convocatorias as $revista)
-                    <div class="rounded-xl border-l-4 border-[#eba81d] bg-white p-5 shadow-sm">
-                        <h3 class="font-serif text-xl font-bold">{{ $revista->titulo }}</h3>
+                    <div class="min-w-0 border-l-4 border-rojo bg-pliego p-5">
+                        <h3 class="titular text-2xl [overflow-wrap:anywhere]">{{ $revista->titulo }}</h3>
                         @if ($revista->descripcion)
-                            <p class="mt-2 text-gray-700 text-sm leading-relaxed">{{ \Illuminate\Support\Str::limit(strip_tags($revista->descripcion), 300) }}</p>
+                            <p class="mt-2 leading-relaxed">{{ \App\Support\Texto::extracto($revista->descripcion, 300) }}</p>
                         @endif
-                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-                            <span class="text-sm text-gray-500">
-                                @if ($revista->cierre_columnas)
-                                    Recibimos columnas hasta el {{ $revista->cierre_columnas->locale('es')->isoFormat('D [de] MMMM') }}
-                                @else
-                                    Sin fecha de cierre
-                                @endif
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4">
+                            <span class="menor">
+                                {{ $revista->cierre_columnas ? 'Recibimos columnas hasta el ' . \App\Support\Texto::fecha($revista->cierre_columnas, 'D [de] MMMM') : 'Sin fecha de cierre' }}
                             </span>
-                            <a href="{{ route('escribir.create', ['revista' => $revista->id]) }}" class="text-sm font-semibold text-[#d94439] hover:underline">Escribir para este número →</a>
+                            <a href="{{ route('escribir.create', ['revista' => $revista->id]) }}" class="{{ $clase }}">Escribir para este número</a>
                         </div>
                     </div>
                 @endforeach
@@ -40,48 +26,46 @@
     @endif
 
     <section>
-        <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 mb-3">Mis columnas</h2>
+        <x-encabezado titulo="Mis columnas" class="!mb-0" />
 
         @if ($columnas->isEmpty())
-            <div class="rounded-xl border-2 border-dashed border-gray-300 bg-white p-10 text-center">
-                <p class="text-lg font-serif">Todavía no escribes ninguna columna.</p>
-                <p class="mt-1 text-gray-600">Puedes escribir sobre el tema que quieras{{ $convocatorias->isNotEmpty() ? ' o para uno de los números de arriba' : '' }}.</p>
-                <a href="{{ route('escribir.create') }}" class="mt-5 inline-block bg-[#fc5648] hover:bg-[#d94439] text-white font-semibold px-5 py-2.5 rounded-lg">Escribir mi primera columna</a>
+            <div class="py-8">
+                <p class="font-lectura text-xl">Todavía no escribes ninguna columna.</p>
+                <p class="mt-1 text-gris">Puedes escribir sobre el tema que quieras{{ $convocatorias->isNotEmpty() ? ' o para uno de los números de arriba' : '' }}.</p>
+                <a href="{{ route('escribir.create') }}" class="boton-tinta mt-5">Escribir mi primera columna</a>
             </div>
         @else
-            <ul class="divide-y divide-gray-200 rounded-xl bg-white shadow-sm">
+            <ul>
                 @foreach ($columnas as $articulo)
-                    <li class="p-5">
-                        <div class="flex flex-wrap items-start justify-between gap-3">
+                    <li class="border-b border-filete py-4">
+                        <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                             <div class="min-w-0">
-                                <a href="{{ $articulo->esEditablePorAutor() ? route('escribir.edit', $articulo) : route('escribir.show', $articulo) }}" class="font-serif text-lg font-bold hover:text-[#d94439]">{{ $articulo->titulo }}</a>
-                                <p class="mt-1 text-sm text-gray-500">
+                                <a href="{{ $articulo->esEditablePorAutor() ? route('escribir.edit', $articulo) : route('escribir.show', $articulo) }}" class="titular enlace-titular text-xl [overflow-wrap:anywhere]">{{ $articulo->titulo }}</a>
+                                <p class="menor mt-1">
                                     {{ $articulo->revista->titulo ?? 'Tema libre' }}
-                                    · {{ $articulo->estado === 'enviada' && $articulo->enviada_at ? 'enviada ' . $articulo->enviada_at->locale('es')->diffForHumans() : 'editada ' . $articulo->updated_at->locale('es')->diffForHumans() }}
+                                    · {{ $articulo->estado === \App\Models\Articulo::ENVIADA && $articulo->enviada_at ? 'enviada ' . $articulo->enviada_at->locale('es')->diffForHumans() : 'editada ' . $articulo->updated_at->locale('es')->diffForHumans() }}
                                 </p>
                             </div>
                             @include('escribir._estado')
                         </div>
 
-                        @if ($articulo->estado === 'devuelta' && $articulo->nota_editor)
-                            <div class="mt-3 rounded-lg border-l-4 border-[#eba81d] bg-[#fdf3e1] px-4 py-3 text-sm whitespace-pre-line"><strong>Comentarios del editor:</strong>
-{{ $articulo->nota_editor }}</div>
+                        @if ($articulo->estado === \App\Models\Articulo::DEVUELTA && $articulo->nota_editor)
+                            <div class="mt-3 border-l-4 border-rojo bg-pliego p-4">
+                                <p class="font-bold">Comentarios del editor</p>
+                                <p class="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">{{ $articulo->nota_editor }}</p>
+                            </div>
                         @endif
 
-                        <div class="mt-3 flex flex-wrap gap-4 text-sm">
+                        <div class="mt-1 flex flex-wrap items-center gap-x-5">
                             @if ($articulo->esEditablePorAutor())
-                                <a href="{{ route('escribir.edit', $articulo) }}" class="font-semibold text-[#d94439] hover:underline">Editar</a>
+                                <a href="{{ route('escribir.edit', $articulo) }}" class="{{ $clase }}">Editar</a>
                             @endif
-                            <a href="{{ route('escribir.show', $articulo) }}" class="text-gray-600 hover:underline">Vista previa</a>
-                            @if ($articulo->estado === 'aprobada' && (! $articulo->revista_id || $articulo->revista?->publicada))
-                                <a href="{{ route('inicio.articulo', $articulo->slug) }}" target="_blank" rel="noopener" class="text-gray-600 hover:underline">Ver en el sitio</a>
+                            <a href="{{ route('escribir.show', $articulo) }}" class="{{ $clase }}">Vista previa</a>
+                            @if ($articulo->estaPublicada())
+                                <a href="{{ $articulo->enlace() }}" target="_blank" rel="noopener" class="{{ $clase }}">Ver en el sitio</a>
                             @endif
-                            @if ($articulo->estado === 'borrador')
-                                <form method="POST" action="{{ route('escribir.destroy', $articulo) }}" onsubmit="return confirm('¿Eliminar este borrador? No se puede deshacer.')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-gray-400 hover:text-red-600">Eliminar</button>
-                                </form>
+                            @if ($articulo->estado === \App\Models\Articulo::BORRADOR)
+                                <x-panel.borrar :accion="route('escribir.destroy', $articulo)" pregunta="¿Eliminar este borrador? No se puede deshacer.">Eliminar</x-panel.borrar>
                             @endif
                         </div>
                     </li>
@@ -89,4 +73,4 @@
             </ul>
         @endif
     </section>
-@endsection
+</x-panel>

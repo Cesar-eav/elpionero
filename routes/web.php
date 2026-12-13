@@ -4,7 +4,6 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RevistaController;
 use App\Http\Controllers\ArticuloController;
-use App\Http\Controllers\ContactoController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ColumnistaController;
@@ -190,11 +189,10 @@ Route::middleware(['auth', 'admin'])->prefix('panel')->name('panel.')->group(bas
 
 // Panel del equipo: solo rol admin
 Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/limpiador-correos', function () {
-        return view('limpiador-correos');
-    })->name('limpiador.correos');
-    Route::get('/suscriptores', [ContactoController::class, 'listarContactos'])->name('contactos.listar');
-    Route::get('/admin/suscriptores', [NewsletterController::class, 'index'])->name('newsletter.index');
+    // Direcciones antiguas: aún las enlazan el panel Vue y sus vistas
+    Route::redirect('/limpiador-correos', '/panel/limpiador')->name('limpiador.correos');
+    Route::redirect('/suscriptores', '/panel/suscriptores')->name('contactos.listar');
+    Route::redirect('/admin/suscriptores', '/panel/suscriptores')->name('newsletter.index');
     Route::resource('articulos', ArticuloController::class);
     Route::resource('revistas', RevistaController::class);
     Route::resource('columnistas', ColumnistaController::class);

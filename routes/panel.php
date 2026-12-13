@@ -10,6 +10,7 @@ use App\Http\Controllers\Panel\InicioController;
 use App\Http\Controllers\Panel\NoticiaController;
 use App\Http\Controllers\Panel\RevistaController;
 use App\Http\Controllers\Panel\SolicitudController;
+use App\Http\Controllers\Panel\SuscriptorController;
 use App\Http\Controllers\Panel\TemaController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,9 @@ Route::get('denuncias', [DenunciaController::class, 'index'])->name('denuncias.i
 Route::post('denuncias/{denuncia:id}/aprobar', [DenunciaController::class, 'aprobar'])->name('denuncias.aprobar');
 Route::post('denuncias/{denuncia:id}/rechazar', [DenunciaController::class, 'rechazar'])->name('denuncias.rechazar');
 Route::delete('denuncias/{denuncia:id}', [DenunciaController::class, 'destroy'])->name('denuncias.destroy');
+
+Route::get('suscriptores', [SuscriptorController::class, 'index'])->name('suscriptores.index');
+Route::view('limpiador', 'panel.limpiador')->name('limpiador.index');
 
 Route::resource('noticias', NoticiaController::class)->except('show');
 Route::resource('entrevistas', EntrevistaController::class)->except('show');

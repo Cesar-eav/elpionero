@@ -1,174 +1,75 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Limpiador de Correos - El Pionero de Valparaíso</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-
-<body class="bg-gray-100 min-h-screen p-4">
-    <div class="max-w-6xl mx-auto">
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <h1 class="text-3xl font-bold text-gray-900 mb-6">Limpiador de Correos Electrónicos</h1>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Columna izquierda: Entrada -->
-                <div class="space-y-4">
-                    <div>
-                        <div class="flex justify-between items-center mb-2">
-                            <label for="input-emails" class="block text-sm font-semibold text-gray-700">
-                                Pega tus correos aquí:
-                            </label>
-                            <span class="text-sm text-gray-600">
-                                Correos detectados: <span id="input-count" class="font-bold text-blue-600">0</span>
-                            </span>
-                        </div>
-                        <textarea
-                            id="input-emails"
-                            rows="15"
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-sm resize-y"
-                            placeholder="Pega aquí los correos en cualquier formato:&#10;&#10;ejemplo@mail.com&#10;Juan Pérez <juan@mail.com>&#10;maria@mail.com, pedro@mail.com&#10;<contacto@empresa.cl>&#10;&#10;✓ Sin límite de cantidad&#10;✓ Soporta miles de correos"
-                            oninput="actualizarContadorEntrada()"></textarea>
-                    </div>
-
-                    <div class="flex gap-3">
-                        <button
-                            onclick="limpiarCorreos()"
-                            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
-                            Limpiar y Extraer Correos
-                        </button>
-                        <button
-                            onclick="limpiarTodo()"
-                            class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
-                            Limpiar Todo
-                        </button>
-                    </div>
-
-                    <!-- Sección de correos gubernamentales -->
-                    <div id="correos-gubernamentales" class="mt-4 bg-amber-50 border border-amber-300 rounded-lg p-4" style="display: none;">
-                        <div class="flex justify-between items-center mb-2">
-                            <h3 class="font-semibold text-gray-800">
-                                🏛️ Correos Gubernamentales: <span id="count-gubernamentales" class="text-amber-700">0</span>
-                            </h3>
-                            <button
-                                onclick="copiarGubernamentales()"
-                                class="text-sm bg-amber-600 hover:bg-amber-700 text-white font-semibold py-1.5 px-3 rounded transition-colors">
-                                📋 Copiar
-                            </button>
-                        </div>
-                        <textarea
-                            id="lista-gubernamentales"
-                            readonly
-                            rows="8"
-                            class="w-full px-3 py-2 border border-amber-200 rounded bg-white font-mono text-xs resize-y"></textarea>
-                        <div class="mt-2 text-xs text-gray-600">
-                            Dominios detectados: .gob.cl, .gov.cl, .presidencia.cl, .congreso.cl, y otros organismos públicos
-                        </div>
-                    </div>
-
-                    <!-- Sección para eliminar correos -->
-                    <div id="seccion-eliminar" class="mt-4 bg-red-50 border border-red-300 rounded-lg p-4" style="display: none;">
-                        <h3 class="font-semibold text-gray-800 mb-2">
-                            🗑️ Eliminar correos del listado
-                        </h3>
-                        <div class="space-y-2">
-                            <textarea
-                                id="input-eliminar"
-                                rows="4"
-                                placeholder="Pega uno o varios correos a eliminar (uno por línea, o separados por coma/espacio)..."
-                                class="w-full px-3 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm font-mono resize-y"></textarea>
-                            <button
-                                onclick="eliminarCorreo()"
-                                class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors text-sm">
-                                Eliminar del listado
-                            </button>
-                        </div>
-                        <div id="correos-eliminados-container" class="mt-3" style="display: none;">
-                            <div class="text-xs text-gray-700 font-semibold mb-1">
-                                Correos eliminados: <span id="count-eliminados" class="text-red-600">0</span>
-                            </div>
-                            <div id="lista-eliminados" class="flex flex-wrap gap-1"></div>
-                        </div>
-                    </div>
+{{-- Todo pasa en el navegador: los correos pegados no se envían al servidor --}}
+<x-panel titulo="Limpiador de correos" intro="Pega texto con correos, en cualquier formato, y saca la lista sin repetidos, en grupos de 100. Nada se envía al servidor.">
+    <div class="grid gap-x-10 gap-y-10 lg:grid-cols-2">
+        <div class="min-w-0 space-y-4">
+            <div>
+                <div class="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-4">
+                    <label for="input-emails" class="font-bold">Pega tus correos aquí</label>
+                    <span class="menor">Correos detectados: <strong id="input-count">0</strong></span>
                 </div>
-
-                <!-- Columna derecha: Resultados -->
-                <div class="space-y-4">
-                    <div>
-                        <div class="flex justify-between items-center mb-2">
-                            <label class="block text-sm font-semibold text-gray-700">
-                                Correos únicos encontrados: <span id="email-count" class="text-blue-600 font-bold">0</span>
-                            </label>
-                            <div class="flex gap-2" id="botones-acciones" style="display: none;">
-                                <button
-                                    onclick="descargarExcel()"
-                                    class="text-sm bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded transition-colors">
-                                    📊 Descargar Excel
-                                </button>
-                                <button
-                                    onclick="copiarTodos()"
-                                    class="text-sm bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded transition-colors">
-                                    📋 Copiar Todos
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Contenedor de grupos de 100 -->
-                        <div id="grupos-container" class="space-y-3 max-h-[600px] overflow-y-auto">
-                            <div class="text-center text-gray-500 py-8">
-                                Los correos únicos aparecerán aquí agrupados de 100 en 100
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                        <h3 class="font-semibold text-gray-800 mb-2">Formatos compatibles:</h3>
-                        <ul class="text-sm text-gray-700 space-y-1">
-                            <li>✓ ejemplo@mail.com</li>
-                            <li>✓ Nombre Apellido &lt;correo@mail.com&gt;</li>
-                            <li>✓ correo1@mail.com, correo2@mail.com</li>
-                            <li>✓ &lt;contacto@empresa.cl&gt;</li>
-                            <li>✓ Cualquier mezcla de los anteriores</li>
-                        </ul>
-                        <div class="mt-3 pt-3 border-t border-blue-300">
-                            <p class="text-xs text-gray-600 mb-2">
-                                💡 <strong>Grupos de 100:</strong> Los resultados se dividen automáticamente en grupos de 100 correos para facilitar su gestión.
-                            </p>
-                            <p class="text-xs text-gray-600">
-                                📊 <strong>Excel:</strong> Descarga todos los correos únicos en formato CSV compatible con Excel.
-                            </p>
-                        </div>
-                    </div>
-                </div>
+                <textarea id="input-emails" rows="15" class="campo block resize-y !font-mono !text-sm" oninput="actualizarContadorEntrada()"
+                    placeholder="ejemplo@mail.com&#10;Juan Pérez <juan@mail.com>&#10;maria@mail.com, pedro@mail.com&#10;<contacto@empresa.cl>"></textarea>
             </div>
 
-            <!-- Estadísticas adicionales -->
-            <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                    <div class="text-sm text-gray-600">Total procesados</div>
-                    <div class="text-2xl font-bold text-gray-900" id="total-procesados">0</div>
+            <div class="flex flex-wrap gap-3">
+                <button type="button" onclick="limpiarCorreos()" class="boton-tinta flex-1">Limpiar y extraer correos</button>
+                <button type="button" onclick="limpiarTodo()" class="boton-linea">Borrar todo</button>
+            </div>
+
+            <div id="correos-gubernamentales" class="border-l-4 border-rojo bg-pliego p-4" style="display: none;">
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-bold">Correos gubernamentales: <span id="count-gubernamentales">0</span></h2>
+                    <button type="button" onclick="copiarGubernamentales()" class="boton-linea">Copiar</button>
                 </div>
-                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                    <div class="text-sm text-gray-600">Únicos</div>
-                    <div class="text-2xl font-bold text-green-600" id="total-unicos">0</div>
-                </div>
-                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                    <div class="text-sm text-gray-600">Duplicados eliminados</div>
-                    <div class="text-2xl font-bold text-red-600" id="total-duplicados">0</div>
+                <textarea id="lista-gubernamentales" readonly rows="8" aria-label="Correos gubernamentales" class="campo block resize-y !font-mono !text-xs"></textarea>
+                <p class="menor mt-2">Dominios detectados: .gob.cl, .gov.cl, .presidencia.cl, .congreso.cl y otros organismos públicos.</p>
+            </div>
+
+            <div id="seccion-eliminar" class="border-t border-filete pt-4" style="display: none;">
+                <label for="input-eliminar" class="mb-1.5 block font-bold">Sacar correos del listado</label>
+                <textarea id="input-eliminar" rows="4" class="campo block resize-y !font-mono !text-sm"
+                    placeholder="Uno o varios, separados por línea, coma o espacio"></textarea>
+                <button type="button" onclick="eliminarCorreo()" class="boton-linea mt-3 w-full">Sacar del listado</button>
+                <div id="correos-eliminados-container" class="mt-3" style="display: none;">
+                    <p class="menor mb-2">Correos sacados: <strong id="count-eliminados">0</strong></p>
+                    <div id="lista-eliminados" class="flex flex-wrap gap-2"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Botón para volver -->
-        <div class="mt-6 text-center">
-            <a href="{{ route('inicio') }}" class="inline-block text-blue-600 hover:text-blue-800 font-medium">
-                ← Volver al inicio
-            </a>
+        <div class="min-w-0 space-y-4">
+            <div>
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <p class="font-bold">Correos únicos encontrados: <span id="email-count">0</span></p>
+                    <div id="botones-acciones" class="flex flex-wrap gap-2" style="display: none;">
+                        <button type="button" onclick="descargarExcel()" class="boton-linea">Descargar para Excel</button>
+                        <button type="button" onclick="copiarTodos()" class="boton-tinta">Copiar todos</button>
+                    </div>
+                </div>
+
+                <div id="grupos-container" class="max-h-[600px] space-y-3 overflow-y-auto">
+                    <p class="border border-filete py-8 text-center text-gris">Los correos únicos aparecerán aquí, agrupados de 100 en 100.</p>
+                </div>
+            </div>
+
+            <dl class="grid grid-cols-3 gap-x-4 border-t-2 border-tinta">
+                <div class="py-3">
+                    <dt class="menor">Total procesados</dt>
+                    <dd id="total-procesados" class="font-lectura text-3xl font-semibold">0</dd>
+                </div>
+                <div class="py-3">
+                    <dt class="menor">Únicos</dt>
+                    <dd id="total-unicos" class="font-lectura text-3xl font-semibold">0</dd>
+                </div>
+                <div class="py-3">
+                    <dt class="menor">Repetidos</dt>
+                    <dd id="total-duplicados" class="font-lectura text-3xl font-semibold">0</dd>
+                </div>
+            </dl>
         </div>
     </div>
 
+    @push('final')
     <script>
         function extraerCorreos(texto) {
             // Expresión regular para extraer correos electrónicos
@@ -345,29 +246,19 @@
                 const grupoCorreos = correos.slice(inicio, fin);
 
                 const grupoDiv = document.createElement('div');
-                grupoDiv.className = 'border border-gray-300 rounded-lg p-4 bg-white';
+                grupoDiv.className = 'border border-filete p-4';
 
                 grupoDiv.innerHTML = `
-                    <div class="flex justify-between items-center mb-3">
-                        <h3 class="font-semibold text-gray-800">
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="font-bold">
                             Grupo ${i + 1} de ${totalGrupos}
-                            <span class="text-sm font-normal text-gray-600">(${inicio + 1} - ${fin})</span>
-                        </h3>
-                        <button
-                            onclick="copiarGrupo(${i})"
-                            class="text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold py-1.5 px-3 rounded transition-colors">
-                            📋 Copiar estos 100
-                        </button>
+                            <span class="menor">(${inicio + 1} - ${fin})</span>
+                        </h2>
+                        <button type="button" onclick="copiarGrupo(${i})" class="boton-linea">Copiar estos ${grupoCorreos.length}</button>
                     </div>
-                    <textarea
-                        id="grupo-${i}"
-                        readonly
-                        rows="5"
-                        class="w-full px-3 py-2 border border-gray-200 rounded bg-gray-50 font-mono text-xs resize-y"
-                    >${grupoCorreos.join('\n')}</textarea>
-                    <div class="mt-2 text-xs text-gray-500">
-                        ${grupoCorreos.length} correo(s) en este grupo
-                    </div>
+                    <textarea id="grupo-${i}" readonly rows="5" aria-label="Correos del grupo ${i + 1}"
+                        class="campo block resize-y !font-mono !text-xs">${grupoCorreos.join('\n')}</textarea>
+                    <p class="menor mt-2">${grupoCorreos.length} correo(s) en este grupo</p>
                 `;
 
                 container.appendChild(grupoDiv);
@@ -406,7 +297,7 @@
             }
 
             // Crear contenido CSV (compatible con Excel)
-            let csvContent = '\ufeff'; // BOM para UTF-8
+            let csvContent = '﻿'; // BOM para UTF-8
             csvContent += 'Correo Electrónico\n'; // Encabezado
 
             // Agregar cada correo en una fila
@@ -443,7 +334,7 @@
             document.getElementById('botones-acciones').style.display = 'none';
 
             const container = document.getElementById('grupos-container');
-            container.innerHTML = '<div class="text-center text-gray-500 py-8">Los correos únicos aparecerán aquí agrupados de 100 en 100</div>';
+            container.innerHTML = '<p class="border border-filete py-8 text-center text-gris">Los correos únicos aparecerán aquí, agrupados de 100 en 100.</p>';
 
             // Limpiar sección gubernamental
             document.getElementById('correos-gubernamentales').style.display = 'none';
@@ -519,12 +410,10 @@
                 lista.innerHTML = '';
                 correosEliminados.forEach((correo, index) => {
                     const badge = document.createElement('span');
-                    badge.className = 'inline-flex items-center gap-1 bg-red-100 text-red-800 text-xs px-2 py-1 rounded';
+                    badge.className = 'inline-flex items-center gap-2 border border-filete bg-pliego px-2 py-1 text-xs [overflow-wrap:anywhere]';
                     badge.innerHTML = `
                         ${correo}
-                        <button onclick="restaurarCorreo(${index})" class="hover:text-red-900 font-bold" title="Restaurar">
-                            ↺
-                        </button>
+                        <button type="button" onclick="restaurarCorreo(${index})" class="font-bold underline underline-offset-4">Devolver</button>
                     `;
                     lista.appendChild(badge);
                 });
@@ -565,8 +454,9 @@
         function mostrarNotificacion(mensaje, tipo) {
             // Crear notificación temporal
             const notificacion = document.createElement('div');
-            notificacion.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white font-semibold transition-all z-50 ${
-                tipo === 'success' ? 'bg-green-600' : 'bg-blue-600'
+            notificacion.setAttribute('role', 'status');
+            notificacion.className = `fixed right-4 top-4 z-50 max-w-[calc(100%-2rem)] px-5 py-3 font-bold ${
+                tipo === 'success' ? 'bg-tinta text-papel' : 'bg-sol text-tinta'
             }`;
             notificacion.textContent = mensaje;
             document.body.appendChild(notificacion);
@@ -585,6 +475,5 @@
             }
         });
     </script>
-</body>
-
-</html>
+    @endpush
+</x-panel>

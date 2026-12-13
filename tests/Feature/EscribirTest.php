@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Articulo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -144,6 +146,69 @@ class EscribirTest extends TestCase
 
         $this->assertSame('Ana Pérez', $user->columnista->fresh()->nombre);
         $this->assertSame('Ana Pérez', $user->fresh()->name);
+    }
+
+    public function test_las_pantallas_usan_el_diseno_del_panel(): void
+    {
+        $user = $this->columnistaConCuenta();
+        $revista = $this->revista(['publicada' => false, 'cierre_columnas' => now()->addWeek()->toDateString()]);
+        $user->columnista->convocatorias()->attach($revista->id);
+        $devuelta = $this->columna($user->columnista, ['estado' => Articulo::DEVUELTA, 'contenido' => '<p>Texto de prueba</p>']);
+        $devuelta->forceFill(['nota_editor' => 'Falta el final'])->save();
+
+        $this->actingAs($user)->get('/escribir')->assertOk()
+            ->assertSee('Escritorio de columnistas')->assertSee('Con comentarios')->assertSee('Falta el final')
+            ->assertSee('Escribir para este número')->assertDontSee('Panel del equipo');
+
+        $this->actingAs($user)->get("/escribir/nueva?revista={$revista->id}")->assertOk()
+            ->assertSee('<option value="' . $revista->id . '" selected>', false)
+            ->assertSee('data-editor', false)
+            ->assertSee('data-sesion', false)
+            ->assertSee('data-confirmar="¿Enviar la columna a revisión?', false);
+
+        $this->actingAs($user)->get("/escribir/{$devuelta->id}/editar")->assertOk()
+            ->assertSee('Falta el final')
+            ->assertSee('value="&lt;p&gt;Texto de prueba&lt;/p&gt;"', false);
+
+        $this->actingAs($user)->get("/escribir/{$devuelta->id}")->assertOk()
+            ->assertSee('Vista previa')->assertSee('<p>Texto de prueba</p>', false);
+
+        $this->actingAs($user)->get('/escribir/perfil')->assertOk()
+            ->assertSee('name="foto"', false)->assertSee('Cambiar correo o contraseña');
+    }
+
+    public function test_al_enviar_vacia_el_borrador_queda_y_el_aviso_no_dice_lo_contrario(): void
+    {
+        $user = $this->columnistaConCuenta();
+
+        $this->actingAs($user)->followingRedirects()->post('/escribir', ['titulo' => 'Vacía', 'contenido' => '', 'accion' => 'enviar'])
+            ->assertSee('La columna está vacía')->assertDontSee('No se guardó');
+
+        $this->assertSame(1, Articulo::count());
+    }
+
+    public function test_elimina_un_borrador(): void
+    {
+        $user = $this->columnistaConCuenta();
+        $articulo = $this->columna($user->columnista);
+
+        $this->actingAs($user)->delete("/escribir/{$articulo->id}")->assertRedirect('/escribir');
+
+        $this->assertNull($articulo->fresh());
+    }
+
+    public function test_sube_su_foto_y_rechaza_lo_que_no_es_imagen(): void
+    {
+        Storage::fake('public');
+        $user = $this->columnistaConCuenta();
+
+        $this->actingAs($user)->put('/escribir/perfil', ['nombre' => 'Ana', 'foto' => UploadedFile::fake()->create('nota.pdf', 10, 'application/pdf')])
+            ->assertSessionHasErrors('foto');
+
+        $this->actingAs($user)->put('/escribir/perfil', ['nombre' => 'Ana', 'foto' => UploadedFile::fake()->image('yo.jpg')])
+            ->assertSessionHasNoErrors();
+
+        Storage::disk('public')->assertExists($user->columnista->fresh()->foto);
     }
 
     public function test_una_cuenta_sin_ficha_de_columnista_no_entra(): void
