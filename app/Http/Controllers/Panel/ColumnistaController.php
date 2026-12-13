@@ -126,7 +126,6 @@ class ColumnistaController extends Controller
             'bio' => 'nullable|string|max:5000',
             'foto' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp|max:2048',
             'foto_existente' => ['nullable', 'string', Rule::in($this->fotos($columnista))],
-            'participa_proximo_numero' => 'sometimes|boolean',
         ]);
 
         $anterior = $columnista->foto;

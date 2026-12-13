@@ -74,11 +74,10 @@ class ColumnistasTest extends TestCase
 
         $this->post('/panel/columnistas', [
             'nombre' => 'Ana', 'email' => 'ana@example.com', 'bio' => 'Arquitecta',
-            'participa_proximo_numero' => '1', 'foto' => UploadedFile::fake()->image('ana.jpg'),
+            'foto' => UploadedFile::fake()->image('ana.jpg'),
         ])->assertRedirect('/panel/columnistas')->assertSessionHas('status');
 
         $columnista = Columnista::sole();
-        $this->assertEquals(1, $columnista->participa_proximo_numero);
         $this->assertStringStartsWith('columnistas/', $columnista->foto);
         Storage::disk('public')->assertExists($columnista->foto);
     }

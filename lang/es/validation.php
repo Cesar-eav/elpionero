@@ -34,7 +34,6 @@ return [
         'estado' => 'estado',
         'foto' => 'foto',
         'foto_existente' => 'foto',
-        'participa_proximo_numero' => 'próximo número',
         'cierre_columnas' => 'cierre de columnas',
         'columnista_id' => 'columnista',
         'contenido' => 'texto',

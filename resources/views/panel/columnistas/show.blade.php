@@ -9,9 +9,6 @@
         <div class="min-w-0 space-y-3 [overflow-wrap:anywhere]">
             <div class="flex flex-wrap items-center gap-3">
                 <x-panel.estado :valor="\App\Support\Columnistas::estadoCuenta($columnista)" />
-                @if ($columnista->participa_proximo_numero)
-                    <span class="rotulo">Próximo número</span>
-                @endif
             </div>
             <p class="font-semibold">{{ $columnista->email ?: 'Sin correo' }}</p>
             @if ($columnista->user && $columnista->user->email !== \Illuminate\Support\Str::lower((string) $columnista->email))

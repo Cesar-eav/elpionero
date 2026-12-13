@@ -52,13 +52,6 @@
             </div>
         </fieldset>
 
-        <label class="flex min-h-[2.75rem] items-center gap-3 font-semibold">
-            <input type="hidden" name="participa_proximo_numero" value="0">
-            <input type="checkbox" name="participa_proximo_numero" value="1" class="h-5 w-5 border-2 border-tinta text-tinta focus:ring-sol"
-                @checked(old('participa_proximo_numero', $columnista->participa_proximo_numero))>
-            Participa en el próximo número
-        </label>
-
         <div class="flex flex-wrap items-center gap-4">
             <button type="submit" class="boton-tinta">Guardar</button>
             <a href="{{ route('panel.columnistas.index') }}" class="inline-flex min-h-[2.75rem] items-center text-sm font-bold underline underline-offset-4">Cancelar</a>
