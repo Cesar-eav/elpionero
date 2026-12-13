@@ -9,7 +9,7 @@ Marcar cada fase al cerrarla, con su commit y lo que la siguiente deba saber (un
 - [x] 3. Columnas y revisión — eddfdab. Revista::opciones() sirve para los desplegables y panel/_acciones acepta `antes` [texto, url]; en RevisionColumnasTest quedan contra la API los de convocados (fase 4) y estado de cuenta (fase 5); para enlazar las columnas de un número o firma: panel.columnas.index con revista_id o columnista_id.
 - [x] 4. Revistas y Temas — f80bef7. Menú e inicio ya enlazan solos a panel.revistas y panel.temas; tests/Feature/TemasTest.php sigue contra /api/* (migrarlo en la fase 8, sus casos de revistas y temas ya están cubiertos en tests/Feature/Panel/).
 - [x] 5. Columnistas, Solicitudes y Denuncias — 36d763c. InvitacionColumnistaTest y SeguridadPanelTest siguen contra /api/* (migrarlos en la fase 8, sus casos ya están cubiertos en tests/Feature/Panel/); la API de denuncias no daba 404: el modelo ya resolvía ids.
-- [ ] 6. Cable a Tierra
+- [x] 6. Cable a Tierra — 4c2c9d8. editor.js ahora exporta `editores` ({quill, campo, cambio}) y en Cable a Tierra lo carga galeria.js, no panel.js; GuardaPublicaciones acepta un `slug` escrito a mano; ContenidoSeguro ya admite tablas (h1 sigue sin admitirse); los tests de JS no los corre `php artisan test`; el caso de Cable a Tierra en TemasTest sigue contra /api/* (fase 8) y ya está cubierto en tests/Feature/Panel/.
 - [ ] 7. Área del columnista, perfil y vistas simples
 - [ ] 8. Cambio definitivo y limpieza
 - [ ] Revisión final
