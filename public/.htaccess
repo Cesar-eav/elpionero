@@ -1,6 +1,14 @@
 php_value upload_max_filesize 5M
 php_value post_max_size 20M
 
+# El sitio responde en dos dominios y los archivos compilados se piden siempre al principal (ASSET_URL):
+# sin esto el navegador bloquea las letras y el JavaScript en el otro.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css|woff2?)$">
+        Header set Access-Control-Allow-Origin "*"
+    </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
