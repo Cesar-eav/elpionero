@@ -1,4 +1,4 @@
-/** Sitio público: menú, buscador y compartir. Sin Vue ni librerías: el panel usa app.js. */
+/** Sitio público: menú, buscador y compartir. Sin librerías: lo del panel va en panel.js. */
 
 // Botones que muestran u ocultan un panel: <button aria-controls="id" aria-expanded="false" data-alterna>
 const botones = [...document.querySelectorAll('[data-alterna]')];

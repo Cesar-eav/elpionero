@@ -207,7 +207,7 @@ class EscribirController extends Controller
             . '«' . e($articulo->titulo) . '»' . "\n"
             . 'Por: ' . e($articulo->columnista->nombre) . "\n"
             . 'Para: ' . e($articulo->revista->titulo ?? 'Tema libre') . "\n"
-            . "\nRevísala en " . url('/dashboard-vue/articulos'),
+            . "\nRevísala en " . route('panel.columnas.index'),
             'escribir'
         );
     }

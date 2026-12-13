@@ -47,12 +47,48 @@ class InicioTest extends TestCase
             ->assertDontSee('clarity.ms');
     }
 
-    public function test_el_menu_enlaza_lo_pendiente_al_panel_antiguo_y_no_ofrece_atractivos(): void
+    public function test_el_menu_no_ofrece_atractivos_ni_el_panel_antiguo(): void
     {
         $this->actingAs(User::factory()->admin()->create())->get('/panel')
             ->assertSeeInOrder(['Inicio', 'Columnas', 'Revistas', 'Temas', 'Cable a Tierra', 'Quieren escribir', 'Denuncias', 'Suscriptores', 'Limpiador'])
             ->assertSee('aria-current="page"', false)
-            ->assertDontSee('Atractivos');
+            ->assertDontSee('Atractivos')
+            ->assertDontSee('dashboard-vue');
+    }
+
+    public function test_las_direcciones_del_panel_antiguo_redirigen_a_su_seccion(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $destinos = [
+            '/dashboard-vue' => '/panel',
+            '/dashboard-vue/articulos' => '/panel/columnas',
+            '/dashboard-vue/articulos?estado=enviada' => '/panel/columnas?estado=enviada',
+            '/dashboard-vue/articulos?edit=7' => '/panel/columnas/7/edit',
+            '/dashboard-vue/cable' => '/panel/cable-a-tierra',
+            '/dashboard-vue/revistas?edit=3' => '/panel/revistas/3/edit',
+            '/dashboard-vue/columnistas/5' => '/panel/columnistas/5',
+            '/dashboard-vue/columnistas?edit=5' => '/panel/columnistas/5/edit',
+            '/dashboard-vue/solicitudes' => '/panel/solicitudes',
+            '/dashboard-vue/temas' => '/panel/temas',
+            '/dashboard-vue/denuncias' => '/panel/denuncias',
+            '/dashboard-vue/editoriales' => '/panel/editoriales',
+            '/dashboard-vue/entrevistas' => '/panel/entrevistas',
+            '/dashboard-vue/noticias' => '/panel/noticias',
+            '/dashboard-vue/atractivos' => '/panel',
+        ];
+
+        foreach ($destinos as $antigua => $nueva) {
+            $this->get($antigua)->assertRedirect($nueva);
+        }
+    }
+
+    public function test_el_enlace_antiguo_de_telegram_se_respeta_al_entrar(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->get('/dashboard-vue/solicitudes')->assertRedirect('/login');
+        $this->post('/login', ['email' => $admin->email, 'password' => 'password'])->assertRedirect('/dashboard-vue/solicitudes');
     }
 
     public function test_muestra_lo_que_espera_respuesta(): void

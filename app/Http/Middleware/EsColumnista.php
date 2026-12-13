@@ -14,7 +14,7 @@ class EsColumnista
         $user = $request->user();
 
         if ($user?->esAdmin()) {
-            return redirect('/dashboard-vue');
+            return redirect()->route('panel.inicio');
         }
 
         abort_unless($user?->esColumnista() && $user->columnista, 403);

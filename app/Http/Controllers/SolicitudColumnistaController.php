@@ -40,7 +40,7 @@ class SolicitudColumnistaController extends Controller
             . ($solicitud->correo ? 'Correo: ' . e($solicitud->correo) . "\n" : '')
             . ($solicitud->tema_propuesto ? 'Tema: ' . e($solicitud->tema_propuesto) . "\n" : '')
             . ($solicitud->sobre_mi ? 'Sobre mí: ' . e($solicitud->sobre_mi) . "\n" : '')
-            . "\nRevísala en " . url('/dashboard-vue/solicitudes'),
+            . "\nRevísala en " . route('panel.solicitudes.index'),
             'quiero-escribir'
         );
 

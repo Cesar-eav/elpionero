@@ -98,17 +98,6 @@ class DenunciasTest extends TestCase
         $this->assertModelMissing($denuncia);
     }
 
-    /** La API antigua (la que usa el panel Vue) recibe el id: el modelo ya lo resolvía, no daba 404 */
-    public function test_la_api_antigua_tambien_aprueba_por_id(): void
-    {
-        $this->entrarComoAdmin();
-        $denuncia = $this->denuncia();
-
-        $this->postJson("/api/denuncias/{$denuncia->id}/aprobar")->assertOk();
-
-        $this->assertSame('aprobada', $denuncia->fresh()->estado);
-    }
-
     private function entrarComoAdmin(): void
     {
         $this->actingAs(User::factory()->admin()->create());

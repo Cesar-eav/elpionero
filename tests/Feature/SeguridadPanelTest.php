@@ -10,29 +10,41 @@ class SeguridadPanelTest extends TestCase
 {
     use RefreshDatabase, CreaColumnas;
 
-    public function test_la_api_exige_login(): void
+    public function test_el_panel_exige_login(): void
     {
-        $this->getJson('/api/articulos')->assertUnauthorized();
-        $this->deleteJson('/api/articulos/1')->assertUnauthorized();
-        $this->postJson('/api/revistas', ['titulo' => 'x'])->assertUnauthorized();
+        $this->get('/panel/columnas')->assertRedirect('/login');
+        $this->delete('/panel/columnas/1')->assertRedirect('/login');
+        $this->post('/panel/revistas', ['titulo' => 'x'])->assertRedirect('/login');
+        $this->get('/dashboard-vue')->assertRedirect('/login');
     }
 
-    public function test_un_columnista_no_entra_a_la_api_ni_al_panel(): void
+    public function test_un_columnista_no_entra_al_panel(): void
     {
         $user = $this->columnistaConCuenta();
 
-        $this->actingAs($user)->getJson('/api/articulos')->assertForbidden();
-        $this->actingAs($user)->getJson('/api/solicitudes-columnista')->assertForbidden();
+        $this->actingAs($user)->get('/panel/columnas')->assertForbidden();
+        $this->actingAs($user)->get('/panel/solicitudes')->assertForbidden();
+        $this->actingAs($user)->post('/panel/revistas', ['titulo' => 'x'])->assertForbidden();
         $this->actingAs($user)->get('/dashboard-vue')->assertForbidden();
-        $this->actingAs($user)->get('/suscriptores')->assertForbidden();
+        $this->actingAs($user)->get('/panel/suscriptores')->assertForbidden();
     }
 
-    public function test_el_admin_usa_la_api(): void
+    public function test_el_admin_usa_el_panel(): void
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)->getJson('/api/articulos')->assertOk();
-        $this->actingAs($admin)->getJson('/api/stats')->assertOk()->assertJsonStructure(['por_revisar', 'solicitudes_pendientes']);
+        $this->actingAs($admin)->get('/panel/columnas')->assertOk();
+        $this->actingAs($admin)->get('/panel')->assertOk();
+    }
+
+    /** La API y las rutas antiguas del panel se retiraron */
+    public function test_no_quedan_la_api_ni_las_rutas_antiguas(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        foreach (['/api/articulos', '/api/stats', '/api/revistas-list', '/api/columnistas-list', '/api/categorias', '/api/pdf-stats', '/articulos', '/revistas', '/columnistas', '/admin/noticias', '/gps-buscar', '/suscriptores', '/admin/suscriptores', '/limpiador-correos'] as $direccion) {
+            $this->get($direccion)->assertNotFound();
+        }
     }
 
     public function test_no_hay_registro_abierto(): void
@@ -52,6 +64,6 @@ class SeguridadPanelTest extends TestCase
 
     public function test_el_admin_no_usa_el_area_de_columnistas(): void
     {
-        $this->actingAs(User::factory()->admin()->create())->get('/escribir')->assertRedirect('/dashboard-vue');
+        $this->actingAs(User::factory()->admin()->create())->get('/escribir')->assertRedirect('/panel');
     }
 }

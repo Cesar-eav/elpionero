@@ -75,6 +75,6 @@ class User extends Authenticatable implements CommenterContract
     /** Adónde va después de entrar */
     public function inicio(): string
     {
-        return $this->esAdmin() ? '/dashboard-vue' : '/escribir';
+        return $this->esAdmin() ? '/panel' : '/escribir';
     }
 }

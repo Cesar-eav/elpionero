@@ -29,10 +29,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        // Admin al panel Vue, columnista a /escribir. Se respeta la URL pedida solo si es de su propia área
+        // Admin al panel, columnista a /escribir. Se respeta la URL pedida solo si es de su propia área
+        // (la del admin incluye /dashboard-vue, que traen los avisos antiguos de Telegram)
         $inicio = $request->user()->inicio();
         $pedida = $request->session()->pull('url.intended');
-        $areas = $request->user()->esAdmin() ? [$inicio, '/panel'] : [$inicio];
+        $areas = $request->user()->esAdmin() ? [$inicio, '/dashboard-vue'] : [$inicio];
 
         return redirect(is_string($pedida) && Str::startsWith(parse_url($pedida, PHP_URL_PATH) ?? '', $areas) ? $pedida : $inicio);
     }

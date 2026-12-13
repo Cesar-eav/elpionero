@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Panel admin (/dashboard-vue y /api/*): solo el equipo de El Pionero */
+/** Panel admin (/panel): solo el equipo de El Pionero */
 class EsAdmin
 {
     public function handle(Request $request, Closure $next): Response

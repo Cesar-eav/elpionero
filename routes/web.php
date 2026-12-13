@@ -1,29 +1,22 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RevistaController;
 use App\Http\Controllers\ArticuloController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\InicioController;
-use App\Http\Controllers\ColumnistaController;
 use App\Http\Controllers\NoticiaController;
 use App\Http\Controllers\BusquedaController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TriviaReportController;
 use App\Http\Controllers\PdfTrackingController;
-
-use App\Http\Controllers\AtractivoController;
 use App\Http\Controllers\DenunciaController;
 use App\Http\Controllers\SolicitudColumnistaController;
 use App\Http\Controllers\InvitacionController;
 use App\Http\Controllers\EscribirController;
 use App\Http\Controllers\ImagenController;
-
-
-
-
-
 
 Route::get('/',[InicioController::class, 'inicio'])->name('inicio');
 
@@ -139,16 +132,6 @@ Route::get('/columnista/{id}',[ArticuloController::class, 'showColumnista'])->na
 
 Route::get('/revistas/{revista}/pdf', [RevistaController::class, 'generarPDF'])->name('revistas.generar-pdf');
 Route::redirect('/previsualizar-revista/pdf', '/revistas-lista', 301)->name('previsualizar.pdf');
-Route::get('/gps-buscar', [AtractivoController::class, 'gpsBuscar'])->name('gps-buscar');
-
-// Dashboard Blade deshabilitado - se usa dashboard Vue
-// Route::get('/dashboard', function () {
-//     return view('dashboard');
-// })->middleware(['auth', 'verified'])->name('dashboard');
-
-
-
-
 
 // «Quiero escribir»: formulario corto (botón en /columnas y en el footer); llega al panel y por Telegram
 Route::post('/quiero-escribir', [SolicitudColumnistaController::class, 'store'])
@@ -184,28 +167,29 @@ Route::middleware('auth')->group(function () {
 // Los formularios con editor la consultan cada 10 minutos: mantiene la sesión y entrega el token vigente
 Route::get('/pulso', fn () => response()->json(['token' => csrf_token()]))->middleware('auth')->name('pulso');
 
-// Panel nuevo, en Blade (docs/PANEL-BLADE.md)
+// Panel del equipo: solo rol admin
 Route::middleware(['auth', 'admin'])->prefix('panel')->name('panel.')->group(base_path('routes/panel.php'));
 
-// Panel del equipo: solo rol admin
-Route::middleware(['auth', 'admin'])->group(function () {
-    // Direcciones antiguas: aún las enlazan el panel Vue y sus vistas
-    Route::redirect('/limpiador-correos', '/panel/limpiador')->name('limpiador.correos');
-    Route::redirect('/suscriptores', '/panel/suscriptores')->name('contactos.listar');
-    Route::redirect('/admin/suscriptores', '/panel/suscriptores')->name('newsletter.index');
-    Route::resource('articulos', ArticuloController::class);
-    Route::resource('revistas', RevistaController::class);
-    Route::resource('columnistas', ColumnistaController::class);
-    Route::resource('admin/noticias', NoticiaController::class)->names('admin.noticias');
+// El panel anterior vivía aquí y los avisos antiguos de Telegram lo enlazan: cada dirección va a su
+// equivalente en /panel, con sus filtros (`?edit={id}` abría el formulario)
+Route::get('/dashboard-vue/{any?}', function (Request $request, string $any = '') {
+    [$seccion, $id] = array_pad(explode('/', $any), 2, null);
+    $seccion = ['articulos' => 'columnas', 'cable' => 'cable-a-tierra'][$seccion] ?? $seccion;
 
-    // API para estadísticas de PDFs
-    Route::get('/api/pdf-stats', [PdfTrackingController::class, 'stats'])->name('pdf.stats');
+    if (! Route::has("panel.{$seccion}.index")) {
+        return redirect()->route('panel.inicio');
+    }
 
-    // Ruta principal del Dashboard Vue con Router (catch-all para Vue Router)
-    Route::get('/dashboard-vue/{any?}', function () {
-        return view('dashboard-vue');
-    })->where('any', '.*')->name('dashboard.vue');
-});
+    if ($seccion === 'columnistas' && is_numeric($id)) {
+        return redirect()->route('panel.columnistas.show', $id);
+    }
+
+    if (is_numeric($request->query('edit')) && Route::has("panel.{$seccion}.edit")) {
+        return redirect()->route("panel.{$seccion}.edit", $request->query('edit'));
+    }
+
+    return redirect()->route("panel.{$seccion}.index", $request->query());
+})->where('any', '.*')->middleware(['auth', 'admin'])->name('dashboard.vue');
 
 require __DIR__.'/auth.php';
 

@@ -92,7 +92,7 @@ main() {
   grep -qE '^composer\.(json|lock)$' <<<"$cambios" && composer=1
   grep -qE '^package(-lock)?\.json$' <<<"$cambios" && npm_ci=1
   [[ -d node_modules ]] || npm_ci=1
-  # Tailwind 3 busca clases en resources/ (Blade, JS, Vue, CSS): ver content en tailwind.config.js
+  # Tailwind 3 busca clases en resources/ (Blade, JS, CSS): ver content en tailwind.config.js
   grep -qE '^resources/(views|js|css)/|^(vite|tailwind|postcss)\.config\.|^package(-lock)?\.json$' <<<"$cambios" && build=1
   grep -qE '^database/migrations/' <<<"$cambios" && migrar=1
   if [[ $todo -eq 1 ]]; then composer=1; npm_ci=1; build=1; migrar=1; fi

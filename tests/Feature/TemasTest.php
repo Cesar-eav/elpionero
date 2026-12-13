@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Articulo;
 use App\Models\CableATierra;
 use App\Models\Columnista;
+use App\Models\Revista;
 use App\Models\Tema;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,29 +29,32 @@ class TemasTest extends TestCase
 
     public function test_los_temas_son_solo_del_admin(): void
     {
-        $this->getJson('/api/temas')->assertUnauthorized();
-        $this->postJson('/api/temas', ['nombre' => 'Ascensores'])->assertUnauthorized();
-        $this->actingAs($this->columnistaConCuenta())->getJson('/api/temas')->assertForbidden();
+        $this->get('/panel/temas')->assertRedirect('/login');
+        $this->post('/panel/temas', ['nombre' => 'Ascensores'])->assertRedirect('/login');
+        $this->actingAs($this->columnistaConCuenta())->get('/panel/temas')->assertForbidden();
+        $this->assertSame(0, Tema::count());
     }
 
     public function test_crear_renombrar_ordenar_y_eliminar(): void
     {
         $this->actingAs($this->admin);
 
-        $a = $this->postJson('/api/temas', ['nombre' => 'Espacio público'])->assertCreated()->json('data');
-        $b = $this->postJson('/api/temas', ['nombre' => 'Transporte'])->assertCreated()->json('data');
-        $this->assertSame('espacio-publico', $a['slug']);
-        $this->postJson('/api/temas', ['nombre' => 'Transporte'])->assertJsonValidationErrorFor('nombre');
+        $this->post('/panel/temas', ['nombre' => 'Espacio público'])->assertSessionHasNoErrors();
+        $this->post('/panel/temas', ['nombre' => 'Transporte'])->assertSessionHasNoErrors();
+        $a = Tema::where('nombre', 'Espacio público')->firstOrFail();
+        $b = Tema::where('nombre', 'Transporte')->firstOrFail();
+        $this->assertSame('espacio-publico', $a->slug);
+        $this->post('/panel/temas', ['nombre' => 'Transporte'])->assertSessionHasErrors('nombre');
 
         // Renombrar no cambia el enlace
-        $this->putJson("/api/temas/{$a['id']}", ['nombre' => 'Plazas y muros'])->assertOk();
-        $this->assertSame('espacio-publico', Tema::find($a['id'])->slug);
+        $this->put("/panel/temas/{$a->id}", ['nombre' => 'Plazas y muros'])->assertSessionHasNoErrors();
+        $this->assertSame('espacio-publico', $a->fresh()->slug);
 
-        $this->postJson('/api/temas/ordenar', ['ids' => [$b['id'], $a['id']]])->assertOk();
-        $this->assertSame(['Transporte', 'Plazas y muros'], collect($this->getJson('/api/temas')->json())->pluck('nombre')->all());
+        $this->post("/panel/temas/{$b->id}/mover", ['direccion' => 'subir'])->assertRedirect();
+        $this->assertSame(['Transporte', 'Plazas y muros'], Tema::orderBy('orden')->pluck('nombre')->all());
 
-        $revista = $this->revista(['tema_id' => $a['id']]);
-        $this->deleteJson("/api/temas/{$a['id']}")->assertOk();
+        $revista = $this->revista(['tema_id' => $a->id]);
+        $this->delete("/panel/temas/{$a->id}")->assertRedirect('/panel/temas');
         $this->assertNull($revista->fresh()->tema_id);
     }
 
@@ -62,7 +66,10 @@ class TemasTest extends TestCase
         $this->columna($columnista, ['estado' => Articulo::APROBADA, 'revista_id' => $revista->id]);
         $this->columna($columnista, ['revista_id' => $revista->id]); // borrador
 
-        $this->actingAs($this->admin)->getJson('/api/temas')->assertJsonPath('0.columnas', 1)->assertJsonPath('0.revistas_count', 1);
+        $respuesta = $this->actingAs($this->admin)->get('/panel/temas')->assertOk();
+
+        $this->assertSame(1, $respuesta->viewData('columnas')[$tema->id]);
+        $this->assertSame(1, $respuesta->viewData('temas')->first()->revistas_count);
     }
 
     public function test_la_revista_guarda_numero_edicion_tema_y_pdf(): void
@@ -72,18 +79,22 @@ class TemasTest extends TestCase
         Storage::disk('public')->put('Ediciones/EPDV_MAYO.pdf', 'pdf');
         $datos = ['titulo' => 'Número diez', 'numero' => 10, 'edicion' => 'Enero 2027', 'tema_id' => $tema->id, 'fecha_publicacion' => '2027-01-31'];
 
-        $revista = $this->post('/api/revistas', $datos + ['pdf' => 'EPDV_MAYO.pdf'])->assertCreated()->json('data');
-        $this->assertDatabaseHas('revistas', ['id' => $revista['id'], 'numero' => 10, 'edicion' => 'Enero 2027', 'tema_id' => $tema->id, 'pdf' => 'EPDV_MAYO.pdf']);
+        $this->post('/panel/revistas', $datos + ['pdf' => 'EPDV_MAYO.pdf'])->assertSessionHasNoErrors();
+        $revista = Revista::where('titulo', 'Número diez')->firstOrFail();
+        $this->assertDatabaseHas('revistas', ['id' => $revista->id, 'numero' => 10, 'edicion' => 'Enero 2027', 'tema_id' => $tema->id, 'pdf' => 'EPDV_MAYO.pdf']);
 
         // Subir uno con el mismo nombre no pisa el anterior
-        $this->post("/api/revistas/{$revista['id']}", $datos + ['_method' => 'PUT', 'pdf_archivo' => UploadedFile::fake()->create('Enero 2027.pdf', 100, 'application/pdf')])
-            ->assertOk()->assertJsonPath('data.pdf', 'enero_2027.pdf');
+        $this->put("/panel/revistas/{$revista->id}", $datos + ['pdf_archivo' => UploadedFile::fake()->create('Enero 2027.pdf', 100, 'application/pdf')])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('enero_2027.pdf', $revista->fresh()->pdf);
         Storage::disk('public')->assertExists(['Ediciones/EPDV_MAYO.pdf', 'Ediciones/enero_2027.pdf']);
 
-        $this->getJson('/api/revistas/pdfs')->assertOk()->assertJsonPath('archivos', ['EPDV_MAYO.pdf', 'enero_2027.pdf']);
+        // Los dos se ofrecen para elegir
+        $pdfs = $this->get("/panel/revistas/{$revista->id}/edit")->assertOk()->viewData('pdfs');
+        $this->assertSame(['EPDV_MAYO.pdf', 'enero_2027.pdf'], array_keys($pdfs));
 
-        $this->postJson('/api/revistas', ['titulo' => 'Repetida', 'numero' => 10, 'fecha_publicacion' => '2027-01-31'])->assertJsonValidationErrorFor('numero');
-        $this->postJson('/api/revistas', ['titulo' => 'Otra', 'fecha_publicacion' => '2027-01-31', 'pdf' => '../../.env'])->assertJsonValidationErrorFor('pdf');
+        $this->post('/panel/revistas', ['titulo' => 'Repetida', 'numero' => 10, 'fecha_publicacion' => '2027-01-31'])->assertSessionHasErrors('numero');
+        $this->post('/panel/revistas', ['titulo' => 'Otra', 'fecha_publicacion' => '2027-01-31', 'pdf' => '../../.env'])->assertSessionHasErrors('pdf');
     }
 
     public function test_guardar_sin_cambiar_el_titulo_mantiene_el_enlace(): void
@@ -95,8 +106,8 @@ class TemasTest extends TestCase
         $columna->update(['slug' => 'columna-vieja']);
         $tema = Tema::create(['nombre' => 'Transporte', 'slug' => 'transporte']);
 
-        $this->putJson("/api/revistas/{$revista->id}", ['titulo' => 'Corregida', 'fecha_publicacion' => '2026-01-01'])->assertOk();
-        $this->putJson("/api/articulos/{$columna->id}", ['titulo' => 'También corregida', 'contenido' => '<p>x</p>', 'columnista_id' => $columnista->id, 'tema_id' => $tema->id])->assertOk();
+        $this->put("/panel/revistas/{$revista->id}", ['titulo' => 'Corregida', 'fecha_publicacion' => '2026-01-01'])->assertSessionHasNoErrors();
+        $this->put("/panel/columnas/{$columna->id}", ['titulo' => 'También corregida', 'contenido' => '<p>x</p>', 'columnista_id' => $columnista->id, 'tema_id' => $tema->id])->assertSessionHasNoErrors();
 
         $this->assertSame('enlace-viejo', $revista->fresh()->slug);
         $this->assertSame('columna-vieja', $columna->fresh()->slug);
@@ -107,9 +118,9 @@ class TemasTest extends TestCase
     {
         $tema = Tema::create(['nombre' => 'Patrimonio', 'slug' => 'patrimonio']);
 
-        $this->actingAs($this->admin)->postJson('/api/cable-a-tierra', [
+        $this->actingAs($this->admin)->post('/panel/cable-a-tierra', [
             'titulo' => 'Cable', 'resumen' => 'r', 'contenido' => '<p>c</p>', 'fecha_publicacion' => '2026-10-01', 'tema_id' => $tema->id,
-        ])->assertCreated();
+        ])->assertSessionHasNoErrors();
 
         $this->assertSame($tema->id, CableATierra::first()->tema_id);
     }

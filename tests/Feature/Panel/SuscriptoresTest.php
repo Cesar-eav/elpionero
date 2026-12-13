@@ -26,7 +26,7 @@ class SuscriptoresTest extends TestCase
         foreach (['/panel/suscriptores', '/panel/limpiador'] as $direccion) {
             $this->get($direccion)->assertRedirect('/login');
         }
-        foreach (['/panel/suscriptores', '/panel/limpiador', '/suscriptores', '/limpiador-correos'] as $direccion) {
+        foreach (['/panel/suscriptores', '/panel/limpiador'] as $direccion) {
             $this->actingAs($columnista)->get($direccion)->assertForbidden();
         }
     }
@@ -56,13 +56,9 @@ class SuscriptoresTest extends TestCase
             ->assertSee('placeholder="ejemplo@mail.com', false);
     }
 
-    public function test_las_direcciones_antiguas_redirigen_y_el_menu_apunta_a_las_nuevas(): void
+    public function test_el_menu_apunta_a_las_direcciones_nuevas(): void
     {
         $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin)->get('/suscriptores')->assertRedirect('/panel/suscriptores');
-        $this->actingAs($admin)->get('/admin/suscriptores')->assertRedirect('/panel/suscriptores');
-        $this->actingAs($admin)->get('/limpiador-correos')->assertRedirect('/panel/limpiador');
 
         $this->actingAs($admin)->get('/panel')
             ->assertSee('href="' . route('panel.suscriptores.index') . '"', false)

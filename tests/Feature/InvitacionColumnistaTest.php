@@ -24,7 +24,7 @@ class InvitacionColumnistaTest extends TestCase
         Notification::fake();
         $solicitud = SolicitudColumnista::create(['nombre' => 'Ana Pérez', 'correo' => 'Ana@Example.com', 'sobre_mi' => 'Arquitecta']);
 
-        $this->actingAs($this->admin())->postJson("/api/solicitudes-columnista/{$solicitud->id}/invitar")->assertOk();
+        $this->actingAs($this->admin())->post("/panel/solicitudes/{$solicitud->id}/invitar")->assertSessionHasNoErrors();
 
         $user = User::where('email', 'ana@example.com')->firstOrFail();
         $this->assertSame('columnista', $user->rol);
@@ -38,8 +38,8 @@ class InvitacionColumnistaTest extends TestCase
     {
         $solicitud = SolicitudColumnista::create(['nombre' => 'Ana', 'whatsapp' => '+569']);
 
-        $this->actingAs($this->admin())->postJson("/api/solicitudes-columnista/{$solicitud->id}/invitar")
-            ->assertStatus(422)->assertJsonValidationErrors('correo');
+        $this->actingAs($this->admin())->post("/panel/solicitudes/{$solicitud->id}/invitar")
+            ->assertSessionHasErrors('correo');
     }
 
     public function test_reenviar_no_duplica_la_cuenta(): void
@@ -48,8 +48,8 @@ class InvitacionColumnistaTest extends TestCase
         $columnista = Columnista::create(['nombre' => 'Luis', 'email' => 'luis@example.com']);
         $admin = $this->admin();
 
-        $this->actingAs($admin)->postJson("/api/columnistas/{$columnista->id}/invitar")->assertOk();
-        $this->actingAs($admin)->postJson("/api/columnistas/{$columnista->id}/invitar")->assertOk();
+        $this->actingAs($admin)->post("/panel/columnistas/{$columnista->id}/invitar")->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post("/panel/columnistas/{$columnista->id}/invitar")->assertSessionHasNoErrors();
 
         $this->assertSame(1, User::where('email', 'luis@example.com')->count());
         Notification::assertSentToTimes($columnista->fresh()->user, InvitacionColumnista::class, 2);
@@ -60,7 +60,7 @@ class InvitacionColumnistaTest extends TestCase
         $admin = $this->admin();
         $columnista = Columnista::create(['nombre' => 'Luis', 'email' => $admin->email]);
 
-        $this->actingAs($admin)->postJson("/api/columnistas/{$columnista->id}/invitar")->assertStatus(422);
+        $this->actingAs($admin)->post("/panel/columnistas/{$columnista->id}/invitar")->assertSessionHasErrors();
         $this->assertSame('admin', $admin->fresh()->rol);
     }
 
@@ -68,7 +68,7 @@ class InvitacionColumnistaTest extends TestCase
     {
         Notification::fake();
         $columnista = Columnista::create(['nombre' => 'Luis', 'email' => 'luis@example.com']);
-        $this->actingAs($this->admin())->postJson("/api/columnistas/{$columnista->id}/invitar");
+        $this->actingAs($this->admin())->post("/panel/columnistas/{$columnista->id}/invitar");
         auth()->logout();
 
         $user = $columnista->fresh()->user;
@@ -102,7 +102,7 @@ class InvitacionColumnistaTest extends TestCase
     {
         Notification::fake();
         $columnista = Columnista::create(['nombre' => 'Luis', 'email' => 'luis@example.com']);
-        $this->actingAs($this->admin())->postJson("/api/columnistas/{$columnista->id}/invitar");
+        $this->actingAs($this->admin())->post("/panel/columnistas/{$columnista->id}/invitar");
         auth()->logout();
 
         $token = null;
