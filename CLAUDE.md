@@ -80,12 +80,12 @@ Apoyo en PHP:
 - `App\Support\Buscador`: búsqueda sin tildes, solo en lo publicado.
 - `App\Support\Imagen` + `/img/{tamano}/{ruta}`: copias WebP en `derivadas/`; si falla, sirve la original. No enlazar fotos originales en listados.
 
-Secciones: `/`, `/columnas` (`?tema=`), `/temas`, `/tema/{slug}`, `/firmas`, `/columnista/{id}` (nunca mostrar su correo), `/noticias`, `/revistas-lista`, `/revista/{slug}`, `/editoriales`, `/entrevistas`, `/cable-a-tierra`, `/denuncias`, `/juegos`, `/buscar`. Las columnas van primero; Notas, Denuncias y Juegos en segundo plano.
+Secciones: `/`, `/columnas` (`?tema=`), `/temas`, `/tema/{slug}`, `/firmas`, `/columnista/{id}` (nunca mostrar su correo), `/noticias`, `/revistas-lista`, `/revista/{slug}`, `/editoriales`, `/entrevistas`, `/cable-a-tierra`, `/denuncias`, `/buscar`. Las columnas van primero; Notas y Denuncias en segundo plano.
 
 ### Estética: «la portada impresa, hecha web»
 - Tokens en `tailwind.config.js`: `tinta`, `papel`, `pliego`, `filete`, `gris`, `rojo` (`#fc5648`, filetes y sobre negro), `rojo-texto` (texto sobre claro), `sol` (solo sobre negro), `verde` (solo Apóyanos).
 - Letras (`@fontsource`): `font-gotica` (solo cabecera y pie), `font-lectura`, `font-rotulo`.
-- Sin sombras, esquinas redondeadas, degradados ni emojis: se separa con filetes y espacio. Contraste mínimo 4,5:1. El panel usa el mismo diseño en versión compacta. (Los juegos conservan su aspecto.)
+- Sin sombras, esquinas redondeadas, degradados ni emojis: se separa con filetes y espacio. Contraste mínimo 4,5:1. El panel usa el mismo diseño en versión compacta.
 - **Sin publicidad** (la que había era falsa, AdSense incluido). Lo vigila `SitioPublicoTest`.
 
 ### Menú fijo

@@ -60,7 +60,7 @@ class SitioPublicoTest extends TestCase
             '/', '/columnas', '/temas', '/firmas', '/revistas-lista', '/revista/numero-publicado', '/editoriales', '/editorial/editorial-visible',
             '/entrevistas', '/entrevista/entrevista-visible', '/cable-a-tierra', '/cable-a-tierra/cable-visible', '/articulo/escaleras-del-cerro',
             '/noticias', '/noticia/nota-visible', '/denuncias', '/denuncias/hoyo-visible', '/denuncia', '/denuncia/gracias', '/nosotros', '/apoyanos',
-            '/gracias-aporte', '/buscar', '/buscar?q=escaleras', '/juegos', '/juegos/trivia', '/juegos/portle', '/juegos/sopa-letras', '/login', '/forgot-password', '/reset-password/abc?email=luis@ejemplo.cl', '/bienvenida/abc?email=luis@ejemplo.cl',
+            '/gracias-aporte', '/buscar', '/buscar?q=escaleras', '/login', '/forgot-password', '/reset-password/abc?email=luis@ejemplo.cl', '/bienvenida/abc?email=luis@ejemplo.cl',
         ])->mapWithKeys(fn ($p) => [$p => [$p]])->all();
     }
 
@@ -105,6 +105,9 @@ class SitioPublicoTest extends TestCase
         $this->get("/revistas/{$this->publicada->id}/pdf")->assertRedirect($this->publicada->enlacePdf('download'));
         $this->get('/proximos-numeros')->assertStatus(301)->assertRedirect('/revistas-lista');
         $this->get('/contacto')->assertStatus(301)->assertRedirect('/nosotros#contacto');
+        foreach (['/juegos', '/juegos/trivia', '/juegos/portle', '/juegos/sopa-letras'] as $juego) {
+            $this->get($juego)->assertStatus(301)->assertRedirect('/');
+        }
     }
 
     public function test_sitemap_con_lo_publicado(): void

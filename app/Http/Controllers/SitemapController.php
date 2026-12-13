@@ -19,7 +19,7 @@ class SitemapController extends Controller
         $paginas = collect();
         $agregar = fn (string $enlace, $fecha = null) => $paginas->push(['enlace' => $enlace, 'fecha' => $fecha ? Carbon::parse($fecha) : null]);
 
-        foreach (['/', 'columnas', 'temas', 'firmas', 'revistas-lista', 'editoriales', 'entrevistas', 'cable-a-tierra', 'nosotros', 'apoyanos', 'denuncias', 'denuncia', 'noticias', 'juegos'] as $ruta) {
+        foreach (['/', 'columnas', 'temas', 'firmas', 'revistas-lista', 'editoriales', 'entrevistas', 'cable-a-tierra', 'nosotros', 'apoyanos', 'denuncias', 'denuncia', 'noticias'] as $ruta) {
             $agregar(url($ruta));
         }
 

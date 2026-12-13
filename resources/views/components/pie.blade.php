@@ -7,7 +7,7 @@
     ];
     $columnas = [
         'Leer' => [['Columnas', url('columnas')], ['Temas', url('temas')], ['Entrevistas', url('entrevistas')], ['Editoriales', url('editoriales')], ['Cable a Tierra', url('cable-a-tierra')], ['Quiénes escriben', url('firmas')]],
-        'La ciudad' => [['Denuncias', url('denuncias')], ['Denunciar un problema', url('denuncia')], ['Notas', url('noticias')], ['Juegos', route('juegos.index')]],
+        'La ciudad' => [['Denuncias', url('denuncias')], ['Denunciar un problema', url('denuncia')], ['Notas', url('noticias')]],
     ];
 @endphp
 

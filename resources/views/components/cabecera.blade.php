@@ -14,7 +14,6 @@
         ['Quiénes escriben', url('firmas')],
         ['Denuncias', url('denuncias')],
         ['Notas', url('noticias')],
-        ['Juegos', route('juegos.index')],
     ];
     $hoy = now()->timezone('America/Santiago');
 @endphp

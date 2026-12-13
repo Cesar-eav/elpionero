@@ -10,7 +10,6 @@ use App\Http\Controllers\InicioController;
 use App\Http\Controllers\NoticiaController;
 use App\Http\Controllers\BusquedaController;
 use App\Http\Controllers\SitemapController;
-use App\Http\Controllers\TriviaReportController;
 use App\Http\Controllers\PdfTrackingController;
 use App\Http\Controllers\DenunciaController;
 use App\Http\Controllers\SolicitudColumnistaController;
@@ -64,18 +63,8 @@ Route::get('/cuidemos_el_paseo/{ruta}', function (string $ruta) {
 })->where('ruta', '.*')->name('paseo.archivo');
 Route::get('/logo_cuidemoselpaseo.jpeg', fn () => redirect()->away(config('services.paseo.url') . '/logo-cuidemoselpaseo.png', 301));
 
-// Rutas de Juegos
-Route::get('/juegos', function () {
-    return view('juegos.index');
-})->name('juegos.index');
-
-Route::get('/juegos/sopa-letras', function () {
-    return view('juegos.crucigrama');
-})->name('juegos.sopa-letras');
-
-Route::get('/juegos/trivia', function () {
-    return view('juegos.trivia');
-})->name('juegos.trivia');
+// La sección de juegos se eliminó: sus direcciones, que estaban en el sitemap, llevan a la portada
+Route::get('/juegos/{juego?}', fn () => redirect('/', 301));
 
 // La Brújula pasó a ser Pindoor: las URLs viejas redirigen con 301 a su equivalente allá, para que
 // Google traspase la autoridad acumulada y no haya contenido duplicado compitiendo con Pindoor.
@@ -85,12 +74,6 @@ Route::get('/atractivos/categoria/{categoria}', fn (string $categoria) => redire
 Route::get('/atractivos/ciudad/{ciudad}', fn (string $ciudad) => redirect()->away(config('services.pindoor.url') . '/atractivos/ciudad/' . rawurlencode($ciudad), 301))->name('atractivos.ciudad');
 Route::get('/atractivos/{atractivo}', fn (string $atractivo) => redirect()->away(config('services.pindoor.url') . '/lugar/' . rawurlencode($atractivo), 301))->name('atractivos.show');
 Route::get('/panoramas', fn () => redirect()->away(config('services.pindoor.url') . '/panoramas', 301))->name('atractivos.panoramas');
-
-Route::get('/juegos/portle', function () {
-    return view('juegos.wordle');
-})->name('juegos.portle');
-
-Route::post('/trivia/reportar', [TriviaReportController::class, 'store'])->name('trivia.reportar');
 
 // Rutas de tracking de PDFs
 Route::get('/pdf/{pdfName}/{action}', [PdfTrackingController::class, 'track'])->name('pdf.track');
