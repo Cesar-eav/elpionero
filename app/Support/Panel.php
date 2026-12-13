@@ -42,7 +42,7 @@ class Panel
         $menu = [self::item('Inicio', route('panel.inicio'), request()->routeIs('panel.inicio'))];
 
         foreach (self::SECCIONES as $clave => $texto) {
-            $menu[] = self::item($texto, self::enlace($clave),request()->routeIs("panel.{$clave}.*"));
+            $menu[] = self::item($texto, self::enlace($clave), request()->routeIs("panel.{$clave}.*"));
         }
 
         return $menu;
