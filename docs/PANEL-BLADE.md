@@ -8,7 +8,7 @@ Marcar cada fase al cerrarla, con su commit y lo que la siguiente deba saber (un
 - [x] 2. Noticias, Entrevistas y Editoriales — 5200d8b. Para guardar contenido está el trait Panel\Concerns\GuardaPublicaciones (slug, texto, imágenes) y panel/_acciones para las filas; lang/es/validation.php es nuevo: agregar ahí las reglas y los atributos de cada formulario (lo que falte sale en inglés).
 - [x] 3. Columnas y revisión — eddfdab. Revista::opciones() sirve para los desplegables y panel/_acciones acepta `antes` [texto, url]; en RevisionColumnasTest quedan contra la API los de convocados (fase 4) y estado de cuenta (fase 5); para enlazar las columnas de un número o firma: panel.columnas.index con revista_id o columnista_id.
 - [x] 4. Revistas y Temas — f80bef7. Menú e inicio ya enlazan solos a panel.revistas y panel.temas; tests/Feature/TemasTest.php sigue contra /api/* (migrarlo en la fase 8, sus casos de revistas y temas ya están cubiertos en tests/Feature/Panel/).
-- [ ] 5. Columnistas, Solicitudes y Denuncias
+- [x] 5. Columnistas, Solicitudes y Denuncias — 36d763c. InvitacionColumnistaTest y SeguridadPanelTest siguen contra /api/* (migrarlos en la fase 8, sus casos ya están cubiertos en tests/Feature/Panel/); la API de denuncias no daba 404: el modelo ya resolvía ids.
 - [ ] 6. Cable a Tierra
 - [ ] 7. Área del columnista, perfil y vistas simples
 - [ ] 8. Cambio definitivo y limpieza
