@@ -54,6 +54,15 @@ class SitioPublicoTest extends TestCase
             'contenido' => '<p>Texto</p>', 'fecha_publicacion' => '2026-10-01', 'publicado' => true]);
     }
 
+    public function test_nosotros_no_nombra_personas_pero_guarda_las_fichas(): void
+    {
+        $this->get('/nosotros')->assertSee('Quiénes somos')->assertDontSee('Macarena')->assertDontSee('César Andrade')->assertDontSee('linkedin');
+
+        config(['equipo.mostrar' => true]);
+
+        $this->get('/nosotros')->assertSee('Macarena Gómez Acevedo')->assertSee('César Andrade Valdebenito')->assertDontSee('Quiénes somos');
+    }
+
     public static function paginas(): array
     {
         return collect([
