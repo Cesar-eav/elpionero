@@ -22,6 +22,27 @@
             <x-panel.archivo nombre="imagen_desktop" etiqueta="Imagen para pantalla grande" :actual="$entrevista->imagen_desktop"
                 :ayuda="'Horizontal. JPG, PNG o GIF de hasta 2 MB.' . ($entrevista->imagen_desktop ? ' Si no eliges otra, queda la actual.' : '')" />
         </div>
+        <fieldset aria-describedby="ideas_clave-ayuda">
+            <legend class="mb-1.5 block font-rotulo font-bold">Ideas clave</legend>
+            <p id="ideas_clave-ayuda" class="menor mb-3 !text-sm">Opcional. Hasta tres frases que resumen la entrevista; se muestran antes del texto.</p>
+            <div class="space-y-3">
+                @for ($i = 0; $i < 3; $i++)
+                    @php $error = $errors->first("ideas_clave.$i"); @endphp
+                    <div>
+                        <label for="idea_clave_{{ $i }}" class="sr-only">Idea clave {{ $i + 1 }}</label>
+                        <input type="text" id="idea_clave_{{ $i }}" name="ideas_clave[{{ $i }}]" maxlength="300" class="campo"
+                            value="{{ old("ideas_clave.$i", $entrevista->ideas_clave[$i] ?? null) }}" placeholder="Idea {{ $i + 1 }}"
+                            @if ($error) aria-invalid="true" aria-describedby="idea_clave_{{ $i }}-error" @endif>
+                        @if ($error)
+                            <p id="idea_clave_{{ $i }}-error" role="alert" class="mt-2 font-rotulo text-sm font-semibold text-rojo-texto">{{ $error }}</p>
+                        @endif
+                    </div>
+                @endfor
+            </div>
+            @error('ideas_clave')
+                <p role="alert" class="mt-2 font-rotulo text-sm font-semibold text-rojo-texto">{{ $message }}</p>
+            @enderror
+        </fieldset>
         <x-panel.editor nombre="contenido" etiqueta="Texto de la entrevista" :valor="$entrevista->contenido" />
 
         <div class="flex flex-wrap items-center gap-4">

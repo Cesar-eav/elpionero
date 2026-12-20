@@ -91,6 +91,33 @@ class EntrevistasTest extends TestCase
         Storage::disk('public')->assertMissing('entrevistas/a.jpg');
     }
 
+    public function test_guarda_las_ideas_clave_sin_las_vacias(): void
+    {
+        $this->entrarComoAdmin();
+
+        $this->post('/panel/entrevistas', $this->datos(['ideas_clave' => ['  El puerto primero ', '', 'Los cerros también']]))->assertRedirect('/panel/entrevistas');
+        $entrevista = Entrevista::sole();
+        $this->assertSame(['El puerto primero', 'Los cerros también'], $entrevista->ideas_clave);
+
+        $this->get("/panel/entrevistas/{$entrevista->id}/edit")->assertSee('value="Los cerros también"', false);
+
+        $this->put("/panel/entrevistas/{$entrevista->id}", $this->datos(['titulo' => $entrevista->titulo, 'ideas_clave' => ['', '', '']]))->assertRedirect();
+        $this->assertNull($entrevista->refresh()->ideas_clave);
+    }
+
+    public function test_las_ideas_clave_son_opcionales_y_hasta_tres(): void
+    {
+        $this->entrarComoAdmin();
+        $antigua = $this->entrevista();
+
+        $this->put("/panel/entrevistas/{$antigua->id}", $this->datos(['titulo' => $antigua->titulo]))->assertSessionHasNoErrors();
+        $this->assertNull($antigua->refresh()->ideas_clave);
+
+        $this->post('/panel/entrevistas', $this->datos(['ideas_clave' => ['a', 'b', 'c', 'd']]))->assertSessionHasErrors('ideas_clave');
+        $this->post('/panel/entrevistas', $this->datos(['ideas_clave' => [str_repeat('a', 301)]]))->assertSessionHasErrors('ideas_clave.0');
+        $this->assertSame(1, Entrevista::count());
+    }
+
     public function test_borra_con_sus_imagenes(): void
     {
         $this->entrarComoAdmin();

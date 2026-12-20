@@ -64,7 +64,7 @@ class EntrevistaController extends Controller
 
     private function validar(Request $request): array
     {
-        return $request->validate([
+        $datos = $request->validate([
             'titulo' => 'required|string|max:255',
             'entrevistado' => 'required|string|max:255',
             'cargo' => 'nullable|string|max:255',
@@ -72,6 +72,14 @@ class EntrevistaController extends Controller
             'imagen' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048',
             'imagen_desktop' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048',
             'fecha_publicacion' => 'required|date',
+            'ideas_clave' => 'nullable|array|max:3',
+            'ideas_clave.*' => 'nullable|string|max:300',
         ]);
+
+        // Ideas clave: opcionales; las vacías no cuentan y sin ninguna no hay recuadro
+        $ideas = array_values(array_filter(array_map(fn ($idea) => trim((string) $idea), $datos['ideas_clave'] ?? []), fn ($idea) => $idea !== ''));
+        $datos['ideas_clave'] = $ideas ?: null;
+
+        return $datos;
     }
 }

@@ -17,6 +17,7 @@
     'video' => null,
     'revista' => null,
     'capitular' => true,
+    'claves' => [],         // ideas clave: recuadro antes del texto
     'datos' => 'OpinionNewsArticle',
 ])
 
@@ -25,7 +26,8 @@
 
     $comentarios = $modelo instanceof \LakM\Commenter\Contracts\CommentableContract; // las notas no tienen
     $texto = Pindoor::enlazar(Texto::parrafos($contenido));
-    $descripcion = Texto::extracto($bajada ?: $contenido, 155);
+    $claves = array_values(array_filter((array) $claves));
+    $descripcion = Texto::extracto($bajada ?: ($claves[0] ?? $contenido), 155);
     $fotoSocial = Imagen::url($foto ?: ($firmas[0]['foto'] ?? null), Imagen::SOCIAL);
     preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/', (string) $video, $v);
 
@@ -134,6 +136,20 @@
 
         <div class="marco mt-9">
             <div class="mx-auto max-w-columna">
+                @if ($claves)
+                    <aside aria-labelledby="ideas-clave" class="mb-9 border-y-2 border-tinta py-5">
+                        <h2 id="ideas-clave" class="font-rotulo text-sm font-extrabold uppercase tracking-wider">Ideas clave</h2>
+                        <ol class="mt-3">
+                            @foreach ($claves as $idea)
+                                <li class="flex gap-4 border-t border-filete py-3 first:border-t-0 first:pt-1 last:pb-0">
+                                    <span class="font-rotulo text-lg font-extrabold leading-snug text-rojo-texto" aria-hidden="true">{{ $loop->iteration }}</span>
+                                    <span class="font-lectura text-lg leading-snug">{{ $idea }}</span>
+                                </li>
+                            @endforeach
+                        </ol>
+                    </aside>
+                @endif
+
                 <div class="lectura {{ $capitular ? 'capitular' : '' }}">
                     {!! $texto['html'] !!}
                 </div>

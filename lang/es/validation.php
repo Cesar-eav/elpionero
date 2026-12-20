@@ -59,6 +59,8 @@ return [
         'edicion' => 'edición',
         'entrevistado' => 'entrevistado',
         'fecha_publicacion' => 'fecha de publicación',
+        'ideas_clave' => 'ideas clave',
+        'ideas_clave.*' => 'idea clave',
         'imagen' => 'imagen',
         'imagen_desktop' => 'imagen para pantalla grande',
         'nombre' => 'nombre',

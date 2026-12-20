@@ -34,7 +34,7 @@ cPanel (cuenta `cla72254`), app en `~/elpionerodv` siguiendo `origin/main`; `~/p
 | `Columnista` | user_id, nombre, email, foto, bio |
 | `SolicitudColumnista` (solicitudes_columnista) | nombre, correo, whatsapp, sobre_mi, tema_propuesto, estado, columnista_id |
 | `CableATierra` (cable_a_tierra) | Notas de El Pionero (las columnas sueltas de columnistas van en `Articulo`, tema libre). **autores** (json `[{nombre, oficio, foto}]`; null = firma El Pionero), autor (derivado), resumen, contenido, imagen, imagen_desktop, video_youtube, tema_id, **publicado** |
-| `Editorial`, `Entrevista`, `Noticia` | titulo, slug, contenido/cuerpo, fecha e imágenes |
+| `Editorial`, `Entrevista`, `Noticia` | titulo, slug, contenido/cuerpo, fecha e imágenes; `Entrevista.ideas_clave` (json, hasta 3; null = sin recuadro, prop `claves` de `pieza`) |
 | `Tema` | nombre, slug, descripcion, orden |
 | `Denuncia` | nombre, descripcion, ubicacion, imagen1-4, estado; **enlaza por slug** (en el panel: `{denuncia:id}`) |
 | `Suscriptor`, `Contacto`, `PdfTracking` | — |

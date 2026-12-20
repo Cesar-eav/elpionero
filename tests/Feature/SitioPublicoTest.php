@@ -54,6 +54,17 @@ class SitioPublicoTest extends TestCase
             'contenido' => '<p>Texto</p>', 'fecha_publicacion' => '2026-10-01', 'publicado' => true]);
     }
 
+    public function test_la_entrevista_muestra_sus_ideas_clave_antes_del_texto(): void
+    {
+        $this->get('/entrevista/entrevista-visible')->assertOk()->assertDontSee('Ideas clave');
+
+        Entrevista::where('slug', 'entrevista-visible')->first()->update(['ideas_clave' => ['El puerto necesita la ciudad', 'Los cerros piden escaleras']]);
+
+        $this->get('/entrevista/entrevista-visible')
+            ->assertSeeInOrder(['Ideas clave', 'El puerto necesita la ciudad', 'Los cerros piden escaleras', 'Hola'])
+            ->assertSee('<meta name="description" content="El puerto necesita la ciudad', false);
+    }
+
     public function test_nosotros_no_nombra_personas_pero_guarda_las_fichas(): void
     {
         $this->get('/nosotros')->assertSee('Quiénes somos')->assertDontSee('Macarena')->assertDontSee('César Andrade')->assertDontSee('linkedin');

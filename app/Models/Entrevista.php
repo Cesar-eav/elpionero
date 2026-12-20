@@ -18,6 +18,7 @@ class Entrevista extends Model implements CommentableContract
         'slug',
         'entrevistado',
         'cargo',
+        'ideas_clave',
         'contenido',
         'imagen',
         'imagen_desktop',
@@ -26,6 +27,7 @@ class Entrevista extends Model implements CommentableContract
 
     protected $casts = [
         'fecha_publicacion' => 'date:Y-m-d',
+        'ideas_clave' => 'array', // hasta tres frases; null = sin recuadro
     ];
 
     public function enlace(): string

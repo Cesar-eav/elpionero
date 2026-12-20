@@ -9,6 +9,7 @@
     :fecha="$entrevista->fecha_publicacion"
     :foto="$entrevista->foto()"
     :capitular="false"
+    :claves="$entrevista->ideas_clave ?? []"
     datos="Article"
 >
     @if ($otras->isNotEmpty())
