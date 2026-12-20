@@ -26,6 +26,8 @@ class Pindoor
 
     public const MAX_RECUADRO = 6;
 
+    private const LUGARES_POR_REGEX = 30;
+
     /** Nombres que no se enlazan aunque existan en Pindoor (demasiado genéricos para el texto). */
     private const NOMBRES_EXCLUIDOS = ['valparaiso', 'viña del mar', 'chile', 'el pionero']; // en forma self::clave()
 
@@ -158,7 +160,7 @@ class Pindoor
 
     private static function procesar(string $html, array $lugares): ?array
     {
-        $regex = self::regex($lugares);
+        $regexes = self::regexes($lugares);
 
         $anterior = libxml_use_internal_errors(true);
         $doc = new DOMDocument('1.0', 'UTF-8');
@@ -177,13 +179,14 @@ class Pindoor
 
         foreach ($nodos as $nodo) {
             $texto = $nodo->nodeValue;
-            if (! preg_match_all($regex, $texto, $coincidencias, PREG_OFFSET_CAPTURE)) {
+            $coincidencias = self::coincidencias($regexes, $texto);
+            if (! $coincidencias) {
                 continue;
             }
 
             $piezas = [];
             $cursor = 0;
-            foreach ($coincidencias[0] as [$encontrado, $offset]) {
+            foreach ($coincidencias as [$encontrado, $offset]) {
                 $clave = self::clave($encontrado);
                 $lugar = $lugares[$clave] ?? null;
                 if (! $lugar || isset($encontrados[$clave])) {
@@ -237,10 +240,46 @@ class Pindoor
     }
 
     /**
-     * Una sola expresión con todos los nombres (los largos primero, para que «Ascensor Reina Victoria»
-     * gane sobre «Reina Victoria»). Sin distinguir tildes ni mayúsculas, salvo los nombres de artículo + una
-     * palabra («La Industria», «El Lechero»), que solo calzan escritos con mayúscula como nombre propio.
+     * Menciones en el texto, de izquierda a derecha y sin traslaparse: [[texto, offset], ...].
+     * Si dos se pisan gana la que empieza antes y, si empiezan juntas, la más larga
+     * («Ascensor Reina Victoria» sobre «Reina Victoria»).
      */
+    private static function coincidencias(array $regexes, string $texto): array
+    {
+        $todas = [];
+        foreach ($regexes as $regex) {
+            if (preg_match_all($regex, $texto, $m, PREG_OFFSET_CAPTURE)) {
+                array_push($todas, ...$m[0]);
+            }
+        }
+        usort($todas, fn ($a, $b) => [$a[1], strlen($b[0])] <=> [$b[1], strlen($a[0])]);
+
+        $elegidas = [];
+        $fin = 0;
+        foreach ($todas as [$encontrado, $offset]) {
+            if ($offset >= $fin) {
+                $elegidas[] = [$encontrado, $offset];
+                $fin = $offset + strlen($encontrado);
+            }
+        }
+
+        return $elegidas;
+    }
+
+    /**
+     * Expresiones con los nombres, de a LUGARES_POR_REGEX: una sola con todos pasa el límite de tamaño
+     * de PCRE (con 183 lugares ya no compilaba). Sin distinguir tildes ni mayúsculas, salvo los nombres de
+     * artículo + una palabra («La Industria», «El Lechero»), que solo calzan escritos con mayúscula como
+     * nombre propio.
+     */
+    private static function regexes(array $lugares): array
+    {
+        return array_map(
+            fn ($grupo) => self::regex($grupo),
+            array_chunk(array_values($lugares), self::LUGARES_POR_REGEX)
+        );
+    }
+
     private static function regex(array $lugares): string
     {
         $alternativas = array_map(function ($l) {

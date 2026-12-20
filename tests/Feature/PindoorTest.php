@@ -102,15 +102,20 @@ class PindoorTest extends TestCase
         $this->assertCount(Pindoor::MAX_RECUADRO, $r['lugares']);
     }
 
-    public function test_con_muchos_lugares_la_pagina_no_se_cae(): void
+    public function test_con_muchos_lugares_igual_enlaza_y_prefiere_el_nombre_mas_largo(): void
     {
+        // Con cientos de lugares una sola expresión ya no compila: se busca por grupos.
         $lugares = array_map(fn ($i) => ['nombre' => "Mirador Número $i del Cerro", 'slug' => "mirador-$i"], range(1, 600));
+        $lugares[] = ['nombre' => 'Ascensor Reina Victoria', 'slug' => 'ascensor-reina-victoria-12'];
+        $lugares[] = ['nombre' => 'Reina Victoria', 'slug' => 'reina-victoria-13'];
         $this->conLugares($lugares);
 
-        $html = '<p>Fuimos al Mirador Número 7 del Cerro.</p>';
-        $r = Pindoor::enlazar($html);
+        $r = Pindoor::enlazar('<p>Fuimos al Mirador Número 7 del Cerro y bajamos por el ascensor Reina Victoria.</p>');
 
-        $this->assertStringContainsString('Mirador Número 7 del Cerro', $r['html']);
+        $this->assertStringContainsString('<a href="https://pindoor.cl/lugar/mirador-7"', $r['html']);
+        $this->assertStringContainsString('>ascensor Reina Victoria</a>', $r['html']);
+        $this->assertStringNotContainsString('reina-victoria-13', $r['html']);
+        $this->assertSame(['Mirador Número 7 del Cerro', 'Ascensor Reina Victoria'], array_column($r['lugares'], 'nombre'));
     }
 
     public function test_si_pindoor_no_responde_el_html_queda_intacto(): void
