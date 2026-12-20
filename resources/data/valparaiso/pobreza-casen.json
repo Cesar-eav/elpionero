@@ -1,0 +1,16 @@
+{
+    "clave": "pobreza-casen",
+    "titulo": "Personas en situación de pobreza, CASEN 2024",
+    "tipo": "barras",
+    "unidad": "%",
+    "decimales": 1,
+    "origen": "Ministerio de Desarrollo Social y Familia, Encuesta CASEN 2024 (metodología 2024)",
+    "fuentes": [{"nombre": "BCN, Reporte Comunal 2026: Valparaíso", "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"}],
+    "consultado": "2026-12-20",
+    "nota": "La CASEN 2024 estrenó una nueva forma de medir la pobreza, por eso no se compara con las encuestas anteriores. El valor comunal es una estimación para áreas pequeñas.",
+    "series": [
+        {"nombre": "Comuna de Valparaíso", "corto": "Comuna", "puntos": [["Pobreza por ingresos", 20.4], ["Pobreza multidimensional", 21.4]]},
+        {"nombre": "Región de Valparaíso", "corto": "Región", "puntos": [["Pobreza por ingresos", 17.8], ["Pobreza multidimensional", 15.9]]},
+        {"nombre": "País", "corto": "País", "puntos": [["Pobreza por ingresos", 17.3], ["Pobreza multidimensional", 17.7]]}
+    ]
+}

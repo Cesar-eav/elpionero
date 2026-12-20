@@ -1,0 +1,13 @@
+{
+    "clave": "empresas-total",
+    "titulo": "Empresas con domicilio en la comuna",
+    "tipo": "barras",
+    "unidad": "empresas",
+    "decimales": 0,
+    "origen": "Servicio de Impuestos Internos, Estadísticas de Empresas",
+    "fuentes": [{"nombre": "BCN, Reporte Comunal 2026: Valparaíso", "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"}],
+    "consultado": "2026-12-20",
+    "series": [
+        {"nombre": "Comuna de Valparaíso", "puntos": [["2022", 18640], ["2023", 18343], ["2024", 18634]]}
+    ]
+}

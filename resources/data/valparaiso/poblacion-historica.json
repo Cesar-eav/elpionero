@@ -1,0 +1,20 @@
+{
+    "clave": "poblacion-historica",
+    "titulo": "Habitantes de Valparaíso en cada censo, 1865-2024",
+    "tipo": "lineas",
+    "unidad": "personas",
+    "decimales": 0,
+    "origen": "Censos de población: hasta 1982, la ciudad (Bodini, «Geografía de Chile», IGM, 1982, citado por Sánchez, Bosque y Jiménez, 2009); desde 1992, la comuna (INE)",
+    "fuentes": [
+        {"nombre": "Sánchez, Bosque y Jiménez, «Valparaíso: su geografía, su historia y su identidad como Patrimonio de la Humanidad», Estudios Geográficos LXX (266), 2009, tabla 1", "url": "https://doi.org/10.3989/estgeogr.0445"},
+        {"nombre": "INE, Censo 1992: ciudades, pueblos y aldeas", "url": "https://www.ine.gob.cl/docs/default-source/censo-de-poblacion-y-vivienda/publicaciones-y-anuarios/anteriores/censo1992.pdf?sfvrsn=1f42f2c4_4"},
+        {"nombre": "BCN, Reporte Comunal 2012: Valparaíso (Censo 2002)", "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2012&idcom=5101"},
+        {"nombre": "BCN, Reporte Comunal 2026: Valparaíso (Censos 2017 y 2024)", "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"}
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Hasta 1982 la cifra es la de la ciudad; desde 1992, la de la comuna (que suma la parte rural y Laguna Verde), por eso las dos líneas no se unen.",
+    "series": [
+        {"nombre": "Ciudad de Valparaíso", "corto": "Ciudad", "puntos": [[1865, 70438], [1875, 97737], [1885, 104952], [1895, 122447], [1907, 162447], [1920, 182422], [1930, 193205], [1940, 209945], [1952, 218829], [1960, 252865], [1970, 250385], [1982, 265313]]},
+        {"nombre": "Comuna de Valparaíso", "corto": "Comuna", "puntos": [[1992, 282840], [2002, 275982], [2017, 296655], [2024, 284938]]}
+    ]
+}

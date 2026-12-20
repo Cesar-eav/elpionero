@@ -1,0 +1,14 @@
+{
+    "clave": "trabajadores-total",
+    "titulo": "Trabajadores dependientes informados por empresas de la comuna",
+    "tipo": "barras",
+    "unidad": "trabajadores",
+    "decimales": 0,
+    "origen": "Servicio de Impuestos Internos, Estadísticas de Empresas",
+    "fuentes": [{"nombre": "BCN, Reporte Comunal 2026: Valparaíso", "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"}],
+    "consultado": "2026-12-20",
+    "nota": "Cuenta los trabajadores de las empresas con domicilio en la comuna, aunque trabajen en otra parte.",
+    "series": [
+        {"nombre": "Comuna de Valparaíso", "puntos": [["2022", 125463], ["2023", 123111], ["2024", 120194]]}
+    ]
+}

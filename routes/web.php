@@ -16,6 +16,7 @@ use App\Http\Controllers\SolicitudColumnistaController;
 use App\Http\Controllers\InvitacionController;
 use App\Http\Controllers\EscribirController;
 use App\Http\Controllers\ImagenController;
+use App\Http\Controllers\DatosController;
 
 Route::get('/',[InicioController::class, 'inicio'])->name('inicio');
 
@@ -37,6 +38,10 @@ Route::get('/gracias-aporte', function () {
 Route::get('/nosotros', [InicioController::class, 'nosotros'])->name('nosotros');
 
 Route::get('/buscar', [BusquedaController::class, 'buscar'])->name('buscar');
+
+// Data Valparaíso: la ciudad en cifras (fase 1, sin enlace en el menú)
+Route::get('/data-valparaiso', [DatosController::class, 'index'])->name('datos.index');
+Route::get('/data-valparaiso/{clave}.csv', [DatosController::class, 'csv'])->where('clave', '[a-z0-9-]+')->name('datos.csv');
 
 // Cuidemos el Paseo pasó a ser un sitio propio (config('services.paseo.url'), repo cuidemoselpaseo en Netlify):
 // las páginas viejas redirigen con 301 a la misma página allá. Los nombres de ruta se mantienen.

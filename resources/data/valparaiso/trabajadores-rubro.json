@@ -1,0 +1,37 @@
+{
+    "clave": "trabajadores-rubro",
+    "titulo": "Trabajadores dependientes por rubro, 2024",
+    "tipo": "barras",
+    "unidad": "trabajadores",
+    "decimales": 0,
+    "agrupar": 8,
+    "origen": "Servicio de Impuestos Internos, Estadísticas de Empresas",
+    "fuentes": [{"nombre": "BCN, Reporte Comunal 2026: Valparaíso", "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"}],
+    "consultado": "2026-12-20",
+    "series": [
+        {"nombre": "2024", "puntos": [
+            ["Agricultura, ganadería, silvicultura y pesca", 401],
+            ["Minas y canteras", 45],
+            ["Industria manufacturera", 10171],
+            ["Electricidad y gas", 766],
+            ["Agua, aguas residuales y desechos", 175],
+            ["Construcción", 5372],
+            ["Comercio", 14414],
+            ["Transporte y almacenamiento", 21371],
+            ["Alojamiento y comidas", 7046],
+            ["Información y comunicaciones", 1067],
+            ["Financieras y seguros", 1298],
+            ["Inmobiliarias", 463],
+            ["Profesionales, científicas y técnicas", 3520],
+            ["Servicios administrativos y de apoyo", 5738],
+            ["Administración pública y defensa", 9832],
+            ["Enseñanza", 18912],
+            ["Salud y asistencia social", 10843],
+            ["Artes, entretenimiento y recreación", 609],
+            ["Otras actividades de servicios", 8056],
+            ["Hogares como empleadores", 0],
+            ["Organismos extraterritoriales", 9],
+            ["Sin información", 86]
+        ]}
+    ]
+}

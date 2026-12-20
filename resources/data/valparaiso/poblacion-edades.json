@@ -1,0 +1,14 @@
+{
+    "clave": "poblacion-edades",
+    "titulo": "Habitantes de la comuna por grupo de edad",
+    "tipo": "barras",
+    "unidad": "personas",
+    "decimales": 0,
+    "origen": "INE, Censos de Población y Vivienda 2017 y 2024",
+    "fuentes": [{"nombre": "BCN, Reporte Comunal 2026: Valparaíso", "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"}],
+    "consultado": "2026-12-20",
+    "series": [
+        {"nombre": "Censo 2017", "corto": "2017", "puntos": [["0 a 14 años", 52698], ["15 a 29 años", 76183], ["30 a 44 años", 57911], ["45 a 64 años", 70240], ["65 años o más", 39623]]},
+        {"nombre": "Censo 2024", "corto": "2024", "puntos": [["0 a 14 años", 44277], ["15 a 29 años", 63035], ["30 a 44 años", 62234], ["45 a 64 años", 68854], ["65 años o más", 46538]]}
+    ]
+}

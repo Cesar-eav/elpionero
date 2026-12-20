@@ -1,0 +1,18 @@
+{
+    "clave": "puerto-toneladas",
+    "titulo": "Carga movilizada por el puerto de Valparaíso",
+    "tipo": "barras",
+    "unidad": "toneladas",
+    "decimales": 0,
+    "origen": "Empresa Portuaria Valparaíso y sus concesionarios, según la prensa especializada",
+    "fuentes": [
+        {"nombre": "Diario Financiero: «Puerto Valparaíso marca récord en 2014»", "url": "https://www.df.cl/empresas/actualidad/puerto-valparaiso-marca-record-en-2014"},
+        {"nombre": "MundoMarítimo: Puerto Valparaíso movilizó 8,4 millones de toneladas en 2024", "url": "https://mundomaritimo.cl/noticias/puerto-valparaiso-movilizo-84-millones-de-toneladas-en-2024-anotando-un-aumento-del-24"},
+        {"nombre": "MundoMarítimo: concesionarios cierran 2025 con un crecimiento de 11,5%", "url": "https://www.mundomaritimo.cl/noticias/concesionarios-de-puerto-valparaiso-cierran-2025-con-un-crecimiento-del-115-en-movilizacion-de-carga"}
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Solo los años con una cifra anual confirmada. La serie completa sale del Plan Maestro de EPV en la fase 2.",
+    "series": [
+        {"nombre": "Toneladas", "puntos": [["2014", 11080861], ["2024", 8432004], ["2025", 9403319]]}
+    ]
+}

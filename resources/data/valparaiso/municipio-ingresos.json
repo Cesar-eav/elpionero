@@ -1,0 +1,15 @@
+{
+    "clave": "municipio-ingresos",
+    "titulo": "De dónde vienen los ingresos de la Municipalidad",
+    "tipo": "barras",
+    "unidad": "% del ingreso total",
+    "decimales": 1,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [{"nombre": "BCN, Reporte Comunal 2026: Valparaíso", "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"}],
+    "consultado": "2026-12-20",
+    "nota": "El resto del ingreso corresponde a otras partidas. Ingreso total percibido 2025: 139.988.933 miles de pesos.",
+    "series": [
+        {"nombre": "2023", "puntos": [["Ingresos propios permanentes", 27.2], ["Fondo Común Municipal", 28.1], ["Transferencias", 37.7]]},
+        {"nombre": "2025", "puntos": [["Ingresos propios permanentes", 24.8], ["Fondo Común Municipal", 29.8], ["Transferencias", 38.9]]}
+    ]
+}
