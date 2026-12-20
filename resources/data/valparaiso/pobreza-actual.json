@@ -1,0 +1,108 @@
+{
+    "clave": "pobreza-actual",
+    "titulo": "Pobreza por ingresos 2009-2024, con la medición actual",
+    "tipo": "lineas",
+    "unidad": "% de las personas",
+    "decimales": 1,
+    "origen": "Ministerio de Desarrollo Social y Familia, Encuesta CASEN: serie recalculada con la metodología 2024",
+    "fuentes": [
+        {
+            "nombre": "Ministerio de Desarrollo Social y Familia, «Pobreza por ingresos en Chile», resultados CASEN 2024 (8-1-2026), tablas por región 2009-2024",
+            "url": "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2024/Resultados_Pobreza_Ingresos_Casen_2024.pdf"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (comuna, CASEN 2024)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "El Ministerio recalculó todos los años con la forma de medir de 2024, así que esta serie sí se compara de punta a punta. La comuna solo tiene la estimación de 2024. En 2020 la encuesta se hizo en pandemia, en parte por teléfono. Excluye el servicio doméstico puertas adentro.",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [
+                [
+                    2024,
+                    20.4
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    2009,
+                    37.4
+                ],
+                [
+                    2011,
+                    38.5
+                ],
+                [
+                    2013,
+                    28.9
+                ],
+                [
+                    2015,
+                    25.3
+                ],
+                [
+                    2017,
+                    21.0
+                ],
+                [
+                    2020,
+                    30.4
+                ],
+                [
+                    2022,
+                    20.9
+                ],
+                [
+                    2024,
+                    17.8
+                ]
+            ]
+        },
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    2009,
+                    37.7
+                ],
+                [
+                    2011,
+                    35.4
+                ],
+                [
+                    2013,
+                    27.6
+                ],
+                [
+                    2015,
+                    24.5
+                ],
+                [
+                    2017,
+                    22.5
+                ],
+                [
+                    2020,
+                    28.3
+                ],
+                [
+                    2022,
+                    20.5
+                ],
+                [
+                    2024,
+                    17.3
+                ]
+            ]
+        }
+    ]
+}

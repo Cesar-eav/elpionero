@@ -1,0 +1,90 @@
+{
+    "clave": "pobreza-largo-plazo",
+    "titulo": "La pobreza desde 1990 (medición tradicional)",
+    "tipo": "lineas",
+    "unidad": "% de las personas",
+    "decimales": 1,
+    "origen": "MIDEPLAN y Ministerio de Desarrollo Social, Encuesta CASEN (metodología tradicional, usada hasta 2011)",
+    "fuentes": [
+        {
+            "nombre": "Ministerio de Desarrollo Social, «Situación de la pobreza en Chile», CASEN 2013: serie comparada y tablas por región",
+            "url": "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2013/Casen2013_Situacion_Pobreza_Chile.pdf"
+        },
+        {
+            "nombre": "MIDEPLAN, «Políticas sociales y los Objetivos de Desarrollo del Milenio en Chile» (2008): pobreza por región 1990, 2000 y 2006",
+            "url": "https://www.cepal.org/sites/default/files/events/files/irissalinas_chile.pdf"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "La forma de medir de entonces fijaba una línea de pobreza mucho más baja: estas cifras no se comparan con las de los otros gráficos. Para la región solo hay cifras publicadas de 1990, 2000 y 2006; para la comuna, ninguna. Cifras tal como las publica el Ministerio en el informe de la CASEN 2013. Excluye el servicio doméstico puertas adentro.",
+    "series": [
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    1990,
+                    38.6
+                ],
+                [
+                    1992,
+                    32.9
+                ],
+                [
+                    1994,
+                    27.6
+                ],
+                [
+                    1996,
+                    23.2
+                ],
+                [
+                    1998,
+                    21.7
+                ],
+                [
+                    2000,
+                    20.2
+                ],
+                [
+                    2003,
+                    18.7
+                ],
+                [
+                    2006,
+                    13.7
+                ],
+                [
+                    2009,
+                    11.4
+                ],
+                [
+                    2011,
+                    10.9
+                ],
+                [
+                    2013,
+                    7.8
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    1990,
+                    43.2
+                ],
+                [
+                    2000,
+                    18.8
+                ],
+                [
+                    2006,
+                    15.3
+                ]
+            ]
+        }
+    ]
+}

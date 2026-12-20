@@ -1,13 +1,13 @@
 {
     "clave": "pobreza-serie",
-    "titulo": "Pobreza por ingresos, 2013-2022",
+    "titulo": "Pobreza por ingresos en la comuna, 2011-2022 (medición 2013)",
     "tipo": "lineas",
     "unidad": "% de las personas",
     "decimales": 1,
-    "origen": "Ministerio de Desarrollo Social y Familia, Encuesta CASEN (metodología 2013-2022; la comuna, con estimación para áreas pequeñas)",
+    "origen": "Ministerio de Desarrollo Social y Familia, Encuesta CASEN (metodología 2013; la comuna, con estimación para áreas pequeñas)",
     "fuentes": [
         {
-            "nombre": "BCN, Reporte Comunal 2015: Valparaíso (CASEN 2013)",
+            "nombre": "BCN, Reporte Comunal 2015: Valparaíso (CASEN 2011 y 2013)",
             "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2015&idcom=5101"
         },
         {
@@ -21,15 +21,23 @@
         {
             "nombre": "BCN, Reporte Comunal 2025: Valparaíso (CASEN 2022)",
             "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2025&idcom=5101"
+        },
+        {
+            "nombre": "Ministerio de Desarrollo Social, «Situación de la pobreza en Chile», CASEN 2013: serie comparada y tablas por región",
+            "url": "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2013/Casen2013_Situacion_Pobreza_Chile.pdf"
         }
     ],
     "consultado": "2026-12-20",
-    "nota": "Medición anterior a la CASEN 2024, que cambió la línea de pobreza: estas cifras no se comparan con las de 2024. El valor del país en 2015 se omite porque la cifra publicada no calza con la nacional oficial.",
+    "nota": "Medición anterior a la de 2024, que cambió la línea de pobreza: no se compara con el gráfico de arriba. La región y el país de 2015 se omiten porque las cifras publicadas junto a la comuna no calzan con las oficiales.",
     "series": [
         {
             "nombre": "Comuna de Valparaíso",
             "corto": "Comuna",
             "puntos": [
+                [
+                    2011,
+                    22.3
+                ],
                 [
                     2013,
                     16.9
@@ -53,9 +61,39 @@
             ]
         },
         {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    2011,
+                    24.5
+                ],
+                [
+                    2013,
+                    15.6
+                ],
+                [
+                    2017,
+                    7.1
+                ],
+                [
+                    2020,
+                    11.3
+                ],
+                [
+                    2022,
+                    6.6
+                ]
+            ]
+        },
+        {
             "nombre": "País",
             "corto": "País",
             "puntos": [
+                [
+                    2011,
+                    22.2
+                ],
                 [
                     2013,
                     14.4
