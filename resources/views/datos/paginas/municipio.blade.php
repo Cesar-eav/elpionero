@@ -35,9 +35,10 @@
     $masFcm = $comunas->sortByDesc('fcm')->first()['comuna'] === $valpo['comuna'];
 
     $colores = ['propios' => Grafico::DESTACADO, 'fcm' => Grafico::CONTEXTO[0], 'transferencias' => Grafico::CONTEXTO[1], 'otros' => '#d9d1c4'];
-    // Botones de los controles: el año es un radio; pesos y por habitante, interruptores (casilla que se rellena)
+    // Botones de los controles: el año es un radio; pesos y por habitante, interruptores (la perilla pasa a la derecha)
     $opcion = 'flex min-h-[2.5rem] cursor-pointer items-center border-2 border-tinta px-3 font-rotulo text-sm font-bold hover:bg-pliego peer-checked:bg-tinta peer-checked:text-papel peer-focus-visible:ring-2 peer-focus-visible:ring-sol peer-focus-visible:ring-offset-2';
-    $interruptor = $opcion . ' gap-2 whitespace-nowrap peer-checked:[&_.caja]:bg-current';
+    $interruptor = $opcion . ' gap-2 whitespace-nowrap peer-checked:[&_.perilla]:translate-x-3';
+    $perilla = '<span class="relative h-4 w-7 shrink-0 border-2 border-current" aria-hidden="true"><span class="perilla absolute left-0.5 top-0.5 h-2 w-2 bg-current transition-transform motion-reduce:transition-none"></span></span>';
 @endphp
 
 {{-- Antes del componente: el layout pinta el stack al cerrarse --}}
@@ -88,8 +89,8 @@
                 </fieldset>
                 <fieldset class="flex shrink-0 gap-1">
                     <legend class="sr-only">Cómo ver los montos</legend>
-                    <label class="relative"><input type="checkbox" name="pesos" value="{{ $explorador['base'] }}" class="peer sr-only"><span class="{{ $interruptor }}"><span class="caja h-3.5 w-3.5 border-2 border-current" aria-hidden="true"></span>En pesos de {{ $explorador['base'] }}</span></label>
-                    <label class="relative"><input type="checkbox" name="medida" value="habitante" class="peer sr-only"><span class="{{ $interruptor }}"><span class="caja h-3.5 w-3.5 border-2 border-current" aria-hidden="true"></span>Por habitante</span></label>
+                    <label class="relative"><input type="checkbox" role="switch" name="pesos" value="{{ $explorador['base'] }}" class="peer sr-only"><span class="{{ $interruptor }}">{!! $perilla !!}En pesos de {{ $explorador['base'] }}</span></label>
+                    <label class="relative"><input type="checkbox" role="switch" name="medida" value="habitante" class="peer sr-only"><span class="{{ $interruptor }}">{!! $perilla !!}Por habitante</span></label>
                 </fieldset>
             </div>
         </form>

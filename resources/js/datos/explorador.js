@@ -263,6 +263,30 @@ export function iniciarExplorador(raiz) {
 
     centrarAno();
     document.fonts?.ready.then(centrarAno); // con las letras cargadas, los botones cambian de ancho
+    sinSaltoAlEnfocar(form.querySelector('[data-anos]'));
+}
+
+/**
+ * Chrome, al enfocar un año (toque o teclado) con la página bajada, la sube cientos de píxeles: el año va en
+ * una fila que se desliza dentro de controles fijos, y calcula mal dónde está. Si el año ya estaba a la vista,
+ * se vuelve a donde estaba la página antes de pintar.
+ */
+function sinSaltoAlEnfocar(fila) {
+    if (!fila) return;
+    let quieta = window.scrollY;
+    window.addEventListener('scroll', () => { quieta = window.scrollY; }, { passive: true });
+    fila.addEventListener('focusin', (e) => {
+        const antes = quieta;
+        const volver = () => {
+            const despues = window.scrollY;
+            if (Math.abs(despues - antes) < 2) return;
+            window.scrollTo({ top: antes, behavior: 'instant' });
+            const r = e.target.parentElement.getBoundingClientRect();
+            if (r.top < 0 || r.bottom > window.innerHeight) window.scrollTo({ top: despues, behavior: 'instant' });
+        };
+        volver();
+        requestAnimationFrame(volver);
+    });
 }
 
 /** En el celular los años van en una fila que se desliza: deja el elegido a la vista sin mover la página */
