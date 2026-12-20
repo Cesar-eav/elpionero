@@ -1,7 +1,11 @@
 /**
  * Explorador del presupuesto municipal (datos/paginas/municipio): con los datos que deja el servidor en
- * <script type="application/json" data-datos>, pinta para el año y la vista elegidos las cifras, de dónde viene la
- * plata (con desglose al tocar cada parte) y en qué se gasta. La vista queda en la dirección para compartirla.
+ * <script type="application/json" data-datos>, pinta para el año y la vista elegidos las cifras, de dónde vino la
+ * plata (con desglose al tocar cada parte) y en qué se gastó. La vista queda en la dirección para compartirla.
+ *
+ * Para que se entienda qué cambia al apretar un botón: los títulos dicen el año y la medida, cada texto que cambia
+ * se marca un momento (.cambio, en sitio.css) y las barras se estiran con transición. Por eso las filas se crean una
+ * vez y después solo se actualizan.
  */
 import { composicion, convertir, escribirEstado, leerEstado, numero, pesos, porcentaje, variacion } from './cuentas.js';
 
@@ -12,6 +16,10 @@ const crear = (etiqueta, clase = '', texto = '') => {
     return el;
 };
 
+const BARRA = 'transition-[width] duration-500 ease-out motion-reduce:transition-none';
+const ROTULOS = { ingreso: 'Ingresos', gasto: 'Gastos', diferencia: 'Diferencia', propios: 'Recauda ella misma' };
+const FRASE = { propios: 'los recaudó ella misma', fcm: 'vinieron del Fondo Común Municipal', transferencias: 'fueron transferencias', otros: 'fueron otros ingresos' };
+
 export function iniciarExplorador(raiz) {
     const datos = JSON.parse(raiz.querySelector('[data-datos]').textContent);
     const colores = JSON.parse(raiz.dataset.colores);
@@ -19,15 +27,47 @@ export function iniciarExplorador(raiz) {
     const anuncio = raiz.querySelector('[data-anuncio]');
     let estado = leerEstado(window.location.search, datos);
     let abierta = null; // parte de los ingresos con el desglose abierto
+    let primera = true; // en la primera pintada no se marca nada
 
     const valor = (miles, ano = estado.ano) => convertir(miles, ano, estado, datos);
-    const unidad = () => (estado.medida === 'habitante' ? ' por habitante' : '')
-        + (estado.pesos === 'corrientes' ? '' : `, en pesos de ${datos.base}`);
+    const enPesos = () => (estado.pesos === 'corrientes' ? 'en pesos de cada año' : `en pesos de ${datos.base}`);
 
+    /** Cambia un texto y, si cambió de verdad, lo marca un momento */
+    function poner(el, texto) {
+        if (el.textContent === texto) return;
+        el.textContent = texto;
+        if (primera) return;
+        el.classList.remove('cambio');
+        void el.offsetWidth; // reinicia la animación si ya estaba
+        el.classList.add('cambio');
+    }
+
+    /** Deja los hijos en el orden de `nodos` sin sacarlos si ya están en ese orden (así no se corta la transición) */
+    function ordenar(contenedor, nodos) {
+        const iguales = nodos.length === contenedor.children.length && nodos.every((n, i) => contenedor.children[i] === n);
+        if (!iguales) contenedor.replaceChildren(...nodos);
+    }
+
+    function pintarEncabezados() {
+        const { ano, medida } = estado;
+        const quien = medida === 'habitante' ? 'por habitante' : 'totales de la Municipalidad';
+        // En el año base, «en pesos de ese año» no cambia nada: se dice, para que no parezca que el botón no anda
+        const igual = estado.pesos !== 'corrientes' && ano === datos.base
+            ? ` En ${ano} son los mismos que los de cada año: elige otro año para ver el ajuste por inflación.` : '';
+        poner(raiz.querySelector('[data-viendo]'), `Montos de ${ano}, ${enPesos()}, ${quien}.${igual}`);
+        raiz.querySelectorAll('[data-ano]').forEach((el) => poner(el, String(ano)));
+        const unidad = `${enPesos()[0].toUpperCase()}${enPesos().slice(1)}${medida === 'habitante' ? ', por habitante' : ''}.`;
+        raiz.querySelectorAll('[data-unidad]').forEach((el) => poner(el, unidad));
+        raiz.querySelectorAll('[data-cifra]').forEach((el) => poner(el.querySelector('[data-rotulo]'), `${ROTULOS[el.dataset.cifra]} ${ano}`));
+    }
+
+    /** Cifra grande: el número va grande y «mil millones», chico al lado (como en el servidor) */
     function cifra(clave, texto, contexto) {
         const el = raiz.querySelector(`[data-cifra="${clave}"]`);
-        el.querySelector('[data-valor]').textContent = texto;
-        if (contexto) el.querySelector('[data-contexto]').textContent = contexto;
+        const [numeroCifra, ...unidadCifra] = texto.split(' ');
+        poner(el.querySelector('[data-valor]'), numeroCifra);
+        if (clave !== 'propios') poner(el.querySelector('[data-unidad-valor]'), unidadCifra.join(' '));
+        if (contexto) poner(el.querySelector('[data-contexto]'), contexto);
     }
 
     function pintarCifras() {
@@ -42,85 +82,125 @@ export function iniciarExplorador(raiz) {
             return v ? ` ${v}${real} respecto de ${anterior}.` : '';
         };
 
-        cifra('ingreso', pesos(valor(ingreso)), `Ingreso total percibido en ${ano}${unidad()}.${cambio(datos.ingresos.total)}`);
-        cifra('gasto', pesos(valor(gasto)), `Gasto total devengado en ${ano}${unidad()}.${cambio(datos.gastos.total)}`);
-        cifra('diferencia', pesos(valor(ingreso) - valor(gasto)));
-        cifra('propios', numero((datos.ingresos.partes[0].valores[ano] / ingreso) * 100, 1),
-            `De sus ingresos de ${ano} (ingresos propios permanentes).`);
+        // Cada cifra dice su medida: en el celular, la línea «Montos de…» puede haber quedado fuera de la pantalla
+        const medida = `${porPersona() ? ', por habitante' : ''}${estado.pesos === 'corrientes' ? '' : `, en pesos de ${datos.base}`}`;
+        cifra('ingreso', pesos(valor(ingreso)), `Ingreso total percibido${medida}.${cambio(datos.ingresos.total)}`);
+        cifra('gasto', pesos(valor(gasto)), `Gasto total devengado${medida}.${cambio(datos.gastos.total)}`);
+        cifra('diferencia', pesos(valor(ingreso) - valor(gasto)), `Ingresos menos gastos${medida}. No es el déficit oficial: ver el glosario.`);
+        cifra('propios', numero((datos.ingresos.partes[0].valores[ano] / ingreso) * 100, 1));
+    }
+
+    // --- De dónde vino la plata ---------------------------------------------------------------------------
+    const barra = raiz.querySelector('[data-barra]');
+    const lista = raiz.querySelector('[data-partes]');
+    const tramos = new Map();
+    const filasPartes = new Map();
+    const nombre = (clave) => datos.ingresos.partes.find((p) => p.clave === clave)?.nombre ?? 'Otros ingresos';
+
+    function filaParte(clave) {
+        const li = crear('li');
+        const boton = crear('button', 'grid w-full grid-cols-[1rem_1fr_auto] items-baseline gap-x-3 py-3 text-left hover:bg-pliego focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol');
+        boton.type = 'button';
+        boton.setAttribute('aria-controls', `desglose-${clave}`);
+        const muestra = crear('span', 'h-3 w-3 self-center');
+        muestra.style.background = colores[clave];
+        const texto = crear('span', 'font-rotulo font-bold leading-snug', nombre(clave));
+        const flecha = crear('span', 'menor ml-2 font-normal');
+        texto.append(flecha);
+        const monto = crear('span', 'text-right font-rotulo text-sm font-bold tabular-nums');
+        const parte = crear('span', 'menor block font-normal');
+        const cifras = crear('span', 'text-right');
+        cifras.append(monto, parte);
+        boton.append(muestra, texto, cifras);
+        boton.addEventListener('click', () => {
+            abierta = abierta === clave ? null : clave;
+            pintarIngresos();
+        });
+        const detalle = crear('div', 'pb-4 pl-7 pr-1');
+        detalle.id = `desglose-${clave}`;
+        li.append(boton, detalle);
+        return { li, boton, flecha, monto, parte, detalle };
     }
 
     function pintarIngresos() {
         const { ano } = estado;
         const total = datos.ingresos.total[ano];
         const partes = composicion(datos.ingresos.partes.map((p) => ({ clave: p.clave, valor: p.valores[ano] })), total);
-        const nombre = (clave) => datos.ingresos.partes.find((p) => p.clave === clave)?.nombre ?? 'Otros ingresos';
 
-        const barra = raiz.querySelector('[data-barra]');
-        barra.replaceChildren(...partes.map((p) => {
-            const tramo = crear('span', 'h-full border-r-2 border-papel last:border-r-0');
+        ordenar(barra, partes.map((p) => {
+            if (!tramos.has(p.clave)) {
+                const tramo = crear('span', `h-full border-r-2 border-papel last:border-r-0 ${BARRA}`);
+                tramo.style.background = colores[p.clave];
+                tramos.set(p.clave, tramo);
+            }
+            const tramo = tramos.get(p.clave);
             tramo.style.width = `${p.proporcion * 100}%`;
-            tramo.style.background = colores[p.clave];
             return tramo;
         }));
 
-        const lista = raiz.querySelector('[data-partes]');
-        lista.replaceChildren(...partes.map((p) => {
-            const info = datos.ingresos.partes.find((x) => x.clave === p.clave);
-            const li = crear('li');
-            const boton = crear('button', 'grid w-full grid-cols-[1rem_1fr_auto] items-baseline gap-x-3 py-3 text-left hover:bg-pliego focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol');
-            boton.type = 'button';
-            boton.setAttribute('aria-expanded', String(abierta === p.clave));
-            boton.setAttribute('aria-controls', `desglose-${p.clave}`);
-            const muestra = crear('span', 'h-3 w-3 self-center');
-            muestra.style.background = colores[p.clave];
-            const texto = crear('span', 'font-rotulo font-bold leading-snug');
-            texto.append(nombre(p.clave), crear('span', 'menor ml-2 font-normal', abierta === p.clave ? '▴' : '▾'));
-            const cifras = crear('span', 'text-right font-rotulo text-sm font-bold tabular-nums');
-            cifras.append(pesos(valor(p.valor)), crear('span', 'menor block font-normal', porcentaje(p.proporcion)));
-            boton.append(muestra, texto, cifras);
-            boton.addEventListener('click', () => {
-                abierta = abierta === p.clave ? null : p.clave;
-                pintarIngresos();
-                lista.querySelector(`[aria-controls="desglose-${p.clave}"]`).focus();
-            });
-
-            const detalle = crear('div', 'pb-4 pl-7 pr-1');
-            detalle.id = `desglose-${p.clave}`;
-            detalle.hidden = abierta !== p.clave;
-            detalle.append(crear('p', 'leading-snug', info?.explica ?? datos.ingresos.otros));
-            if (info?.desglose) detalle.append(desglose(info, p.valor));
-            if (info?.aporta) {
-                const aporte = info.aporta.valores[ano];
-                detalle.append(crear('p', 'menor mt-2',
-                    `Ese año la Municipalidad aportó al Fondo ${pesos(valor(aporte))}: por cada peso que puso, recibió ${numero(p.valor / aporte, 1)}.`));
-            }
-            li.append(boton, detalle);
-            return li;
+        ordenar(lista, partes.map((p) => {
+            if (!filasPartes.has(p.clave)) filasPartes.set(p.clave, filaParte(p.clave));
+            const fila = filasPartes.get(p.clave);
+            const abiertaAqui = abierta === p.clave;
+            fila.boton.setAttribute('aria-expanded', String(abiertaAqui));
+            fila.flecha.textContent = abiertaAqui ? '▴' : '▾';
+            poner(fila.monto, pesos(valor(p.valor)));
+            poner(fila.parte, porcentaje(p.proporcion));
+            fila.detalle.hidden = !abiertaAqui;
+            if (abiertaAqui) pintarDetalle(fila.detalle, p);
+            return fila.li;
         }));
 
-        // «De cada $1.000…»: proporciones, no cambian con la vista
-        const frase = { propios: 'los recaudó ella misma', fcm: 'vinieron del Fondo Común Municipal', transferencias: 'fueron transferencias', otros: 'fueron otros ingresos' };
-        const milesimas = partes.map((p) => `$${numero(p.proporcion * 1000)} ${frase[p.clave]}`);
-        raiz.querySelector('[data-de-cada]').textContent = `De cada $1.000 que recibió la Municipalidad en ${ano}, ${milesimas.slice(0, -1).join(', ')} y ${milesimas.at(-1)}.`;
+        // «De cada $1.000…»: proporciones del año (no cambian con pesos ni por habitante)
+        const milesimas = partes.map((p) => `$${numero(p.proporcion * 1000)} ${FRASE[p.clave]}`);
+        poner(raiz.querySelector('[data-de-cada]'),
+            `De cada $1.000 que recibió la Municipalidad en ${ano}, ${milesimas.slice(0, -1).join(', ')} y ${milesimas.at(-1)}.`);
     }
 
-    function desglose(info, totalParte) {
+    function pintarDetalle(detalle, parte) {
         const { ano } = estado;
-        const items = info.desglose.map((d) => ({ nombre: d.nombre, valor: d.valores[ano] }));
-        const suma = items.reduce((s, i) => s + i.valor, 0);
-        if (totalParte > suma) items.push({ nombre: info.resto, valor: totalParte - suma, calculado: true });
-        const ul = crear('ul', 'mt-3 space-y-1.5');
-        items.forEach((i) => {
-            const li = crear('li', 'grid grid-cols-[1fr_auto] gap-x-3 font-rotulo text-sm');
-            li.append(crear('span', '', i.nombre + (i.calculado ? ' *' : '')),
-                crear('span', 'text-right font-bold tabular-nums', `${pesos(valor(i.valor))} · ${porcentaje(i.valor / totalParte)}`));
-            ul.append(li);
-        });
-        if (items.some((i) => i.calculado)) {
-            const nota = crear('li', 'menor pt-1', '* Diferencia calculada por El Pionero.');
-            ul.append(nota);
+        const info = datos.ingresos.partes.find((x) => x.clave === parte.clave);
+        detalle.replaceChildren(crear('p', 'leading-snug', info?.explica ?? datos.ingresos.otros));
+
+        if (info?.desglose) {
+            const items = info.desglose.map((d) => ({ nombre: d.nombre, valor: d.valores[ano] }));
+            const suma = items.reduce((s, i) => s + i.valor, 0);
+            if (parte.valor > suma) items.push({ nombre: info.resto, valor: parte.valor - suma, calculado: true });
+            const ul = crear('ul', 'mt-3 space-y-1.5');
+            items.forEach((i) => {
+                const li = crear('li', 'grid grid-cols-[1fr_auto] gap-x-3 font-rotulo text-sm');
+                li.append(crear('span', '', i.nombre + (i.calculado ? ' *' : '')),
+                    crear('span', 'text-right font-bold tabular-nums', `${pesos(valor(i.valor))} · ${porcentaje(i.valor / parte.valor)}`));
+                ul.append(li);
+            });
+            if (items.some((i) => i.calculado)) ul.append(crear('li', 'menor pt-1', '* Diferencia calculada por El Pionero.'));
+            detalle.append(ul);
         }
-        return ul;
+        if (info?.aporta) {
+            const aporte = info.aporta.valores[ano];
+            detalle.append(crear('p', 'menor mt-2',
+                `Ese año la Municipalidad aportó al Fondo ${pesos(valor(aporte))}: por cada peso que puso, recibió ${numero(parte.valor / aporte, 1)}.`));
+        }
+    }
+
+    // --- En qué se gastó -----------------------------------------------------------------------------------
+    const listaAreas = raiz.querySelector('[data-areas]');
+    const filasAreas = new Map();
+
+    function filaArea() {
+        const li = crear('li');
+        const fila = crear('div', 'flex items-baseline justify-between gap-3 font-rotulo text-sm');
+        const izquierda = crear('span', 'min-w-0');
+        const nombreArea = crear('span', 'font-bold');
+        const parte = crear('span', 'menor ml-2 whitespace-nowrap');
+        izquierda.append(nombreArea, parte);
+        const monto = crear('span', 'shrink-0 whitespace-nowrap font-bold tabular-nums');
+        fila.append(izquierda, monto);
+        const pista = crear('div', 'mt-1 h-4 bg-pliego');
+        const barraArea = crear('div', `h-full ${BARRA}`);
+        pista.append(barraArea);
+        li.append(fila, pista);
+        return { li, nombreArea, parte, monto, barraArea };
     }
 
     function pintarGastos() {
@@ -128,50 +208,68 @@ export function iniciarExplorador(raiz) {
         const total = datos.gastos.total[ano];
         const areas = datos.gastos.areas.map((a) => ({ nombre: a.nombre, valor: a.valores[ano] })).sort((a, b) => b.valor - a.valor);
         const mayor = areas[0].valor;
-        raiz.querySelector('[data-areas]').replaceChildren(...areas.map((a, i) => {
-            const li = crear('li');
-            const fila = crear('div', 'flex items-baseline justify-between gap-3 font-rotulo text-sm');
-            fila.append(crear('span', 'font-bold', a.nombre), crear('span', 'font-bold tabular-nums', `${pesos(valor(a.valor))} · ${porcentaje(a.valor / total)}`));
-            const pista = crear('div', 'mt-1 h-4 bg-pliego');
-            const barra = crear('div', 'h-full');
-            barra.style.width = `max(${(a.valor / mayor) * 100}%, 2px)`;
-            barra.style.background = i === 0 ? colores.propios : colores.fcm;
-            pista.append(barra);
-            li.append(fila, pista);
-            return li;
+
+        ordenar(listaAreas, areas.map((a, i) => {
+            if (!filasAreas.has(a.nombre)) filasAreas.set(a.nombre, filaArea());
+            const fila = filasAreas.get(a.nombre);
+            fila.nombreArea.textContent = a.nombre;
+            poner(fila.parte, porcentaje(a.valor / total));
+            poner(fila.monto, pesos(valor(a.valor)));
+            fila.barraArea.style.width = `max(${(a.valor / mayor) * 100}%, 2px)`;
+            fila.barraArea.style.background = i === 0 ? colores.propios : colores.fcm;
+            return fila.li;
         }));
 
         const salud = datos.salud.valores[ano];
-        raiz.querySelector('[data-salud]').textContent = `${datos.salud.nombre} en ${ano}: ${pesos(valor(salud))}${unidad()}, `
-            + `el equivalente al ${porcentaje(salud / total)} del gasto total. Incluye dinero que en otras comunas se anota como aporte del Minsal: ver la nota de salud.`;
+        poner(raiz.querySelector('[data-salud]'), `${datos.salud.nombre} en ${ano}: ${pesos(valor(salud))}${porPersona() ? ' por habitante' : ''}, `
+            + `el equivalente al ${porcentaje(salud / total)} del gasto total. Incluye dinero que en otras comunas se anota como aporte del Minsal: ver la nota de salud.`);
     }
 
-    function pintar(anunciar = false) {
+    function pintar() {
+        pintarEncabezados();
         pintarCifras();
         pintarIngresos();
         pintarGastos();
-        if (anunciar) {
-            const ingreso = raiz.querySelector('[data-cifra="ingreso"] [data-valor]').textContent;
-            anuncio.textContent = `${estado.ano}${unidad()}: ingresos ${ingreso}.`;
+        if (!primera) {
+            const ingreso = raiz.querySelector('[data-cifra="ingreso"] p:nth-of-type(2)').textContent;
+            anuncio.textContent = `${raiz.querySelector('[data-viendo]').textContent} Ingresos: ${ingreso}.`;
         }
+        primera = false;
+    }
+
+    function porPersona() {
+        return estado.medida === 'habitante';
     }
 
     // Controles: reflejan la vista de la dirección y, al cambiar, la guardan en ella
     form.elements.ano.value = String(estado.ano);
-    form.elements.pesos.value = String(estado.pesos);
-    form.elements.medida.value = estado.medida;
+    form.elements.pesos.checked = estado.pesos !== 'corrientes';
+    form.elements.medida.checked = estado.medida === 'habitante';
     form.addEventListener('change', () => {
         estado = {
             ano: Number(form.elements.ano.value),
-            pesos: form.elements.pesos.value === 'corrientes' ? 'corrientes' : Number(form.elements.pesos.value),
-            medida: form.elements.medida.value,
+            pesos: form.elements.pesos.checked ? datos.base : 'corrientes',
+            medida: form.elements.medida.checked ? 'habitante' : 'total',
         };
         history.replaceState(null, '', `${window.location.pathname}${escribirEstado(estado, datos)}${window.location.hash}`);
-        pintar(true);
+        pintar();
+        centrarAno();
     });
     form.addEventListener('submit', (e) => e.preventDefault());
 
     form.hidden = false;
-    raiz.querySelector('[data-interactivo]').hidden = false;
+    raiz.querySelectorAll('[data-interactivo], [data-con-js]').forEach((el) => { el.hidden = false; });
     pintar();
+
+    centrarAno();
+    document.fonts?.ready.then(centrarAno); // con las letras cargadas, los botones cambian de ancho
+}
+
+/** En el celular los años van en una fila que se desliza: deja el elegido a la vista sin mover la página */
+function centrarAno() {
+    const fila = document.querySelector('[data-anos]');
+    const elegido = fila?.querySelector('input:checked')?.parentElement;
+    if (!elegido || fila.scrollWidth <= fila.clientWidth) return;
+    const desplazar = elegido.getBoundingClientRect().left - fila.getBoundingClientRect().left - (fila.clientWidth - elegido.offsetWidth) / 2;
+    fila.scrollLeft += desplazar;
 }

@@ -145,6 +145,27 @@
         @apply border-b border-filete py-2.5 pr-4 align-top last:pr-0;
     }
 
+    /* Data Valparaíso: una cifra que acaba de cambiar se marca un momento */
+    .cambio {
+        animation: cambio 1.4s ease-out;
+    }
+
+    @keyframes cambio {
+        from {
+            background-color: theme('colors.filete');
+        }
+
+        to {
+            background-color: transparent;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cambio {
+            animation: none;
+        }
+    }
+
     /* Cuerpo de columnas, editoriales y entrevistas */
     .lectura {
         @apply font-lectura text-[1.1875rem] leading-[1.65] text-tinta md:text-[1.3125rem];

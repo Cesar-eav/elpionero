@@ -56,6 +56,8 @@ class GraficoTest extends TestCase
         $this->assertSame('$8,4 millones', Grafico::pesos(8_382_000));
         $this->assertSame('$434.948', Grafico::pesos(434_948.15));
         $this->assertSame('−$4,5 mil millones', Grafico::pesos(-4_515_702_000));
+        $this->assertSame(['$140', 'mil millones'], Grafico::pesosPartes(139_988_933_000));
+        $this->assertSame(['$434.948', ''], Grafico::pesosPartes(434_948.15));
     }
 
     public function test_el_eje_no_baja_de_cero_si_los_datos_no_lo_hacen(): void

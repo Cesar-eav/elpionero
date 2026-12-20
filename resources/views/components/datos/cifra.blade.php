@@ -1,9 +1,9 @@
-{{-- Cifra grande de la portada: rótulo, número, unidad y una línea de contexto. `chica`: para montos largos («$140 mil millones») --}}
-@props(['rotulo', 'valor', 'unidad' => null, 'contexto' => null, 'enlace' => null, 'chica' => false])
+{{-- Cifra grande de la portada: rótulo, número, unidad (chica, al lado) y una línea de contexto --}}
+@props(['rotulo', 'valor', 'unidad' => null, 'contexto' => null, 'enlace' => null])
 
 <div {{ $attributes->merge(['class' => 'border-t-2 border-tinta pt-3']) }}>
-    <p class="antetitulo">{{ $rotulo }}</p>
-    <p class="mt-2 font-lectura {{ $chica ? 'text-4xl lg:text-[2rem] xl:text-4xl' : 'text-5xl' }} font-semibold leading-none tracking-tight tabular-nums"><span data-valor>{{ $valor }}</span>@if ($unidad)<span class="ml-1 font-rotulo text-lg font-bold">{{ $unidad }}</span>@endif</p>
+    <p class="antetitulo" data-rotulo>{{ $rotulo }}</p>
+    <p class="mt-2 font-lectura text-5xl font-semibold leading-none tracking-tight tabular-nums"><span data-valor>{{ $valor }}</span><span class="ml-1 font-rotulo text-lg font-bold tracking-normal" data-unidad-valor>{{ $unidad }}</span></p>
     @if ($contexto)
         <p class="menor mt-2" data-contexto>{{ $contexto }}</p>
     @endif

@@ -41,6 +41,12 @@ class Grafico
         };
     }
 
+    /** pesos() en dos partes, para una cifra grande: ['$140', 'mil millones'] o ['$434.948', ''] */
+    public static function pesosPartes(float|int $valor): array
+    {
+        return array_pad(explode(' ', self::pesos($valor), 2), 2, '');
+    }
+
     /** Colores de las marcas: lo que se destaca en rojo (texto), el contexto en tinta y luego en gris */
     public const DESTACADO = '#c0301e';
     public const CONTEXTO = ['#111111', '#8f877b', '#5c564e'];

@@ -35,7 +35,9 @@
     $masFcm = $comunas->sortByDesc('fcm')->first()['comuna'] === $valpo['comuna'];
 
     $colores = ['propios' => Grafico::DESTACADO, 'fcm' => Grafico::CONTEXTO[0], 'transferencias' => Grafico::CONTEXTO[1], 'otros' => '#d9d1c4'];
-    $opcion = 'flex min-h-[2.75rem] cursor-pointer items-center border-2 border-tinta px-3 font-rotulo text-sm font-bold peer-checked:bg-tinta peer-checked:text-papel peer-focus-visible:ring-2 peer-focus-visible:ring-sol peer-focus-visible:ring-offset-2';
+    // Botones de los controles: el año es un radio; pesos y por habitante, interruptores (casilla que se rellena)
+    $opcion = 'flex min-h-[2.5rem] cursor-pointer items-center border-2 border-tinta px-3 font-rotulo text-sm font-bold hover:bg-pliego peer-checked:bg-tinta peer-checked:text-papel peer-focus-visible:ring-2 peer-focus-visible:ring-sol peer-focus-visible:ring-offset-2';
+    $interruptor = $opcion . ' gap-2 whitespace-nowrap peer-checked:[&_.caja]:bg-current';
 @endphp
 
 {{-- Antes del componente: el layout pinta el stack al cerrarse --}}
@@ -45,7 +47,7 @@
 
 <x-datos.pagina :seccion="$seccion" :columnas="$columnas"
     bajada="Cuánto recibe y cuánto gasta la Municipalidad de Valparaíso, de dónde viene la plata y en qué se usa, año por año, en pesos de cada año o de hoy, y comparada con otras comunas grandes."
-    :indice="['explorador' => 'Año por año', 'en-el-tiempo' => 'En el tiempo', 'comparacion' => 'Otras comunas', 'planes' => 'Planes', 'participacion' => 'Participación', 'glosario' => 'Glosario', 'metodo' => 'Cómo lo hicimos']">
+    :indice="['explorador' => 'Explora', 'en-el-tiempo' => 'En el tiempo', 'comparacion' => 'Otras comunas', 'planes' => 'Planes', 'participacion' => 'Participación', 'glosario' => 'Glosario', 'metodo' => 'Cómo lo hicimos']">
 
     {{-- Lo principal, en palabras --}}
     <section class="grid gap-x-12 gap-y-6 py-12 grid-cols-1 lg:grid-cols-12" aria-label="Resumen">
@@ -58,73 +60,75 @@
         </div>
     </section>
 
-    {{-- Explorador: sin JavaScript se ven las cifras del último año; con él, se elige año, pesos y medida --}}
-    <section id="explorador" class="scroll-mt-16 border-t-2 border-tinta py-12" aria-labelledby="titulo-explorador"
+    {{--
+        Explorador: sin JavaScript se ven las cifras del último año. Con él, los controles quedan fijos mientras se
+        recorre la sección, los títulos dicen qué año y qué medida se ve, y lo que cambia se resalta un momento.
+    --}}
+    <section id="explorador" class="scroll-mt-16 border-t-2 border-tinta pb-4 pt-12" aria-labelledby="titulo-explorador"
         data-explorador data-colores='@json($colores)'>
         <script type="application/json" data-datos>@json($explorador)</script>
 
-        <div class="flex flex-wrap items-end justify-between gap-6">
-            <h2 id="titulo-explorador" class="titular text-4xl">Año por año</h2>
-            <p class="menor max-w-md">Montos de SINIM. «Pesos de {{ $explorador['base'] }}» y «por habitante» son cálculos de El Pionero: ver <a href="#metodo" class="font-bold text-tinta underline decoration-rojo decoration-2 underline-offset-4">cómo lo hicimos</a>.</p>
-        </div>
+        <h2 id="titulo-explorador" class="titular text-4xl">Explora el presupuesto</h2>
+        <p class="mt-3 max-w-2xl text-lg leading-snug" data-con-js hidden>Elige un año y cómo ver los montos: cambian las cuatro cifras,
+            de dónde vino la plata y en qué se gastó.</p>
+        <p class="menor mt-2 max-w-2xl">Montos de SINIM. «En pesos de {{ $explorador['base'] }}» y «por habitante» son cálculos de El Pionero:
+            ver <a href="#metodo" class="font-bold text-tinta underline decoration-rojo decoration-2 underline-offset-4">cómo lo hicimos</a>.</p>
 
-        <form class="mt-6 space-y-4" data-controles hidden aria-label="Elegir qué mostrar">
-            <fieldset>
-                <legend class="antetitulo">Año</legend>
-                <div class="mt-2 flex flex-wrap gap-1">
-                    @foreach ($explorador['anos'] as $a)
-                        <label><input type="radio" name="ano" value="{{ $a }}" class="peer sr-only" @checked($a === $ano)><span class="{{ $opcion }} tabular-nums">{{ $a }}</span></label>
-                    @endforeach
-                </div>
-            </fieldset>
-            <div class="flex flex-wrap gap-x-8 gap-y-4">
-                <fieldset>
-                    <legend class="antetitulo">Pesos</legend>
-                    <div class="mt-2 flex gap-1">
-                        <label><input type="radio" name="pesos" value="corrientes" class="peer sr-only" checked><span class="{{ $opcion }}">De cada año</span></label>
-                        <label><input type="radio" name="pesos" value="{{ $explorador['base'] }}" class="peer sr-only"><span class="{{ $opcion }}">De {{ $explorador['base'] }}</span></label>
+        {{-- Fijos bajo el menú (y bajo el índice, en pantallas grandes) mientras se recorre el explorador --}}
+        <form class="sticky top-[var(--menu-fijo)] z-20 mt-6 border-y-2 border-tinta bg-papel py-2 lg:top-[calc(var(--menu-fijo)+2.875rem)]"
+            data-controles hidden aria-label="Qué mostrar">
+            <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+                <fieldset class="min-w-0">
+                    <legend class="sr-only">Año</legend>
+                    <div class="flex gap-1 overflow-x-auto pb-1.5 [scrollbar-width:thin] lg:pb-0" data-anos>
+                        @foreach ($explorador['anos'] as $a)
+                            <label class="relative shrink-0"><input type="radio" name="ano" value="{{ $a }}" class="peer sr-only" @checked($a === $ano)><span class="{{ $opcion }} tabular-nums">{{ $a }}</span></label>
+                        @endforeach
                     </div>
                 </fieldset>
-                <fieldset>
-                    <legend class="antetitulo">Medida</legend>
-                    <div class="mt-2 flex gap-1">
-                        <label><input type="radio" name="medida" value="total" class="peer sr-only" checked><span class="{{ $opcion }}">Total</span></label>
-                        <label><input type="radio" name="medida" value="habitante" class="peer sr-only"><span class="{{ $opcion }}">Por habitante</span></label>
-                    </div>
+                <fieldset class="flex shrink-0 gap-1">
+                    <legend class="sr-only">Cómo ver los montos</legend>
+                    <label class="relative"><input type="checkbox" name="pesos" value="{{ $explorador['base'] }}" class="peer sr-only"><span class="{{ $interruptor }}"><span class="caja h-3.5 w-3.5 border-2 border-current" aria-hidden="true"></span>En pesos de {{ $explorador['base'] }}</span></label>
+                    <label class="relative"><input type="checkbox" name="medida" value="habitante" class="peer sr-only"><span class="{{ $interruptor }}"><span class="caja h-3.5 w-3.5 border-2 border-current" aria-hidden="true"></span>Por habitante</span></label>
                 </fieldset>
             </div>
         </form>
 
         <p class="sr-only" aria-live="polite" data-anuncio></p>
 
-        <div class="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            <x-datos.cifra rotulo="Ingresos" :valor="Grafico::pesos($ingreso)" :contexto="'Ingreso total percibido en ' . $ano . '.'" data-cifra="ingreso" chica />
-            <x-datos.cifra rotulo="Gastos" :valor="Grafico::pesos($gasto)" :contexto="'Gasto total devengado en ' . $ano . '.'" data-cifra="gasto" chica />
-            <x-datos.cifra rotulo="Diferencia" :valor="Grafico::pesos($ingreso - $gasto)" contexto="Ingresos menos gastos. No es el déficit oficial: ver el glosario." data-cifra="diferencia" chica />
-            <x-datos.cifra rotulo="Recauda ella misma" :valor="Grafico::numero($propios / $ingreso * 100, 1)" unidad="%" :contexto="'De sus ingresos de ' . $ano . ' (ingresos propios permanentes).'" data-cifra="propios" chica />
+        <p class="mt-8 font-rotulo text-sm font-bold" data-viendo>Montos de {{ $ano }}, en pesos de cada año, totales de la Municipalidad.</p>
+        <div class="mt-4 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach (['ingreso' => ['Ingresos', $ingreso, 'Ingreso total percibido.'], 'gasto' => ['Gastos', $gasto, 'Gasto total devengado.'], 'diferencia' => ['Diferencia', $ingreso - $gasto, 'Ingresos menos gastos. No es el déficit oficial: ver el glosario.']] as $clave => [$rotulo, $monto, $contexto])
+                @php [$numero, $unidad] = Grafico::pesosPartes($monto); @endphp
+                <x-datos.cifra :rotulo="$rotulo . ' ' . $ano" :valor="$numero" :unidad="$unidad" :contexto="$contexto" :data-cifra="$clave" />
+            @endforeach
+            <x-datos.cifra :rotulo="'Recauda ella misma ' . $ano" :valor="Grafico::numero($propios / $ingreso * 100, 1)" unidad="%" contexto="De sus ingresos (ingresos propios permanentes). Es un porcentaje: no cambia con pesos ni por habitante." data-cifra="propios" />
         </div>
 
-        <div class="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-2" data-interactivo hidden>
+        <div class="mt-14 grid grid-cols-1 gap-x-12 gap-y-14 lg:grid-cols-2" data-interactivo hidden>
             <div>
-                <h3 class="font-lectura text-2xl font-semibold leading-tight">De dónde viene la plata</h3>
-                <p class="menor mt-1">Toca una parte para ver de qué está hecha.</p>
+                <h3 class="font-lectura text-2xl font-semibold leading-tight">De dónde vino la plata en <span data-ano>{{ $ano }}</span></h3>
+                <p class="menor mt-1"><span data-unidad></span> Toca una parte para ver de qué está hecha.</p>
                 <div class="mt-4 flex h-10 w-full" aria-hidden="true" data-barra></div>
                 <ul class="mt-4 divide-y divide-filete border-y border-filete" data-partes></ul>
                 <p class="mt-4 text-lg leading-snug" data-de-cada></p>
             </div>
             <div>
-                <h3 class="font-lectura text-2xl font-semibold leading-tight">En qué se gasta</h3>
-                <p class="menor mt-1">Gasto por área de gestión, de mayor a menor. Las seis suman el gasto total.</p>
+                <h3 class="font-lectura text-2xl font-semibold leading-tight">En qué se gastó en <span data-ano>{{ $ano }}</span></h3>
+                <p class="menor mt-1"><span data-unidad></span> Por área de gestión, de mayor a menor; las seis suman el gasto total.</p>
                 <ul class="mt-4 space-y-3" data-areas></ul>
                 <p class="menor mt-6 border-t border-filete pt-3" data-salud></p>
             </div>
         </div>
+
+        <p class="menor mt-12 border-t border-filete pt-3" data-con-js hidden>Hasta aquí cambia con los botones. Los gráficos de «En el tiempo»
+            muestran todos los años juntos, en pesos de cada año, y no cambian.</p>
     </section>
 
     {{-- Las series completas (también es lo que se ve sin JavaScript) --}}
     <section id="en-el-tiempo" class="scroll-mt-16 border-t-2 border-tinta py-12" aria-labelledby="titulo-tiempo">
         <h2 id="titulo-tiempo" class="titular text-4xl">En el tiempo</h2>
-        <p class="mt-3 max-w-2xl text-lg leading-snug text-gris">{{ $anoInicio }} a {{ $ano }}, en pesos de cada año, como los publica SINIM. Cada gráfico trae su tabla y su CSV.</p>
+        <p class="mt-3 max-w-2xl text-lg leading-snug text-gris">Todos los años juntos, de {{ $anoInicio }} a {{ $ano }}, en pesos de cada año, como los publica SINIM. Cada gráfico trae su tabla y su CSV.</p>
         <div class="mt-8 grid gap-x-12 gap-y-12 lg:grid-cols-2">
             @foreach (['municipio-balance', 'municipio-ingresos-montos', 'municipio-ingresos', 'municipio-ingresos-propios', 'municipio-fcm', 'municipio-gastos-areas', 'municipio-gastos-programas', 'municipio-salud', 'municipio-por-habitante'] as $clave)
                 <x-datos.grafico :indicador="$d($clave)" />

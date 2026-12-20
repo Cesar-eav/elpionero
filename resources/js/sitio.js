@@ -1,5 +1,17 @@
 /** Sitio público: menú, buscador y compartir. Sin librerías: lo del panel va en panel.js. */
 
+// Alto real del menú fijo (el de la portada es más alto que el de las demás páginas): lo que se fija debajo usa
+// --menu-fijo. El valor de sitio.css queda de respaldo. En el panel lo mide panel.js (su <header> no es `contents`).
+const partesMenu = [...document.querySelectorAll('header.contents > div')];
+if (partesMenu.length) {
+    const medirMenu = () => {
+        const fijo = partesMenu.find((d) => d.offsetHeight && getComputedStyle(d).position === 'sticky');
+        if (fijo) document.documentElement.style.setProperty('--menu-fijo', `${fijo.offsetHeight}px`);
+    };
+    const observador = new ResizeObserver(medirMenu);
+    partesMenu.forEach((d) => observador.observe(d));
+}
+
 // Botones que muestran u ocultan un panel: <button aria-controls="id" aria-expanded="false" data-alterna>
 const botones = [...document.querySelectorAll('[data-alterna]')];
 const panel = (boton) => document.getElementById(boton.getAttribute('aria-controls'));

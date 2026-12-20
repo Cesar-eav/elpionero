@@ -29,7 +29,8 @@
     <x-portadilla :titulo="$seccion['titulo']" rotulo="Data Valparaíso">{{ $bajada }}</x-portadilla>
 
     @if ($indice)
-        <nav aria-label="Partes de {{ $seccion['titulo'] }}" class="sticky top-[var(--menu-fijo)] z-30 mt-10 border-y border-tinta bg-papel">
+        {{-- Fijo solo en pantallas grandes: en el celular dejaría muy poco lugar a la página --}}
+        <nav aria-label="Partes de {{ $seccion['titulo'] }}" class="z-30 mt-10 border-y border-tinta bg-papel lg:sticky lg:top-[var(--menu-fijo)]">
             <ul class="marco flex gap-x-6 overflow-x-auto whitespace-nowrap font-rotulo text-sm font-bold">
                 @foreach ($indice as $ancla => $titulo)
                     <li><a href="#{{ $ancla }}" class="block py-3 hover:text-rojo-texto">{{ $titulo }}</a></li>
