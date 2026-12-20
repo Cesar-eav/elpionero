@@ -1,0 +1,96 @@
+{
+    "clave": "participacion-elecciones",
+    "titulo": "Participación electoral",
+    "tipo": "barras",
+    "unidad": "% de votantes",
+    "decimales": 1,
+    "origen": "Servel",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2020: Valparaíso (2017)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2020&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2023)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2025: Valparaíso (2024)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2025&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Desde 2022 el voto es obligatorio. En 2017 el país incluye el voto en el extranjero; en 2023, no. Las cifras de 2025 son provisorias (24-11-2025).",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [
+                [
+                    "Presidencial 2017 (voto voluntario)",
+                    42.23
+                ],
+                [
+                    "Plebiscito 2023",
+                    78.3
+                ],
+                [
+                    "Municipales 2024",
+                    78.1
+                ],
+                [
+                    "Presidencial 2025",
+                    78.8
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    "Presidencial 2017 (voto voluntario)",
+                    47.17
+                ],
+                [
+                    "Plebiscito 2023",
+                    85.0
+                ],
+                [
+                    "Municipales 2024",
+                    84.9
+                ],
+                [
+                    "Presidencial 2025",
+                    85.7
+                ]
+            ]
+        },
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    "Presidencial 2017 (voto voluntario)",
+                    46.68
+                ],
+                [
+                    "Plebiscito 2023",
+                    85.0
+                ],
+                [
+                    "Municipales 2024",
+                    84.9
+                ],
+                [
+                    "Presidencial 2025",
+                    85.4
+                ]
+            ]
+        }
+    ]
+}

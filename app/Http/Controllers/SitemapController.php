@@ -8,11 +8,12 @@ use App\Models\Entrevista;
 use App\Models\Noticia;
 use App\Models\Revista;
 use App\Support\Columnas;
+use App\Support\Datos;
 use Illuminate\Support\Carbon;
 
 class SitemapController extends Controller
 {
-    /** Todo lo público: columnas, quienes escriben, temas, números, editoriales, entrevistas, notas y denuncias */
+    /** Todo lo público: columnas, quienes escriben, temas, números, editoriales, entrevistas, notas, Data Valparaíso y denuncias */
     public function index()
     {
         $columnas = Columnas::todas();
@@ -31,6 +32,9 @@ class SitemapController extends Controller
         foreach ([Revista::publicadas(), Editorial::publicadas(), Entrevista::query(), Noticia::query()] as $consulta) {
             $consulta->get()->each(fn ($m) => $agregar($m->enlace(), $m->updated_at));
         }
+
+        $agregar(route('datos.index'), Datos::todos()->max('consultado'));
+        Datos::todos()->each(fn ($d) => $agregar(Datos::enlace($d), $d['consultado']));
 
         Denuncia::where('estado', 'aprobada')->get()->each(fn ($d) => $agregar(route('denuncia.show', $d), $d->updated_at));
 

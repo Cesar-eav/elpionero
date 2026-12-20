@@ -1,0 +1,34 @@
+{
+    "clave": "escolaridad",
+    "titulo": "Años de estudio en promedio, Censo 2024",
+    "tipo": "barras",
+    "unidad": "años",
+    "decimales": 1,
+    "origen": "INE, Censo de Población y Vivienda 2024",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "series": [
+        {
+            "nombre": "Años de escolaridad",
+            "puntos": [
+                [
+                    "Comuna de Valparaíso",
+                    10.9
+                ],
+                [
+                    "Región de Valparaíso",
+                    10.6
+                ],
+                [
+                    "País",
+                    10.4
+                ]
+            ]
+        }
+    ]
+}

@@ -1,0 +1,78 @@
+{
+    "clave": "pobreza-serie",
+    "titulo": "Pobreza por ingresos, 2013-2022",
+    "tipo": "lineas",
+    "unidad": "% de las personas",
+    "decimales": 1,
+    "origen": "Ministerio de Desarrollo Social y Familia, Encuesta CASEN (metodología 2013-2022; la comuna, con estimación para áreas pequeñas)",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2015: Valparaíso (CASEN 2013)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2015&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2017: Valparaíso (CASEN 2015)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2017&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (CASEN 2017 y 2020)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2025: Valparaíso (CASEN 2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2025&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Medición anterior a la CASEN 2024, que cambió la línea de pobreza: estas cifras no se comparan con las de 2024. El valor del país en 2015 se omite porque la cifra publicada no calza con la nacional oficial.",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [
+                [
+                    2013,
+                    16.9
+                ],
+                [
+                    2015,
+                    15.4
+                ],
+                [
+                    2017,
+                    7.1
+                ],
+                [
+                    2020,
+                    13.3
+                ],
+                [
+                    2022,
+                    7.4
+                ]
+            ]
+        },
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    2013,
+                    14.4
+                ],
+                [
+                    2017,
+                    8.5
+                ],
+                [
+                    2020,
+                    10.8
+                ],
+                [
+                    2022,
+                    6.5
+                ]
+            ]
+        }
+    ]
+}

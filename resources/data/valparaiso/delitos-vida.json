@@ -1,0 +1,72 @@
+{
+    "clave": "delitos-vida",
+    "titulo": "Delitos contra la vida o la integridad de las personas, 2023-2025",
+    "tipo": "barras",
+    "unidad": "denuncias por cada 100.000 habitantes",
+    "decimales": 1,
+    "origen": "Centro de Estudios y Análisis del Delito (CEAD), Subsecretaría de Prevención del Delito",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Homicidios y femicidios, violaciones y otros delitos sexuales, y lesiones graves.",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [
+                [
+                    "2023",
+                    1363.6
+                ],
+                [
+                    "2024",
+                    1305.1
+                ],
+                [
+                    "2025",
+                    1322.3
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    "2023",
+                    1176.8
+                ],
+                [
+                    "2024",
+                    1111.1
+                ],
+                [
+                    "2025",
+                    1114.7
+                ]
+            ]
+        },
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    "2023",
+                    1072.1
+                ],
+                [
+                    "2024",
+                    1040.5
+                ],
+                [
+                    "2025",
+                    1003.2
+                ]
+            ]
+        }
+    ]
+}

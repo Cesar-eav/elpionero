@@ -1,0 +1,35 @@
+{
+    "clave": "fecundidad",
+    "titulo": "Hijos por mujer (tasa global de fecundidad), 2023",
+    "tipo": "barras",
+    "unidad": "hijos por mujer",
+    "decimales": 2,
+    "origen": "DEIS, Ministerio de Salud",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Para que una población se mantenga sin migración se necesitan 2,1 hijos por mujer.",
+    "series": [
+        {
+            "nombre": "Tasa global de fecundidad",
+            "puntos": [
+                [
+                    "Comuna de Valparaíso",
+                    0.99
+                ],
+                [
+                    "Región de Valparaíso",
+                    1.18
+                ],
+                [
+                    "País",
+                    1.22
+                ]
+            ]
+        }
+    ]
+}

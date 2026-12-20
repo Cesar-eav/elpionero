@@ -31,15 +31,15 @@ class Grafico
     public const CONTEXTO = ['#111111', '#8f877b'];
 
     /**
-     * Color de cada serie: la comuna de Valparaíso (o, si no está, la última serie, que es la más reciente)
-     * va destacada; las demás toman los colores de contexto en orden fijo.
+     * Color de cada serie: va destacada la que se pida, si no la comuna de Valparaíso y, si no está, la última
+     * serie (la más reciente); las demás toman los colores de contexto en orden fijo.
      *
      * @param  array<int, string>  $nombres
      * @return array<int, string>
      */
-    public static function colores(array $nombres): array
+    public static function colores(array $nombres, ?int $destacar = null): array
     {
-        $destacada = collect($nombres)->search(fn ($n) => str_starts_with($n, 'Comuna'));
+        $destacada = $destacar ?? collect($nombres)->search(fn ($n) => str_starts_with($n, 'Comuna'));
         $destacada = $destacada === false ? count($nombres) - 1 : $destacada;
 
         $contexto = self::CONTEXTO;

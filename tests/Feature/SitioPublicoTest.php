@@ -69,7 +69,7 @@ class SitioPublicoTest extends TestCase
             '/', '/columnas', '/temas', '/firmas', '/revistas-lista', '/revista/numero-publicado', '/editoriales', '/editorial/editorial-visible',
             '/entrevistas', '/entrevista/entrevista-visible', '/cable-a-tierra', '/cable-a-tierra/cable-visible', '/articulo/escaleras-del-cerro',
             '/noticias', '/noticia/nota-visible', '/denuncias', '/denuncias/hoyo-visible', '/denuncia', '/denuncia/gracias', '/nosotros', '/apoyanos',
-            '/gracias-aporte', '/data-valparaiso', '/buscar', '/buscar?q=escaleras', '/login', '/forgot-password', '/reset-password/abc?email=luis@ejemplo.cl', '/bienvenida/abc?email=luis@ejemplo.cl',
+            '/gracias-aporte', '/data-valparaiso', '/data-valparaiso/poblacion-historica', '/buscar', '/buscar?q=escaleras', '/login', '/forgot-password', '/reset-password/abc?email=luis@ejemplo.cl', '/bienvenida/abc?email=luis@ejemplo.cl',
         ])->mapWithKeys(fn ($p) => [$p => [$p]])->all();
     }
 
@@ -80,9 +80,11 @@ class SitioPublicoTest extends TestCase
 
         $this->assertStringContainsString('class="sitio"', $html);
         $this->assertSame(1, substr_count($html, '<h1'), 'Un solo título principal');
-        foreach (['adsbygoogle', 'manosalarte', 'publicidad_', 'juana@ejemplo.cl', 'secret', 'Hoyo pendiente'] as $fuera) {
+        foreach (['adsbygoogle', 'manosalarte', 'publicidad_', 'juana@ejemplo.cl', 'Hoyo pendiente'] as $fuera) {
             $this->assertStringNotContainsString($fuera, $html);
         }
+        // La contraseña de prueba, como palabra: «Subsecretaría» (en Data Valparaíso) no cuenta
+        $this->assertDoesNotMatchRegularExpression('/\bsecret\b/', $html);
     }
 
     public function test_lo_que_no_esta_publicado_no_se_abre(): void

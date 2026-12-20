@@ -1,0 +1,160 @@
+{
+    "clave": "violencia-intrafamiliar",
+    "titulo": "Denuncias por violencia intrafamiliar, 2017-2025",
+    "tipo": "lineas",
+    "unidad": "denuncias por cada 100.000 habitantes",
+    "decimales": 1,
+    "origen": "Centro de Estudios y Análisis del Delito (CEAD), Subsecretaría de Prevención del Delito",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2021: Valparaíso (2017-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2021&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2020)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2025: Valparaíso (2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2025&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "El CEAD corrige sus cifras: para cada año se usa el reporte más reciente que lo trae.",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [
+                [
+                    2017,
+                    501.2
+                ],
+                [
+                    2018,
+                    576.6
+                ],
+                [
+                    2019,
+                    594.1
+                ],
+                [
+                    2020,
+                    429.2
+                ],
+                [
+                    2021,
+                    546.3
+                ],
+                [
+                    2022,
+                    594.1
+                ],
+                [
+                    2023,
+                    520.4
+                ],
+                [
+                    2024,
+                    510.9
+                ],
+                [
+                    2025,
+                    549.3
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    2017,
+                    470.7
+                ],
+                [
+                    2018,
+                    450.7
+                ],
+                [
+                    2019,
+                    482.4
+                ],
+                [
+                    2020,
+                    445.9
+                ],
+                [
+                    2021,
+                    586.1
+                ],
+                [
+                    2022,
+                    589.1
+                ],
+                [
+                    2023,
+                    568.3
+                ],
+                [
+                    2024,
+                    554.5
+                ],
+                [
+                    2025,
+                    574.8
+                ]
+            ]
+        },
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    2017,
+                    502.8
+                ],
+                [
+                    2018,
+                    484.1
+                ],
+                [
+                    2019,
+                    524.7
+                ],
+                [
+                    2020,
+                    480.2
+                ],
+                [
+                    2021,
+                    606.1
+                ],
+                [
+                    2022,
+                    621.7
+                ],
+                [
+                    2023,
+                    608.2
+                ],
+                [
+                    2024,
+                    601.0
+                ],
+                [
+                    2025,
+                    585.1
+                ]
+            ]
+        }
+    ]
+}

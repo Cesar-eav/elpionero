@@ -4,15 +4,64 @@
     "tipo": "barras",
     "unidad": "toneladas",
     "decimales": 0,
-    "origen": "Empresa Portuaria Valparaíso y sus concesionarios, según la prensa especializada",
+    "origen": "Empresa Portuaria Valparaíso y sus concesionarios (TPS y TPV), en sus balances anuales",
     "fuentes": [
-        {"nombre": "Diario Financiero: «Puerto Valparaíso marca récord en 2014»", "url": "https://www.df.cl/empresas/actualidad/puerto-valparaiso-marca-record-en-2014"},
-        {"nombre": "MundoMarítimo: Puerto Valparaíso movilizó 8,4 millones de toneladas en 2024", "url": "https://mundomaritimo.cl/noticias/puerto-valparaiso-movilizo-84-millones-de-toneladas-en-2024-anotando-un-aumento-del-24"},
-        {"nombre": "MundoMarítimo: concesionarios cierran 2025 con un crecimiento de 11,5%", "url": "https://www.mundomaritimo.cl/noticias/concesionarios-de-puerto-valparaiso-cierran-2025-con-un-crecimiento-del-115-en-movilizacion-de-carga"}
+        {
+            "nombre": "MundoMarítimo: Puerto Valparaíso supera récord histórico en 2014 (incluye 2008)",
+            "url": "https://www.mundomaritimo.cl/noticias/puerto-valparaiso-supera-record-historico-y-alcanza-11-millones-de-toneladas-de-carga-en-2014"
+        },
+        {
+            "nombre": "MundoMarítimo: terminales movilizan 9,2 millones de toneladas en 2021",
+            "url": "https://mundomaritimo.cl/noticias/terminales-portuarias-de-valparaiso-movilizan-92-millones-de-toneladas-y-registran-aumento-de-117-en-2021"
+        },
+        {
+            "nombre": "PortalPortuario: la carga se contrae 13,2% en 2023 (incluye 2022)",
+            "url": "https://portalportuario.cl/toneladas-de-carga-transferida-en-puerto-de-valparaiso-se-contrae-132-en-2023/"
+        },
+        {
+            "nombre": "MundoMarítimo: 8,4 millones de toneladas en 2024",
+            "url": "https://mundomaritimo.cl/noticias/puerto-valparaiso-movilizo-84-millones-de-toneladas-en-2024-anotando-un-aumento-del-24"
+        },
+        {
+            "nombre": "Puerto Valparaíso: cierre 2025",
+            "url": "https://www.puertovalparaiso.cl/puerto-valparaiso-cierra-2025-con-un-solido-crecimiento-en-la"
+        }
     ],
     "consultado": "2026-12-20",
-    "nota": "Solo los años con una cifra anual confirmada. La serie completa sale del Plan Maestro de EPV en la fase 2.",
+    "nota": "Solo años con un total anual publicado; faltan 2009-2013 y 2015-2020.",
     "series": [
-        {"nombre": "Toneladas", "puntos": [["2014", 11080861], ["2024", 8432004], ["2025", 9403319]]}
+        {
+            "nombre": "Toneladas",
+            "puntos": [
+                [
+                    "2008",
+                    10898860
+                ],
+                [
+                    "2014",
+                    11080861
+                ],
+                [
+                    "2021",
+                    9278802
+                ],
+                [
+                    "2022",
+                    9468138
+                ],
+                [
+                    "2023",
+                    8236570
+                ],
+                [
+                    "2024",
+                    8432004
+                ],
+                [
+                    "2025",
+                    9403319
+                ]
+            ]
+        }
     ]
 }

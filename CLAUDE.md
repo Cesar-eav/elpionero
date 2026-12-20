@@ -96,6 +96,13 @@ Rutas guardadas relativas (sin `/storage/`). Carpetas: `portadas/`, `Ediciones/`
 
 PDF de cada número: `revistas.pdf` es el nombre del archivo en `Ediciones/`; se enlaza con `Revista::enlacePdf('view'|'download')`, que pasa por `/pdf/...` para contar descargas.
 
+## Data Valparaíso (`/data-valparaiso`)
+
+- La ciudad en cifras: un JSON por indicador en `resources/data/valparaiso/` (fuente, URL y fecha obligatorias), sin base ni panel. `App\Support\Datos` (lectura, secciones, CSV) y `App\Support\Grafico` (escalas, formato chileno, colores).
+- Gráficos en el servidor, sin librería: `x-datos.lineas` (SVG + HTML encima) y `x-datos.barras` (HTML), con tabla y CSV. Valparaíso en rojo; región y país en tinta y gris, con trazo punteado.
+- Textos por sección en `resources/views/datos/secciones/` (leen las cifras de los JSON: revisar que sigan siendo ciertos). Columnas relacionadas por tema en `Datos::SECCIONES`.
+- Actualizar: `php artisan datos:bcn {año}` y la guía `docs/DATOS.md`. **No inventar ni recalcular cifras.**
+
 ## Columnistas: escriben y envían a revisión
 
 - **Sin registro abierto** (no hay `/register`); el admin entra por `/login`. «Quiero escribir» (`<x-quiero-escribir>`) → `solicitudes_columnista` + aviso por Telegram (`App\Support\Telegram`).

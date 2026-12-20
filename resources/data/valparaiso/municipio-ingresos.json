@@ -1,15 +1,181 @@
 {
     "clave": "municipio-ingresos",
     "titulo": "De dónde vienen los ingresos de la Municipalidad",
-    "tipo": "barras",
+    "tipo": "lineas",
     "unidad": "% del ingreso total",
     "decimales": 1,
+    "destacar": 0,
     "origen": "SINIM, SUBDERE",
-    "fuentes": [{"nombre": "BCN, Reporte Comunal 2026: Valparaíso", "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"}],
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2017: Valparaíso (2015)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2017&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2020: Valparaíso (2016-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2020&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2020-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2025: Valparaíso (2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2025&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
     "consultado": "2026-12-20",
-    "nota": "El resto del ingreso corresponde a otras partidas. Ingreso total percibido 2025: 139.988.933 miles de pesos.",
+    "nota": "Ingresos propios permanentes: contribuciones, patentes, permisos de circulación y derechos. El resto del ingreso corresponde a otras partidas. En 2021 la Municipalidad no informó las transferencias.",
     "series": [
-        {"nombre": "2023", "puntos": [["Ingresos propios permanentes", 27.2], ["Fondo Común Municipal", 28.1], ["Transferencias", 37.7]]},
-        {"nombre": "2025", "puntos": [["Ingresos propios permanentes", 24.8], ["Fondo Común Municipal", 29.8], ["Transferencias", 38.9]]}
+        {
+            "nombre": "Ingresos propios permanentes",
+            "corto": "Propios",
+            "puntos": [
+                [
+                    2015,
+                    38.24
+                ],
+                [
+                    2016,
+                    38.5
+                ],
+                [
+                    2017,
+                    33.89
+                ],
+                [
+                    2018,
+                    34.36
+                ],
+                [
+                    2019,
+                    32.43
+                ],
+                [
+                    2020,
+                    28.24
+                ],
+                [
+                    2021,
+                    27.07
+                ],
+                [
+                    2022,
+                    27.9
+                ],
+                [
+                    2023,
+                    27.2
+                ],
+                [
+                    2024,
+                    25.6
+                ],
+                [
+                    2025,
+                    24.8
+                ]
+            ]
+        },
+        {
+            "nombre": "Fondo Común Municipal",
+            "corto": "FCM",
+            "puntos": [
+                [
+                    2015,
+                    16.78
+                ],
+                [
+                    2016,
+                    16.79
+                ],
+                [
+                    2017,
+                    18.67
+                ],
+                [
+                    2018,
+                    23.18
+                ],
+                [
+                    2019,
+                    24.6
+                ],
+                [
+                    2020,
+                    23.81
+                ],
+                [
+                    2021,
+                    24.36
+                ],
+                [
+                    2022,
+                    24.7
+                ],
+                [
+                    2023,
+                    28.1
+                ],
+                [
+                    2024,
+                    29.6
+                ],
+                [
+                    2025,
+                    29.8
+                ]
+            ]
+        },
+        {
+            "nombre": "Transferencias",
+            "corto": "Transferencias",
+            "puntos": [
+                [
+                    2015,
+                    37.48
+                ],
+                [
+                    2016,
+                    36.98
+                ],
+                [
+                    2017,
+                    34.11
+                ],
+                [
+                    2018,
+                    34.92
+                ],
+                [
+                    2019,
+                    35.06
+                ],
+                [
+                    2020,
+                    41.04
+                ],
+                [
+                    2022,
+                    40.0
+                ],
+                [
+                    2023,
+                    37.7
+                ],
+                [
+                    2024,
+                    38.0
+                ],
+                [
+                    2025,
+                    38.9
+                ]
+            ]
+        }
     ]
 }

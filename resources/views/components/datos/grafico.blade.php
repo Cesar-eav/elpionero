@@ -1,8 +1,14 @@
-{{-- Un indicador completo: título, gráfico según su tipo, tabla y fuente --}}
-@props(['indicador'])
+{{-- Un indicador completo: título (con enlace a su página, salvo en ella), gráfico según su tipo, tabla y fuente --}}
+@props(['indicador', 'enlazar' => true, 'nivel' => 'h3'])
 
 <article {{ $attributes->merge(['class' => 'border-t border-tinta pt-4']) }} id="{{ $indicador['clave'] }}">
-    <h3 class="font-lectura text-2xl font-semibold leading-tight">{{ $indicador['titulo'] }}</h3>
+    <{{ $nivel }} class="font-lectura text-2xl font-semibold leading-tight">
+        @if ($enlazar)
+            <a href="{{ App\Support\Datos::enlace($indicador) }}" class="enlace-titular">{{ $indicador['titulo'] }}</a>
+        @else
+            {{ $indicador['titulo'] }}
+        @endif
+    </{{ $nivel }}>
     @if ($indicador['tipo'] === 'lineas')
         <x-datos.lineas :indicador="$indicador" class="mt-4" />
     @else

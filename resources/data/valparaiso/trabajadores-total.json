@@ -1,14 +1,95 @@
 {
     "clave": "trabajadores-total",
     "titulo": "Trabajadores dependientes informados por empresas de la comuna",
-    "tipo": "barras",
+    "tipo": "lineas",
     "unidad": "trabajadores",
     "decimales": 0,
     "origen": "Servicio de Impuestos Internos, Estadísticas de Empresas",
-    "fuentes": [{"nombre": "BCN, Reporte Comunal 2026: Valparaíso", "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"}],
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2015: Valparaíso (2009-2013)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2015&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2017: Valparaíso (2014-2015)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2017&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2021: Valparaíso (2016-2018)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2021&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2019-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2022-2024)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
     "consultado": "2026-12-20",
-    "nota": "Cuenta los trabajadores de las empresas con domicilio en la comuna, aunque trabajen en otra parte.",
+    "nota": "Cuenta los trabajadores de las empresas con domicilio en la comuna, aunque trabajen en otra parte. El SII corrige sus cifras: para cada año se usa el reporte más reciente que lo trae. Hasta 2013 la clasificación por rama de actividad era otra.",
     "series": [
-        {"nombre": "Comuna de Valparaíso", "puntos": [["2022", 125463], ["2023", 123111], ["2024", 120194]]}
+        {
+            "nombre": "Comuna de Valparaíso",
+            "puntos": [
+                [
+                    2009,
+                    108384
+                ],
+                [
+                    2011,
+                    116212
+                ],
+                [
+                    2013,
+                    121607
+                ],
+                [
+                    2014,
+                    124518
+                ],
+                [
+                    2015,
+                    124803
+                ],
+                [
+                    2016,
+                    127336
+                ],
+                [
+                    2017,
+                    127747
+                ],
+                [
+                    2018,
+                    129838
+                ],
+                [
+                    2019,
+                    128587
+                ],
+                [
+                    2020,
+                    116039
+                ],
+                [
+                    2021,
+                    121437
+                ],
+                [
+                    2022,
+                    125463
+                ],
+                [
+                    2023,
+                    123111
+                ],
+                [
+                    2024,
+                    120194
+                ]
+            ]
+        }
     ]
 }

@@ -1,7 +1,7 @@
 {{--
     Gráfico de líneas (series en el tiempo). La línea es un SVG que se estira (100 × 100); los puntos, las cifras
     y los ejes son HTML encima, para que el texto no se achique en el teléfono. Con pocos puntos, todos llevan
-    su cifra; con muchos, solo el primero y el último (el resto, al pasar el cursor y en la tabla). Las series pueden tener años distintos.
+    su cifra; con muchos, solo el primero y el último. Con varias series, solo la última de la destacada. Las series pueden tener años distintos.
 --}}
 @props(['indicador'])
 
@@ -9,7 +9,7 @@
     use App\Support\Grafico;
 
     $series = $indicador['series'];
-    $colores = Grafico::colores(array_column($series, 'nombre'));
+    $colores = Grafico::colores(array_column($series, 'nombre'), $indicador['destacar'] ?? null);
     $todos = collect($series)->flatMap(fn ($s) => $s['puntos']);
     $xMin = $todos->min(0);
     $xMax = $todos->max(0);
@@ -19,11 +19,13 @@
     $anos = $todos->pluck(0)->unique()->sort()->values();
     // Con muchos años, el eje muestra uno de cada tantos (siempre el primero y el último)
     $salto = (int) ceil($anos->count() / 7);
-    $anos = $anos->filter(fn ($a, $i) => $i % $salto === 0 || $i === $anos->count() - 1)->values();
+    $ultimo = $anos->count() - 1;
+    // El último va siempre; si queda pegado al anterior de la lista, ese se omite
+    $anos = $anos->filter(fn ($a, $i) => $i === $ultimo || ($i % $salto === 0 && $ultimo - $i >= $salto))->values();
     // Margen a los lados para que la primera y la última cifra no se corten
     $x = fn ($v) => 12 + Grafico::posicion($v, $xMin, $xMax) * 0.76;
     $y = fn ($v) => 100 - Grafico::posicion($v, $yMin, $yMax);
-    $etiquetarTodos = $todos->count() / count($series) <= 6;
+    $etiquetarTodos = $todos->count() <= 6;
 @endphp
 
 <figure {{ $attributes->merge(['class' => 'grafico']) }}>
@@ -49,15 +51,18 @@
         @foreach ($series as $i => $serie)
             @foreach ($serie['puntos'] as [$ano, $valor])
                 @php
-                    // Con pocos puntos van todas las cifras; con muchos, solo la primera y la última del gráfico
-                    $rotular = $etiquetarTodos || ($loop->parent->first && $loop->first) || ($loop->parent->last && $loop->last);
+                    // Una serie: todas las cifras si son pocas; si no, la primera y la última. Varias series: solo la
+                    // última de la destacada (las demás se cruzarían). El resto, al pasar el cursor y en la tabla.
+                    $rotular = count($series) === 1
+                        ? $etiquetarTodos || $loop->first || $loop->last
+                        : $colores[$i] === Grafico::DESTACADO && $loop->last;
                     $cifra = App\Support\Datos::formato($indicador, $valor);
                 @endphp
                 <span class="group absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center" style="left: {{ $x($ano) }}%; top: {{ $y($valor) }}%">
                     <span class="h-2.5 w-2.5 outline outline-2 outline-papel" style="background: {{ $colores[$i] }}"></span>
                     @unless ($rotular)
                         {{-- Detalle al pasar el cursor --}}
-                        <span class="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap bg-tinta px-2 py-1 font-rotulo text-xs font-bold text-papel group-hover:block">{{ $ano }}: {{ $cifra }}</span>
+                        <span class="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap bg-tinta px-2 py-1 font-rotulo text-xs font-bold text-papel group-hover:block">@if (count($series) > 1){{ $serie['corto'] ?? $serie['nombre'] }}, @endif{{ $ano }}: {{ $cifra }}</span>
                     @endunless
                 </span>
                 @if ($rotular)

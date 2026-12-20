@@ -1,0 +1,62 @@
+{
+    "clave": "matricula",
+    "titulo": "Matrícula escolar en la comuna",
+    "tipo": "barras",
+    "unidad": "estudiantes",
+    "decimales": 0,
+    "origen": "Centro de Estudios, Mineduc",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Desde el traspaso a los Servicios Locales, la Municipalidad ya no administra colegios.",
+    "series": [
+        {
+            "nombre": "2023",
+            "corto": "2023",
+            "puntos": [
+                [
+                    "Particular subvencionado",
+                    31314
+                ],
+                [
+                    "Servicio Local de Educación",
+                    16177
+                ],
+                [
+                    "Particular pagado",
+                    4719
+                ],
+                [
+                    "Administración delegada",
+                    908
+                ]
+            ]
+        },
+        {
+            "nombre": "2025",
+            "corto": "2025",
+            "puntos": [
+                [
+                    "Particular subvencionado",
+                    29569
+                ],
+                [
+                    "Servicio Local de Educación",
+                    15230
+                ],
+                [
+                    "Particular pagado",
+                    4809
+                ],
+                [
+                    "Administración delegada",
+                    762
+                ]
+            ]
+        }
+    ]
+}

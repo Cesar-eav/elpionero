@@ -1,0 +1,83 @@
+{
+    "clave": "poblacion-rasgos",
+    "titulo": "Quiénes viven en la comuna, Censo 2024",
+    "tipo": "barras",
+    "unidad": "% de la población",
+    "decimales": 1,
+    "origen": "INE, Censo de Población y Vivienda 2024",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [
+                [
+                    "Nacidas fuera de Chile",
+                    4.6
+                ],
+                [
+                    "Pertenecen a un pueblo originario",
+                    5.2
+                ],
+                [
+                    "Con discapacidad (5 años o más)",
+                    12.3
+                ],
+                [
+                    "Tienen 65 años o más",
+                    16.3
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    "Nacidas fuera de Chile",
+                    5.3
+                ],
+                [
+                    "Pertenecen a un pueblo originario",
+                    5.5
+                ],
+                [
+                    "Con discapacidad (5 años o más)",
+                    11.6
+                ],
+                [
+                    "Tienen 65 años o más",
+                    16.6
+                ]
+            ]
+        },
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    "Nacidas fuera de Chile",
+                    8.7
+                ],
+                [
+                    "Pertenecen a un pueblo originario",
+                    11.4
+                ],
+                [
+                    "Con discapacidad (5 años o más)",
+                    11.1
+                ],
+                [
+                    "Tienen 65 años o más",
+                    14.0
+                ]
+            ]
+        }
+    ]
+}

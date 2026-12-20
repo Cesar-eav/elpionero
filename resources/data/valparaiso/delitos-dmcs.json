@@ -1,0 +1,112 @@
+{
+    "clave": "delitos-dmcs",
+    "titulo": "Delitos de mayor connotación social, 2014-2019",
+    "tipo": "lineas",
+    "unidad": "denuncias por cada 100.000 habitantes",
+    "decimales": 1,
+    "origen": "Subsecretaría de Prevención del Delito (CEAD)",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2017: Valparaíso (2014-2016)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2017&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2021: Valparaíso (2017-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2021&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Robos, hurtos, lesiones, homicidios y violaciones denunciados. La serie se dejó de publicar así después de 2019.",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [
+                [
+                    2014,
+                    4416.52
+                ],
+                [
+                    2015,
+                    4463.71
+                ],
+                [
+                    2016,
+                    4485.13
+                ],
+                [
+                    2017,
+                    4113.3
+                ],
+                [
+                    2018,
+                    4032.7
+                ],
+                [
+                    2019,
+                    4068.0
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    2014,
+                    2899.35
+                ],
+                [
+                    2015,
+                    2801.14
+                ],
+                [
+                    2016,
+                    2725.21
+                ],
+                [
+                    2017,
+                    2620.7
+                ],
+                [
+                    2018,
+                    2458.3
+                ],
+                [
+                    2019,
+                    2405.0
+                ]
+            ]
+        },
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    2014,
+                    2801.19
+                ],
+                [
+                    2015,
+                    2701.25
+                ],
+                [
+                    2016,
+                    2528.22
+                ],
+                [
+                    2017,
+                    2483.7
+                ],
+                [
+                    2018,
+                    2397.8
+                ],
+                [
+                    2019,
+                    2431.2
+                ]
+            ]
+        }
+    ]
+}

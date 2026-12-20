@@ -12,6 +12,7 @@
         ['Cable a Tierra', url('cable-a-tierra')],
         ['Editoriales', url('editoriales')],
         ['Quiénes escriben', url('firmas')],
+        ['Data Valparaíso', url('data-valparaiso')],
         ['Denuncias', url('denuncias')],
         ['Notas', url('noticias')],
     ];

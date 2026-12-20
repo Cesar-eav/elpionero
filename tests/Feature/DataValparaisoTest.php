@@ -9,7 +9,7 @@ use Tests\TestCase;
 /** Data Valparaíso: cada cifra con su fuente, la página y la descarga en CSV */
 class DataValparaisoTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, CreaColumnas;
 
     public function test_cada_indicador_trae_fuente_fecha_y_series_bien_armadas(): void
     {
@@ -51,7 +51,7 @@ class DataValparaisoTest extends TestCase
         }
     }
 
-    public function test_la_pagina_muestra_las_cifras_con_su_fuente_y_no_se_indexa_aun(): void
+    public function test_la_pagina_muestra_las_cifras_con_su_fuente(): void
     {
         $this->get('/data-valparaiso')
             ->assertOk()
@@ -63,7 +63,30 @@ class DataValparaisoTest extends TestCase
             ->assertSee('Otros rubros')           // rubros agrupados
             ->assertSee('bcn.cl/siit/reportescomunales', false)
             ->assertSee(route('datos.csv', 'poblacion-historica'), false)
-            ->assertSee('noindex', false);
+            ->assertSee(route('datos.show', 'pobreza-serie'), false)
+            ->assertDontSee('noindex', false);
+    }
+
+    public function test_cada_indicador_tiene_su_pagina_con_datos_estructurados(): void
+    {
+        foreach (Datos::todos()->keys() as $clave) {
+            $this->get("/data-valparaiso/{$clave}")->assertOk()->assertSee('"@type":"Dataset"', false);
+        }
+
+        $this->get('/data-valparaiso/no-existe')->assertNotFound();
+    }
+
+    public function test_cada_seccion_muestra_las_columnas_de_sus_temas(): void
+    {
+        $tema = \App\Models\Tema::create(['nombre' => 'Reactivación económica', 'slug' => 'reactivacion-economica', 'orden' => 1]);
+        $columnista = \App\Models\Columnista::create(['nombre' => 'Ana Pérez', 'email' => 'ana@ejemplo.cl']);
+        $this->columna($columnista, ['titulo' => 'El puerto que queremos', 'estado' => \App\Models\Articulo::APROBADA])
+            ->forceFill(['tema_id' => $tema->id])->save();
+
+        $this->get('/data-valparaiso')->assertSee('El puerto que queremos');
+        $this->get('/data-valparaiso/trabajadores-rubro')->assertSee('El puerto que queremos');
+        $this->get('/data-valparaiso/puerto-toneladas')->assertDontSee('El puerto que queremos');
+        $this->get('/data-valparaiso/fecundidad')->assertDontSee('El puerto que queremos');
     }
 
     public function test_el_csv_trae_los_mismos_numeros_que_el_archivo(): void
@@ -78,5 +101,21 @@ class DataValparaisoTest extends TestCase
         $this->assertStringContainsString('Minas y canteras', $this->get('/data-valparaiso/trabajadores-rubro.csv')->getContent());
 
         $this->get('/data-valparaiso/no-existe.csv')->assertNotFound();
+    }
+
+    public function test_el_comando_de_la_bcn_guarda_las_tablas_sin_tocar_los_datos(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        \Illuminate\Support\Facades\Http::fake(['www.bcn.cl/*' => \Illuminate\Support\Facades\Http::response(
+            '<html><body>Reporte Comunal | 2027<h3>1.1 Población total</h3><table><tr><th>Unidad</th><th>Censo 2024</th></tr>'
+            . '<tr><td>Comuna de Valparaíso</td><td>284.938</td></tr></table><p>Fuente: INE</p></body></html>'
+        )]);
+        $antes = Datos::todos()->toArray();
+
+        $this->artisan('datos:bcn 2027')->assertSuccessful();
+
+        $texto = \Illuminate\Support\Facades\Storage::disk('local')->get('datos-crudos/bcn-2027.txt');
+        $this->assertStringContainsString("## [0] 1.1 Población total\nUnidad | Censo 2024\nComuna de Valparaíso | 284.938\n   Fuente: INE", $texto);
+        $this->assertSame($antes, Datos::todos()->toArray());
     }
 }

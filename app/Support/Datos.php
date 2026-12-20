@@ -16,13 +16,19 @@ use Illuminate\Support\Facades\File;
  */
 class Datos
 {
-    /** Secciones de la página, en orden: tema => [título, indicadores] */
+    /**
+     * Secciones de la página, en orden: clave => [título, indicadores, temas de la revista].
+     * El texto de cada una va en resources/views/datos/secciones/{clave}.blade.php.
+     */
     public const SECCIONES = [
-        'poblacion' => ['Población', ['poblacion-historica', 'poblacion-variacion', 'poblacion-edades']],
-        'pobreza' => ['Pobreza', ['pobreza-casen']],
-        'trabajo' => ['Trabajo y empresas', ['trabajadores-total', 'trabajadores-rubro', 'empresas-total']],
-        'puerto' => ['Puerto', ['puerto-toneladas']],
-        'municipio' => ['Municipio y ciudadanía', ['municipio-ingresos', 'participacion-2025']],
+        'poblacion' => ['Población', ['poblacion-historica', 'poblacion-variacion', 'poblacion-edades', 'poblacion-rasgos'], ['patrimonio']],
+        'pobreza' => ['Pobreza', ['pobreza-casen', 'pobreza-serie'], []],
+        'trabajo' => ['Trabajo y empresas', ['trabajadores-total', 'trabajadores-rubro', 'empresas-total'], ['reactivacion-economica']],
+        'puerto' => ['Puerto', ['puerto-toneladas'], ['borde-costero']],
+        'educacion' => ['Educación', ['escolaridad', 'simce-2025', 'matricula'], []],
+        'salud' => ['Salud', ['fecundidad', 'mortalidad'], []],
+        'seguridad' => ['Seguridad', ['delitos-vida', 'violencia-intrafamiliar', 'delitos-dmcs'], ['espacio-publico']],
+        'municipio' => ['Municipio y ciudadanía', ['municipio-ingresos', 'participacion-elecciones'], ['gestion-municipal']],
     ];
 
     public static function carpeta(): string
@@ -49,7 +55,7 @@ class Datos
         return self::todos()->get($clave);
     }
 
-    /** @return Collection<int, array{clave: string, titulo: string, indicadores: Collection}> */
+    /** @return Collection<int, array{clave: string, titulo: string, indicadores: Collection, temas: array}> */
     public static function secciones(): Collection
     {
         $todos = self::todos();
@@ -58,7 +64,20 @@ class Datos
             'clave' => $clave,
             'titulo' => $s[0],
             'indicadores' => collect($s[1])->map(fn ($c) => $todos->get($c))->filter()->values(),
+            'temas' => $s[2],
         ])->values();
+    }
+
+    /** Sección a la que pertenece un indicador */
+    public static function seccionDe(string $clave): ?array
+    {
+        return self::secciones()->first(fn ($s) => $s['indicadores']->contains('clave', $clave));
+    }
+
+    /** Enlace propio de un indicador */
+    public static function enlace(array $indicador): string
+    {
+        return route('datos.show', $indicador['clave']);
     }
 
     /** Último punto de la primera serie: [x, valor] */

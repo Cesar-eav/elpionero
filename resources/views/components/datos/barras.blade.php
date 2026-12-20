@@ -11,7 +11,7 @@
 
     $series = $indicador['series'];
     $varias = count($series) > 1;
-    $colores = Grafico::colores(array_column($series, 'nombre'));
+    $colores = Grafico::colores(array_column($series, 'nombre'), $indicador['destacar'] ?? null);
     $categorias = collect($series[0]['puntos'])->pluck(0);
     $valores = collect($series)->flatMap(fn ($s) => array_column($s['puntos'], 1));
     $min = min(0, $valores->min());

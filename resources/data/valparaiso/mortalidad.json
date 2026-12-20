@@ -1,0 +1,60 @@
+{
+    "clave": "mortalidad",
+    "titulo": "Mortalidad, 2023",
+    "tipo": "barras",
+    "unidad": "por cada 1.000",
+    "decimales": 1,
+    "origen": "DEIS, Ministerio de Salud",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "La mortalidad general es por cada 1.000 habitantes; la infantil, por cada 1.000 nacidos vivos.",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [
+                [
+                    "Mortalidad general",
+                    7.4
+                ],
+                [
+                    "Mortalidad infantil",
+                    7.29
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    "Mortalidad general",
+                    7.3
+                ],
+                [
+                    "Mortalidad infantil",
+                    7.33
+                ]
+            ]
+        },
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    "Mortalidad general",
+                    6.1
+                ],
+                [
+                    "Mortalidad infantil",
+                    6.59
+                ]
+            ]
+        }
+    ]
+}

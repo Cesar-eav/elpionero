@@ -39,9 +39,10 @@ Route::get('/nosotros', [InicioController::class, 'nosotros'])->name('nosotros')
 
 Route::get('/buscar', [BusquedaController::class, 'buscar'])->name('buscar');
 
-// Data Valparaíso: la ciudad en cifras (fase 1, sin enlace en el menú)
+// Data Valparaíso: la ciudad en cifras
 Route::get('/data-valparaiso', [DatosController::class, 'index'])->name('datos.index');
 Route::get('/data-valparaiso/{clave}.csv', [DatosController::class, 'csv'])->where('clave', '[a-z0-9-]+')->name('datos.csv');
+Route::get('/data-valparaiso/{clave}', [DatosController::class, 'show'])->where('clave', '[a-z0-9-]+')->name('datos.show');
 
 // Cuidemos el Paseo pasó a ser un sitio propio (config('services.paseo.url'), repo cuidemoselpaseo en Netlify):
 // las páginas viejas redirigen con 301 a la misma página allá. Los nombres de ruta se mantienen.

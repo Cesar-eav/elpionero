@@ -1,0 +1,107 @@
+{
+    "clave": "simce-2025",
+    "titulo": "Puntaje SIMCE 2025",
+    "tipo": "barras",
+    "unidad": "puntos",
+    "decimales": 0,
+    "origen": "Agencia de Calidad de la Educación (resultados preliminares al 15-07-2026)",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [
+                [
+                    "4° básico: lectura",
+                    264
+                ],
+                [
+                    "4° básico: matemática",
+                    251
+                ],
+                [
+                    "8° básico: lectura",
+                    229
+                ],
+                [
+                    "8° básico: matemática",
+                    251
+                ],
+                [
+                    "2° medio: lectura",
+                    245
+                ],
+                [
+                    "2° medio: matemática",
+                    255
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    "4° básico: lectura",
+                    270
+                ],
+                [
+                    "4° básico: matemática",
+                    255
+                ],
+                [
+                    "8° básico: lectura",
+                    233
+                ],
+                [
+                    "8° básico: matemática",
+                    254
+                ],
+                [
+                    "2° medio: lectura",
+                    247
+                ],
+                [
+                    "2° medio: matemática",
+                    257
+                ]
+            ]
+        },
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    "4° básico: lectura",
+                    276
+                ],
+                [
+                    "4° básico: matemática",
+                    262
+                ],
+                [
+                    "8° básico: lectura",
+                    238
+                ],
+                [
+                    "8° básico: matemática",
+                    258
+                ],
+                [
+                    "2° medio: lectura",
+                    250
+                ],
+                [
+                    "2° medio: matemática",
+                    263
+                ]
+            ]
+        }
+    ]
+}
