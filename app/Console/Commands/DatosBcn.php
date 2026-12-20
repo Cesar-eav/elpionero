@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Para actualizar Data Valparaíso: baja el Reporte Comunal de la BCN de un año y deja sus tablas en texto en
- * storage/app/datos-crudos/bcn-{año}.txt, para comparar con los JSON de resources/data/valparaiso. No cambia
+ * storage/app/datos-crudos/bcn-{año}.txt (otra comuna: bcn-{año}-{código}.txt), para comparar con los JSON de resources/data/valparaiso. No cambia
  * ningún dato: las cifras se copian a mano, revisando cada una (ver docs/DATOS.md).
  */
 class DatosBcn extends Command
@@ -38,7 +38,9 @@ class DatosBcn extends Command
         }
 
         $texto = "Fuente: {$url}\nBajado: " . now()->toDateTimeString() . "\n\n" . implode("\n\n", $tablas) . "\n";
-        $ruta = "datos-crudos/bcn-{$anno}.txt";
+        // Valparaíso queda como bcn-{año}.txt; las comunas de comparación, con su código
+        $comuna = (string) $this->option('comuna');
+        $ruta = 'datos-crudos/bcn-' . $anno . ($comuna === '5101' ? '' : "-{$comuna}") . '.txt';
         Storage::disk('local')->put($ruta, $texto);
 
         $this->info(count($tablas) . " tablas en storage/app/{$ruta}");

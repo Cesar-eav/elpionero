@@ -1,0 +1,39 @@
+{
+    "clave": "municipio-comparacion-habitante",
+    "titulo": "Disponibilidad presupuestaria por habitante: Valparaíso y otras comunas (2025)",
+    "tipo": "barras",
+    "unidad": "miles de pesos por habitante",
+    "decimales": 0,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Viña del Mar",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5109"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Concepción",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=8101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Santiago",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=13101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Antofagasta",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=2101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Ingreso total de cada municipalidad dividido por su población proyectada por el INE (base Censo 2017).",
+    "series": [
+        {
+            "nombre": "Por habitante",
+            "corto": "Por hab.",
+            "puntos": [["Comuna de Valparaíso", 435], ["Viña del Mar", 378], ["Concepción", 293], ["Santiago", 400], ["Antofagasta", 430]]
+        }
+    ]
+}

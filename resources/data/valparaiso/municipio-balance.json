@@ -1,0 +1,44 @@
+{
+    "clave": "municipio-balance",
+    "titulo": "Ingresos y gastos de la Municipalidad",
+    "tipo": "lineas",
+    "subtitulo": "Millones de pesos de cada año (sin ajustar por inflación)",
+    "unidad": "millones de pesos",
+    "unidad_fuente": "miles de pesos (M$)",
+    "dividir": 1000,
+    "decimales": 0,
+    "destacar": 1,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2020: Valparaíso (2016-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2020&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2018-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2020-2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "El ingreso es lo percibido (lo que llegó a caja) y el gasto, lo devengado (lo comprometido, pagado o no): la diferencia no es el déficit oficial, pero muestra cuánto más se comprometió de lo que entró.",
+    "series": [
+        {
+            "nombre": "Ingreso total percibido",
+            "corto": "Ingreso",
+            "puntos": [[2016, 60407775], [2017, 71646380], [2018, 74912680], [2019, 78397511], [2020, 81322553], [2021, 90091784], [2022, 101712523], [2023, 116336429], [2024, 131235263], [2025, 139988933]]
+        },
+        {
+            "nombre": "Gasto total devengado",
+            "corto": "Gasto",
+            "puntos": [[2016, 64858596], [2017, 72645328], [2018, 79026513], [2019, 80088093], [2020, 85328912], [2021, 93728417], [2022, 101772320], [2023, 122254331], [2024, 139559056], [2025, 144504635]]
+        }
+    ]
+}

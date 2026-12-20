@@ -9,10 +9,18 @@
             {{ $indicador['titulo'] }}
         @endif
     </{{ $nivel }}>
-    @if ($indicador['tipo'] === 'lineas')
-        <x-datos.lineas :indicador="$indicador" class="mt-4" />
-    @else
-        <x-datos.barras :indicador="$indicador" class="mt-4" />
-    @endif
+    @isset($indicador['subtitulo'])
+        <p class="menor mt-1">{{ $indicador['subtitulo'] }}</p>
+    @endisset
+    @switch($indicador['tipo'])
+        @case('lineas')
+            <x-datos.lineas :indicador="$indicador" class="mt-4" />
+            @break
+        @case('barras')
+            <x-datos.barras :indicador="$indicador" class="mt-4" />
+            @break
+        @default
+            <x-datos.ficha :indicador="$indicador" class="mt-4" />
+    @endswitch
     <x-datos.fuente :indicador="$indicador" />
 </article>

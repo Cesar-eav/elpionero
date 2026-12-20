@@ -1,0 +1,54 @@
+{
+    "clave": "municipio-ingresos-montos",
+    "titulo": "Cuánto recibe la Municipalidad y de dónde viene",
+    "tipo": "lineas",
+    "subtitulo": "Millones de pesos de cada año (sin ajustar por inflación)",
+    "unidad": "millones de pesos",
+    "unidad_fuente": "miles de pesos (M$)",
+    "dividir": 1000,
+    "decimales": 0,
+    "destacar": 0,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2020: Valparaíso (2016-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2020&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2018-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2020-2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Ingreso total percibido. Las tres partes no suman el total: SINIM cuenta además la venta de activos y otros ingresos, que no desglosa aquí. En 2021, la transferencia viene del Reporte 2024 (el de 2023 la daba como no informada).",
+    "series": [
+        {
+            "nombre": "Ingreso total",
+            "corto": "Total",
+            "puntos": [[2016, 60407775], [2017, 71646380], [2018, 74912680], [2019, 78397511], [2020, 81322553], [2021, 90091784], [2022, 101712523], [2023, 116336429], [2024, 131235263], [2025, 139988933]]
+        },
+        {
+            "nombre": "Ingresos propios permanentes",
+            "corto": "Propios",
+            "puntos": [[2016, 23255172], [2017, 24277960], [2018, 25738609], [2019, 25427132], [2020, 22965174], [2021, 24386015], [2022, 28396394], [2023, 31659119], [2024, 33633391], [2025, 34713062]]
+        },
+        {
+            "nombre": "Fondo Común Municipal",
+            "corto": "FCM",
+            "puntos": [[2016, 10141115], [2017, 13373703], [2018, 17361696], [2019, 19282333], [2020, 19360309], [2021, 21950470], [2022, 25114092], [2023, 32719387], [2024, 38899092], [2025, 41718516]]
+        },
+        {
+            "nombre": "Transferencias",
+            "corto": "Transferencias",
+            "puntos": [[2016, 22339466], [2017, 24437867], [2018, 26159631], [2019, 27488281], [2020, 33371380], [2021, 37535314], [2022, 40684850], [2023, 43880456], [2024, 49861930], [2025, 54446048]]
+        }
+    ]
+}

@@ -6,7 +6,10 @@ use App\Support\Columnas;
 use App\Support\Datos;
 use Illuminate\Support\Collection;
 
-/** Data Valparaíso: la ficha de la ciudad en cifras, una página por indicador y la descarga en CSV */
+/**
+ * Data Valparaíso: la ficha de la ciudad en cifras, la vista propia de cada sección que la tenga, una página por
+ * indicador y la descarga en CSV. Secciones e indicadores comparten /data-valparaiso/{clave} (sus claves no chocan).
+ */
 class DatosController extends Controller
 {
     public function index()
@@ -20,13 +23,22 @@ class DatosController extends Controller
 
     public function show(string $clave)
     {
+        if ($seccion = Datos::seccion($clave)) {
+            return Datos::tienePagina($clave)
+                ? view("datos.paginas.{$clave}", [
+                    'seccion' => $seccion,
+                    'columnas' => $this->columnasDe($seccion['temas'], $this->columnasPorTema(), 3),
+                ])
+                : redirect(Datos::enlaceSeccion($clave), 301);
+        }
+
         $indicador = Datos::indicador($clave) ?? abort(404);
         $seccion = Datos::seccionDe($clave);
 
         return view('datos.show', [
             'indicador' => $indicador,
             'seccion' => $seccion,
-            'otros' => $seccion ? $seccion['indicadores']->reject(fn ($i) => $i['clave'] === $clave)->values() : collect(),
+            'otros' => $seccion ? $seccion['todos']->reject(fn ($i) => $i['clave'] === $clave)->values() : collect(),
             'columnas' => $seccion ? $this->columnasDe($seccion['temas'], $this->columnasPorTema()) : collect(),
         ]);
     }
@@ -47,13 +59,13 @@ class DatosController extends Controller
         return Columnas::todas()->groupBy(fn ($c) => $c->temaEfectivo()?->slug ?? '');
     }
 
-    /** Las dos columnas más nuevas de los temas de una sección */
-    private function columnasDe(array $temas, Collection $porTema): Collection
+    /** Las columnas más nuevas (dos, salvo que se pidan más) de los temas de una sección */
+    private function columnasDe(array $temas, Collection $porTema, int $cuantas = 2): Collection
     {
         return collect($temas)->flatMap(fn ($t) => $porTema->get($t, collect()))
             ->unique(fn ($c) => $c::class . $c->id)
             ->sortByDesc(fn ($c) => $c->fecha()?->timestamp)
-            ->take(2)
+            ->take($cuantas)
             ->values();
     }
 }

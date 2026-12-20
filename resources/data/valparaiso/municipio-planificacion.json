@@ -1,0 +1,28 @@
+{
+    "clave": "municipio-planificacion",
+    "titulo": "Los planes que ordenan la comuna",
+    "tipo": "ficha",
+    "unidad": "año o número",
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2020: Valparaíso (2016-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2020&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2018-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "El Plan Regulador Comunal fija qué se puede construir y dónde; los seccionales lo modifican por sectores. El PLADECO es la hoja de ruta del municipio para el desarrollo de la comuna. Hasta 2020, el último PLADECO informado era de 2002.",
+    "filas": [
+        ["Plan Regulador Comunal vigente, aprobado en", "1984"],
+        ["Seccionales aprobados después (2025)", "28"],
+        ["Último PLADECO, formulado o actualizado en", "2025"]
+    ]
+}

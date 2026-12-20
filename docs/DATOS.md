@@ -10,6 +10,9 @@ salen de ahí. **No hay base de datos ni panel**: se corrige o actualiza editand
   `DataValparaisoTest`.
 - **Copiar, no recalcular.** Las cifras van tal como las publica la fuente. Si dos fuentes no calzan, se usa la
   más reciente y se explica en `nota`; si no se puede confirmar, la cifra no entra.
+- **Cálculos declarados**: el JSON guarda solo cifras de la fuente. Lo derivado (pesos de un año con el IPC, por
+  habitante, «otros» = total − partes) se calcula al mostrar (`resources/js/datos/cuentas.js`), dice en pantalla que
+  es cálculo de El Pionero, explica el método y nunca reemplaza la cifra original. El CSV trae la cifra de la fuente.
 - **No mezclar mediciones.** Si la fuente cambió de método (CASEN 2024, DMCS → CEAD), es otro indicador.
 - **Territorio**: comuna de Valparaíso (código 5101), comparada con la región y el país. Si es otro territorio
   (la ciudad antes de 1992, el Gran Valparaíso), se dice en el nombre de la serie.
@@ -37,9 +40,37 @@ salen de ahí. **No hay base de datos ni panel**: se corrige o actualiza editand
 
 - `lineas`: años numéricos; las series pueden tener años distintos (huecos permitidos).
 - `barras`: categorías de texto; **todas las series con las mismas categorías y en el mismo orden**.
+- `ficha`: datos sueltos que no son serie (el año del Plan Regulador): `filas: [["dato", "valor"]]` en vez de `series`.
+- `subtitulo` (opcional): la línea bajo el título; úsala para decir la unidad del gráfico.
+- `dividir` + `unidad_fuente`: el JSON guarda la cifra como la fuente (SINIM: miles de pesos, M$) y se muestra
+  dividida (`"dividir": 1000`, `"unidad": "millones de pesos"`); tabla y gráfico en millones, CSV en M$.
 - Color: se destaca la serie «Comuna…» (o la que diga `destacar`, o la última); las demás van en tinta y gris.
 - `agrupar` (barras): deja las N mayores y suma el resto en «Otros rubros» (el CSV trae todo).
-- Para agregar un indicador a la página, sumarlo a `Datos::SECCIONES` (`app/Support/Datos.php`).
+- Para agregar un indicador a la página, sumarlo a `Datos::SECCIONES` (`app/Support/Datos.php`): en la segunda lista
+  sale en la página general y en la cuarta, solo en la vista propia de la sección.
+
+## Vistas propias de cada sección
+
+`/data-valparaiso/{seccion}` (p. ej. `/data-valparaiso/municipio`) existe si hay una vista
+`resources/views/datos/paginas/{seccion}.blade.php`; si no, redirige al ancla de la página general. Las vistas usan
+`<x-datos.pagina>` (portadilla, índice, columnas, método, todas las fuentes y CSV) y, si son interactivas,
+`resources/js/datos.js` (cargado solo ahí). Las claves de sección e indicador comparten dirección: no pueden repetirse
+(lo vigila `DataValparaisoTest`).
+
+**Municipio** (`App\Support\Presupuesto::municipio()` junta los JSON para el explorador):
+- Montos SINIM 2016-2025 de los Reportes Comunales BCN 2020, 2023, 2024 y 2026 (los de 2018, 2019 y 2022 no
+  existen: la BCN muestra el último). 2015 solo trae porcentajes. Las seis áreas de gestión suman el gasto total y lo
+  vigila un test: si no cuadra al actualizar, hay un error de copia.
+- **Salud**: en Valparaíso SINIM registra en 0 % el per cápita del Minsal (en otras comunas, 58-91 %), así que el
+  «aporte municipal a salud» incluye ese dinero. No compararlo entre comunas.
+- **Educación**: no se publica. Los reportes 2025 y 2026 difieren en un factor 10 para el aporte de 2023 y 2024.
+- **Por habitante**: SINIM divide el ingreso total por la proyección INE base Censo 2017 (`poblacion-estimada`); calza
+  desde 2019 (2018 usó otra población). El Censo 2024 contó 11 % menos gente que lo proyectado: cuando el INE publique
+  proyecciones comunales base 2024, revisar.
+- **IPC** (`ipc-anual`): Banco Central, cuadro IPC_EMP_2023, frecuencia anual (= promedio de los 12 meses).
+- **Comparación** (Viña del Mar 5109, Concepción 8101, Santiago 13101, Antofagasta 2101):
+  `php artisan datos:bcn 2027 --comuna=5109` deja `bcn-2027-5109.txt`. En otras comunas los tres porcentajes de
+  ingreso pueden sumar más de 100 %: se muestran por separado, nunca apilados.
 
 ## Calendario por fuente
 
@@ -50,7 +81,9 @@ salen de ahí. **No hay base de datos ni panel**: se corrige o actualiza editand
 | CASEN (MDSF) | pobreza | cada 2-3 años; la comunal sale ~1 año después | BCN, Observatorio Social |
 | INE, Encuesta Nacional de Empleo | desocupación | trimestral; se usa oct.-dic. (sale a fines de enero) | Banco Central e INE regional (ver abajo) |
 | SII, Estadísticas de Empresas | trabajo y empresas | anual (~mayo) | BCN (reporte siguiente) |
-| SINIM (SUBDERE) | municipio | anual (~abril) | BCN o sinim.gov.cl |
+| SINIM (SUBDERE) | municipio (montos, porcentajes, comparación, planes) | anual (~abril) | BCN o sinim.gov.cl |
+| Banco Central (IPC) | `ipc-anual` | mensual; el año cierra en enero | si3.bcentral.cl, IPC_EMP_2023, frecuencia anual |
+| INE, proyecciones | `poblacion-estimada` | cuando haya base 2024 comunal | ine.gob.cl |
 | CEAD | seguridad | trimestral; la BCN publica el año cerrado | BCN o cead.spd.gov.cl |
 | Agencia de Calidad / Mineduc | educación | anual | BCN |
 | DEIS (Minsal) | salud | anual, con ~2 años de atraso | BCN |

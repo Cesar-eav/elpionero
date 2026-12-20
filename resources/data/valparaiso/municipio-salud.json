@@ -1,0 +1,49 @@
+{
+    "clave": "municipio-salud",
+    "titulo": "La salud primaria: cuánto le traspasa la Municipalidad",
+    "tipo": "lineas",
+    "subtitulo": "Millones de pesos de cada año (sin ajustar por inflación)",
+    "unidad": "millones de pesos",
+    "unidad_fuente": "miles de pesos (M$)",
+    "dividir": 1000,
+    "decimales": 0,
+    "destacar": 0,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2020: Valparaíso (2016-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2020&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2018-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2020-2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Los consultorios los administra la Corporación Municipal (CORMUV). En Valparaíso, SINIM registra en 0 % el aporte del Minsal (per cápita) al ingreso de salud, que en otras comunas es más de la mitad: aquí ese dinero se cuenta dentro del aporte municipal. Por eso no es plata «propia» de la Municipalidad ni se puede comparar con el aporte de otras comunas.",
+    "series": [
+        {
+            "nombre": "Aporte municipal a salud",
+            "corto": "Aporte",
+            "puntos": [[2016, 19214153], [2017, 20982872], [2018, 23212490], [2019, 24512274], [2020, 29622709], [2021, 36436944], [2022, 40003499], [2023, 47782905], [2024, 53657416], [2025, 56245303]]
+        },
+        {
+            "nombre": "Ingresos de salud",
+            "corto": "Ingresos",
+            "puntos": [[2016, 20317270], [2017, 22096273], [2018, 25243673], [2019, 27050587], [2020, 31869276], [2021, 38532233], [2022, 42518453], [2023, 52248395], [2024, 58208792], [2025, 57203979]]
+        },
+        {
+            "nombre": "Gastos de salud",
+            "corto": "Gastos",
+            "puntos": [[2016, 20824986], [2017, 21777337], [2018, 26326614], [2019, 27927185], [2020, 31942623], [2021, 39026243], [2022, 42173802], [2023, 48904060], [2024, 57591321], [2025, 61976856]]
+        }
+    ]
+}

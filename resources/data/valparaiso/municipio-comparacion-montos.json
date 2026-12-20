@@ -1,0 +1,48 @@
+{
+    "clave": "municipio-comparacion-montos",
+    "titulo": "Ingreso y gasto total: Valparaíso y otras comunas (2025)",
+    "tipo": "barras",
+    "subtitulo": "Millones de pesos",
+    "unidad": "millones de pesos",
+    "unidad_fuente": "miles de pesos (M$)",
+    "dividir": 1000,
+    "decimales": 0,
+    "destacar": 0,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Viña del Mar",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5109"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Concepción",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=8101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Santiago",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=13101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Antofagasta",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=2101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Ingreso total percibido y gasto total devengado de cada municipalidad. No incluye los presupuestos de salud y educación, que SINIM informa aparte.",
+    "series": [
+        {
+            "nombre": "Ingreso total",
+            "corto": "Ingreso",
+            "puntos": [["Comuna de Valparaíso", 139988933], ["Viña del Mar", 141330418], ["Concepción", 70452651], ["Santiago", 220676681], ["Antofagasta", 192483545]]
+        },
+        {
+            "nombre": "Gasto total",
+            "corto": "Gasto",
+            "puntos": [["Comuna de Valparaíso", 144504635], ["Viña del Mar", 145719899], ["Concepción", 77012728], ["Santiago", 224548486], ["Antofagasta", 181451762]]
+        }
+    ]
+}

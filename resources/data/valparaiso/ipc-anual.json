@@ -1,0 +1,23 @@
+{
+    "clave": "ipc-anual",
+    "titulo": "Índice de precios al consumidor, promedio de cada año",
+    "tipo": "lineas",
+    "unidad": "índice (2023 = 100)",
+    "decimales": 2,
+    "origen": "INE, IPC; serie empalmada del Banco Central de Chile",
+    "fuentes": [
+        {
+            "nombre": "Banco Central de Chile, Base de Datos Estadísticos: IPC serie empalmada, índice (base 2023 = 100), frecuencia anual",
+            "url": "https://si3.bcentral.cl/Siete/ES/Siete/Cuadro/CAP_PRECIOS/MN_CAP_PRECIOS/IPC_EMP_2023/638415283647330892"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "El valor anual es el promedio de los doce meses. Sirve para llevar los montos de cada año a pesos de 2025: monto × (IPC 2025 ÷ IPC del año).",
+    "series": [
+        {
+            "nombre": "IPC general",
+            "corto": "IPC",
+            "puntos": [[2016, 71.78], [2017, 73.34], [2018, 75.13], [2019, 77.05], [2020, 79.4], [2021, 82.99], [2022, 92.65], [2023, 99.67], [2024, 103.93], [2025, 108.3]]
+        }
+    ]
+}

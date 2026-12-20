@@ -36,5 +36,5 @@
             </tbody>
         </table>
     </div>
-    <p class="menor mt-3">Unidad: {{ $indicador['unidad'] }}. <a href="{{ route('datos.csv', $indicador['clave']) }}" class="font-bold text-tinta underline decoration-rojo decoration-2 underline-offset-4">Descargar CSV</a></p>
+    <p class="menor mt-3">Unidad: {{ $indicador['unidad'] }}.@isset($indicador['unidad_fuente']) El CSV las trae en {{ $indicador['unidad_fuente'] }}, como la fuente.@endisset <a href="{{ route('datos.csv', $indicador['clave']) }}" class="font-bold text-tinta underline decoration-rojo decoration-2 underline-offset-4">Descargar CSV</a></p>
 </details>

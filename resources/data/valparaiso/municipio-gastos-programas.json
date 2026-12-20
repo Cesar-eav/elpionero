@@ -1,0 +1,54 @@
+{
+    "clave": "municipio-gastos-programas",
+    "titulo": "Programas sociales, culturales y recreativos",
+    "tipo": "lineas",
+    "subtitulo": "Millones de pesos de cada año (sin ajustar por inflación)",
+    "unidad": "millones de pesos",
+    "unidad_fuente": "miles de pesos (M$)",
+    "dividir": 1000,
+    "decimales": 0,
+    "destacar": 0,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2020: Valparaíso (2016-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2020&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2018-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2020-2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Las cuatro áreas de gestión más chicas: juntas suman menos del 3 % del gasto total. En 2021 los programas recreacionales no gastaron nada.",
+    "series": [
+        {
+            "nombre": "Programas sociales",
+            "corto": "Sociales",
+            "puntos": [[2016, 654173], [2017, 456756], [2018, 537414], [2019, 46313], [2020, 16737], [2021, 20676], [2022, 84619], [2023, 777446], [2024, 923504], [2025, 409625]]
+        },
+        {
+            "nombre": "Actividades municipales",
+            "corto": "Actividades",
+            "puntos": [[2016, 537489], [2017, 440316], [2018, 392957], [2019, 279712], [2020, 108608], [2021, 28031], [2022, 268738], [2023, 1299026], [2024, 1669000], [2025, 549388]]
+        },
+        {
+            "nombre": "Programas culturales",
+            "corto": "Culturales",
+            "puntos": [[2016, 209520], [2017, 320520], [2018, 327173], [2019, 235652], [2020, 69543], [2021, 52489], [2022, 399242], [2023, 488322], [2024, 582928], [2025, 377948]]
+        },
+        {
+            "nombre": "Programas recreacionales",
+            "corto": "Recreacionales",
+            "puntos": [[2016, 136838], [2017, 21436], [2018, 25786], [2019, 48184], [2020, 2722], [2021, 0], [2022, 14328], [2023, 22371], [2024, 23616], [2025, 8382]]
+        }
+    ]
+}

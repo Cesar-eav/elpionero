@@ -21,12 +21,24 @@ class DataValparaisoTest extends TestCase
             foreach (['titulo', 'unidad', 'origen', 'consultado'] as $campo) {
                 $this->assertNotEmpty($d[$campo] ?? null, "{$clave}: falta {$campo}");
             }
-            $this->assertContains($d['tipo'], ['lineas', 'barras'], $clave);
+            $this->assertContains($d['tipo'], ['lineas', 'barras', 'ficha'], $clave);
+            if ($d['tipo'] === 'ficha') {
+                $this->assertNotEmpty($d['filas'] ?? null, "{$clave}: la ficha no trae filas");
+            } else {
+                $this->assertNotEmpty($d['series'], "{$clave}: sin series");
+            }
+            if (isset($d['dividir'])) {
+                $this->assertNotEmpty($d['unidad_fuente'] ?? null, "{$clave}: con `dividir` hay que decir la unidad de la fuente");
+            }
             $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $d['consultado'], $clave);
             $this->assertNotEmpty($d['fuentes'], "{$clave}: sin fuentes");
             foreach ($d['fuentes'] as $fuente) {
                 $this->assertNotEmpty($fuente['nombre'] ?? null, $clave);
                 $this->assertStringStartsWith('https://', $fuente['url'] ?? '', $clave);
+            }
+
+            if ($d['tipo'] === 'ficha') {
+                continue;
             }
 
             // En barras, todas las series con las mismas categorías y en el mismo orden (las barras lo suponen)
@@ -65,6 +77,75 @@ class DataValparaisoTest extends TestCase
             ->assertSee(route('datos.csv', 'poblacion-historica'), false)
             ->assertSee(route('datos.show', 'pobreza-serie'), false)
             ->assertDontSee('noindex', false);
+    }
+
+    public function test_las_claves_de_seccion_no_chocan_con_las_de_indicador(): void
+    {
+        // Comparten /data-valparaiso/{clave}
+        foreach (array_keys(Datos::SECCIONES) as $seccion) {
+            $this->assertNull(Datos::indicador($seccion), "La sección {$seccion} tiene la clave de un indicador");
+        }
+    }
+
+    public function test_municipio_tiene_vista_propia_con_montos_y_el_explorador(): void
+    {
+        $this->get('/data-valparaiso/municipio')
+            ->assertOk()
+            ->assertSee('Municipio y ciudadanía')
+            ->assertSee('$140 mil millones')          // ingreso total 2025: 139.988.933 M$
+            ->assertSee('139.989')                    // el mismo, en millones, en la tabla
+            ->assertSee('data-explorador', false)
+            ->assertSee('"anos":[2016,', false)       // datos del explorador
+            ->assertSee('Viña del Mar')
+            ->assertSee('1984')                       // Plan Regulador
+            ->assertSee('"@type":"CollectionPage"', false);
+
+        // La página general enlaza a la vista propia
+        $this->get('/data-valparaiso')->assertSee(route('datos.show', 'municipio'), false);
+    }
+
+    public function test_una_seccion_sin_vista_propia_lleva_a_la_pagina_general(): void
+    {
+        $this->get('/data-valparaiso/poblacion')->assertRedirect(route('datos.index') . '#poblacion')->assertStatus(301);
+    }
+
+    public function test_los_montos_municipales_copiados_cuadran(): void
+    {
+        $areas = Datos::indicador('municipio-gastos-areas');
+        $programas = Datos::indicador('municipio-gastos-programas');
+        $montos = Datos::indicador('municipio-ingresos-montos');
+
+        foreach (Datos::cifras($areas, 0) as $ano => $gastoTotal) {
+            // Las seis áreas de gestión suman el gasto total
+            $suma = Datos::cifras($areas, 1)[$ano] + Datos::cifras($areas, 2)[$ano]
+                + collect($programas['original'])->sum(fn ($s) => collect($s['puntos'])->firstWhere(0, $ano)[1]);
+            $this->assertEqualsWithDelta($gastoTotal, $suma, 1, "Gasto {$ano}");
+            // El gasto total es el mismo en los dos archivos que lo traen
+            $this->assertSame($gastoTotal, Datos::cifras(Datos::indicador('municipio-balance'), 1)[$ano], "Balance {$ano}");
+        }
+
+        foreach (Datos::cifras($montos, 0) as $ano => $ingresoTotal) {
+            $this->assertSame($ingresoTotal, Datos::cifras(Datos::indicador('municipio-balance'), 0)[$ano], "Ingreso {$ano}");
+            $this->assertSame(Datos::cifras($montos, 2)[$ano], Datos::cifras(Datos::indicador('municipio-fcm'), 0)[$ano], "FCM {$ano}");
+            // Las partes que da SINIM no pasan del total
+            $partes = Datos::cifras($montos, 1)[$ano] + Datos::cifras($montos, 2)[$ano] + Datos::cifras($montos, 3)[$ano];
+            $this->assertLessThanOrEqual($ingresoTotal, $partes, "Partes {$ano}");
+            // Los porcentajes de SINIM calzan con los montos (con su redondeo)
+            $porcentaje = Datos::cifras(Datos::indicador('municipio-ingresos'), 0)[$ano];
+            $this->assertEqualsWithDelta($porcentaje, Datos::cifras($montos, 1)[$ano] / $ingresoTotal * 100, 0.06, "IPP {$ano}");
+            // Disponibilidad por habitante de SINIM = ingreso total ÷ población proyectada (en 2018 usó otra población: ver la nota)
+            if ($ano >= 2019 && $habitante = Datos::cifras(Datos::indicador('municipio-por-habitante'))[$ano] ?? null) {
+                $this->assertEqualsWithDelta($habitante, $ingresoTotal / Datos::cifras(Datos::indicador('poblacion-estimada'))[$ano], 0.6, "Por habitante {$ano}");
+            }
+        }
+    }
+
+    public function test_los_montos_se_muestran_en_millones_y_el_csv_los_trae_como_la_fuente(): void
+    {
+        $balance = Datos::indicador('municipio-balance');
+        $this->assertSame(139988.933, Datos::ultimo($balance)[1]);
+        $this->assertStringContainsString('"Ingreso total percibido",2025,139988933,"miles de pesos (M$)"', $this->get('/data-valparaiso/municipio-balance.csv')->getContent());
+        $this->assertStringContainsString('"Plan Regulador Comunal vigente, aprobado en",1984', $this->get('/data-valparaiso/municipio-planificacion.csv')->getContent());
     }
 
     public function test_cada_indicador_tiene_su_pagina_con_datos_estructurados(): void

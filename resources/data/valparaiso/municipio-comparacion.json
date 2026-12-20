@@ -1,0 +1,50 @@
+{
+    "clave": "municipio-comparacion",
+    "titulo": "De dónde vienen los ingresos: Valparaíso y otras comunas (2025)",
+    "tipo": "barras",
+    "unidad": "% del ingreso total",
+    "decimales": 1,
+    "destacar": 0,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Viña del Mar",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5109"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Concepción",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=8101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Santiago",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=13101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Antofagasta",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=2101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Cada porcentaje es sobre el ingreso total, tal como lo publica SINIM. En algunas comunas los tres suman más de 100 %, porque SINIM los calcula por separado: se leen uno a uno, no como partes de un todo.",
+    "series": [
+        {
+            "nombre": "Ingresos propios",
+            "corto": "Propios",
+            "puntos": [["Comuna de Valparaíso", 24.8], ["Viña del Mar", 77.1], ["Concepción", 60.9], ["Santiago", 58.4], ["Antofagasta", 41.7]]
+        },
+        {
+            "nombre": "Fondo Común",
+            "corto": "FCM",
+            "puntos": [["Comuna de Valparaíso", 29.8], ["Viña del Mar", 9.5], ["Concepción", 15.5], ["Santiago", 6.3], ["Antofagasta", 12.4]]
+        },
+        {
+            "nombre": "Transferencias",
+            "corto": "Transf.",
+            "puntos": [["Comuna de Valparaíso", 38.9], ["Viña del Mar", 28.8], ["Concepción", 8.2], ["Santiago", 10.3], ["Antofagasta", 44.0]]
+        }
+    ]
+}

@@ -58,6 +58,9 @@
                         <div class="mt-4 space-y-3 text-lg leading-snug">
                             @include('datos.secciones.' . $seccion['clave'])
                         </div>
+                        @if (Datos::tienePagina($seccion['clave']))
+                            <a href="{{ Datos::enlaceSeccion($seccion['clave']) }}" class="boton-tinta mt-6">Explorar año por año →</a>
+                        @endif
 
                         @if ($seccion['columnas']->isNotEmpty())
                             <div class="mt-8 border-t border-tinta pt-4">
@@ -83,7 +86,8 @@
         <section class="border-t-2 border-tinta py-10" aria-labelledby="proximamente">
             <h2 id="proximamente" class="titular text-3xl">Lo que viene</h2>
             <p class="mt-3 max-w-2xl text-lg leading-snug text-gris">
-                Los contenedores y los cruceros del puerto, y el presupuesto municipal en pesos de hoy.
+                Los contenedores y los cruceros del puerto, la deuda municipal y una vista propia, como la de
+                <a href="{{ Datos::enlaceSeccion('municipio') }}" class="font-bold text-tinta underline decoration-rojo decoration-2 underline-offset-4">Municipio y ciudadanía</a>, para cada sección.
             </p>
             <p class="menor mt-4 max-w-2xl">
                 Datos públicos, con su fuente. Si ves un error o conoces una base que debería estar aquí,

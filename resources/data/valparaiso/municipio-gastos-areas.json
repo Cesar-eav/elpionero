@@ -1,0 +1,49 @@
+{
+    "clave": "municipio-gastos-areas",
+    "titulo": "En qué gasta la Municipalidad: las dos grandes áreas",
+    "tipo": "lineas",
+    "subtitulo": "Millones de pesos de cada año (sin ajustar por inflación)",
+    "unidad": "millones de pesos",
+    "unidad_fuente": "miles de pesos (M$)",
+    "dividir": 1000,
+    "decimales": 0,
+    "destacar": 0,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2020: Valparaíso (2016-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2020&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2018-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2020-2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Gasto total devengado, repartido por área de gestión (clasificador presupuestario municipal). Las seis áreas suman el gasto total; las otras cuatro van en «Programas sociales, culturales y recreativos».",
+    "series": [
+        {
+            "nombre": "Gasto total",
+            "corto": "Total",
+            "puntos": [[2016, 64858596], [2017, 72645328], [2018, 79026513], [2019, 80088093], [2020, 85328912], [2021, 93728417], [2022, 101772320], [2023, 122254331], [2024, 139559056], [2025, 144504635]]
+        },
+        {
+            "nombre": "Servicios comunitarios",
+            "corto": "Comunitarios",
+            "puntos": [[2016, 42359054], [2017, 46354107], [2018, 48853367], [2019, 52219573], [2020, 55821839], [2021, 60691238], [2022, 67701390], [2023, 79277123], [2024, 90909937], [2025, 97848092]]
+        },
+        {
+            "nombre": "Gestión interna",
+            "corto": "Interna",
+            "puntos": [[2016, 20961522], [2017, 25052193], [2018, 28889816], [2019, 27258659], [2020, 29309463], [2021, 32935983], [2022, 33304003], [2023, 40390043], [2024, 45450071], [2025, 45311200]]
+        }
+    ]
+}

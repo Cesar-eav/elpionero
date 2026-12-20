@@ -1,0 +1,44 @@
+{
+    "clave": "municipio-fcm",
+    "titulo": "Lo que aporta y lo que recibe del Fondo Común Municipal",
+    "tipo": "lineas",
+    "subtitulo": "Millones de pesos de cada año (sin ajustar por inflación)",
+    "unidad": "millones de pesos",
+    "unidad_fuente": "miles de pesos (M$)",
+    "dividir": 1000,
+    "decimales": 0,
+    "destacar": 0,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2020: Valparaíso (2016-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2020&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2018-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2020-2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "El Fondo Común Municipal es, según la Constitución, un «mecanismo de redistribución solidaria de los ingresos propios entre las municipalidades del país». Se reparte 25 % en partes iguales, 10 % según pobreza, 30 % según predios exentos de contribuciones y 35 % según ingresos propios (Revista SINIM 2025). «Aporta» es lo que la Municipalidad transfiere al Fondo desde su presupuesto, según SINIM.",
+    "series": [
+        {
+            "nombre": "Recibe del Fondo",
+            "corto": "Recibe",
+            "puntos": [[2016, 10141115], [2017, 13373703], [2018, 17361696], [2019, 19282333], [2020, 19360309], [2021, 21950470], [2022, 25114092], [2023, 32719387], [2024, 38899092], [2025, 41718516]]
+        },
+        {
+            "nombre": "Aporta al Fondo",
+            "corto": "Aporta",
+            "puntos": [[2016, 2670867], [2017, 3143219], [2018, 3461774], [2019, 3820831], [2020, 3632047], [2021, 3920934], [2022, 4561436], [2023, 5237768], [2024, 5699882], [2025, 5559995]]
+        }
+    ]
+}

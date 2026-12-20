@@ -26,9 +26,24 @@ class Grafico
         };
     }
 
+    /** Pesos en palabras, igual que pesos() de resources/js/datos/cuentas.js: «$140 mil millones», «$434.948» */
+    public static function pesos(float|int $valor): string
+    {
+        $signo = $valor < 0 ? '−' : '';
+        $abs = abs($valor);
+        $corto = fn (float $v) => preg_replace('/,0$/', '', self::numero($v, 1));
+
+        return $signo . '$' . match (true) {
+            $abs >= 1e9 => $corto($abs / 1e9) . ' mil millones',
+            $abs >= 1e8 => self::numero($abs / 1e6) . ' millones',
+            $abs >= 1e6 => $corto($abs / 1e6) . ' millones',
+            default => self::numero($abs),
+        };
+    }
+
     /** Colores de las marcas: lo que se destaca en rojo (texto), el contexto en tinta y luego en gris */
     public const DESTACADO = '#c0301e';
-    public const CONTEXTO = ['#111111', '#8f877b'];
+    public const CONTEXTO = ['#111111', '#8f877b', '#5c564e'];
 
     /**
      * Color de cada serie: va destacada la que se pida, si no la comuna de Valparaíso y, si no está, la última
@@ -104,7 +119,8 @@ class Grafico
 
     /**
      * Dominio del eje vertical de un gráfico de líneas: marcas redondas en torno a los datos, sin forzar el cero
-     * (en población el cero aplasta la curva). Si los datos cruzan el cero, el cero queda dentro.
+     * (en población el cero aplasta la curva). Si los datos cruzan el cero, el cero queda dentro; si no bajan de
+     * cero, el margen tampoco (no hay montos negativos que mostrar).
      *
      * @param  array<int, float|int>  $valores
      * @return array<int, float>
@@ -115,7 +131,9 @@ class Grafico
         $max = max($valores);
         $margen = ($max - $min) * 0.15 ?: abs($max) * 0.05;
 
-        return self::marcas($min - $margen, $max + $margen);
+        $desde = $min >= 0 ? max(0, $min - $margen) : $min - $margen;
+
+        return self::marcas($desde, $max + $margen);
     }
 
     /**

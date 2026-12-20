@@ -20,6 +20,10 @@
             "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
         },
         {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2021, transferencias)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
             "nombre": "BCN, Reporte Comunal 2025: Valparaíso (2022)",
             "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2025&idcom=5101"
         },
@@ -29,7 +33,7 @@
         }
     ],
     "consultado": "2026-12-20",
-    "nota": "Ingresos propios permanentes: contribuciones, patentes, permisos de circulación y derechos. El resto del ingreso corresponde a otras partidas. En 2021 la Municipalidad no informó las transferencias.",
+    "nota": "Ingresos propios permanentes: contribuciones, patentes, permisos de circulación y derechos. El resto del ingreso corresponde a otras partidas.",
     "series": [
         {
             "nombre": "Ingresos propios permanentes",
@@ -158,6 +162,10 @@
                 [
                     2020,
                     41.04
+                ],
+                [
+                    2021,
+                    41.66
                 ],
                 [
                     2022,

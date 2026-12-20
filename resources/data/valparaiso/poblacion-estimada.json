@@ -1,0 +1,23 @@
+{
+    "clave": "poblacion-estimada",
+    "titulo": "Población estimada de la comuna cada año",
+    "tipo": "lineas",
+    "unidad": "personas",
+    "decimales": 0,
+    "origen": "INE, proyecciones de población base Censo 2017",
+    "fuentes": [
+        {
+            "nombre": "INE, Estimaciones y proyecciones de población 2002-2035, comunas (base Censo 2017)",
+            "url": "https://www.ine.gob.cl/docs/default-source/proyecciones-de-poblacion/cuadros-estadisticos/base-2017/estimaciones-y-proyecciones-2002-2035-comunas.xlsx"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Es la población que usa SINIM para las cifras por habitante. Se proyectó desde el Censo 2017, antes de conocer el de 2024, que contó 284.938 habitantes; el INE aún no publica proyecciones comunales con base 2024. Se suman hombres y mujeres de todas las edades.",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [[2016, 306031], [2017, 308082], [2018, 310570], [2019, 313185], [2020, 315732], [2021, 317424], [2022, 318638], [2023, 319745], [2024, 320816], [2025, 321852]]
+        }
+    ]
+}

@@ -20,7 +20,7 @@
 
 <x-sitio :titulo="$titulo . ' · Data Valparaíso'" :descripcion="$descripcion" :datos="$dataset">
     <div class="marco pt-8">
-        <a href="{{ route('datos.index') }}{{ $seccion ? '#' . $seccion['clave'] : '' }}" class="font-rotulo text-sm font-bold underline decoration-rojo decoration-2 underline-offset-4 hover:text-rojo-texto">← Data Valparaíso{{ $seccion ? ': ' . $seccion['titulo'] : '' }}</a>
+        <a href="{{ $seccion ? Datos::enlaceSeccion($seccion['clave']) : route('datos.index') }}" class="font-rotulo text-sm font-bold underline decoration-rojo decoration-2 underline-offset-4 hover:text-rojo-texto">← Data Valparaíso{{ $seccion ? ': ' . $seccion['titulo'] : '' }}</a>
     </div>
 
     <div class="marco mt-6 grid gap-x-12 gap-y-10 lg:grid-cols-12">

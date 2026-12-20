@@ -1,0 +1,54 @@
+{
+    "clave": "municipio-ingresos-propios",
+    "titulo": "Los ingresos propios: contribuciones, patentes, permisos y aseo",
+    "tipo": "lineas",
+    "subtitulo": "Millones de pesos de cada año (sin ajustar por inflación)",
+    "unidad": "millones de pesos",
+    "unidad_fuente": "miles de pesos (M$)",
+    "dividir": 1000,
+    "decimales": 0,
+    "destacar": 0,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2020: Valparaíso (2016-2019)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2020&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2018-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2020-2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Solo la parte de beneficio municipal: de las contribuciones y los permisos de circulación, otra parte va al Fondo Común Municipal. Son las cuatro partidas mayores que publica la BCN; el resto de los ingresos propios permanentes (otros derechos, rentas de la propiedad, licencias de conducir, multas e intereses, concesiones) no viene desglosado.",
+    "series": [
+        {
+            "nombre": "Contribuciones (impuesto territorial)",
+            "corto": "Contribuciones",
+            "puntos": [[2016, 5981251], [2017, 5948446], [2018, 5817758], [2019, 6000187], [2020, 6411426], [2021, 6195601], [2022, 7728253], [2023, 9357557], [2024, 9282934], [2025, 9947796]]
+        },
+        {
+            "nombre": "Patentes municipales",
+            "corto": "Patentes",
+            "puntos": [[2016, 6897200], [2017, 7033087], [2018, 7534827], [2019, 7882737], [2020, 7941152], [2021, 8249920], [2022, 8754259], [2023, 9424109], [2024, 9085446], [2025, 9567885]]
+        },
+        {
+            "nombre": "Derechos de aseo",
+            "corto": "Aseo",
+            "puntos": [[2016, 2720795], [2017, 3128284], [2018, 3521226], [2019, 3462326], [2020, 2969845], [2021, 3196229], [2022, 3315174], [2023, 3279070], [2024, 3815863], [2025, 4075690]]
+        },
+        {
+            "nombre": "Permisos de circulación",
+            "corto": "Circulación",
+            "puntos": [[2016, 1515156], [2017, 1755015], [2018, 1975555], [2019, 2197594], [2020, 2090686], [2021, 2175892], [2022, 2562859], [2023, 2905775], [2024, 3193092], [2025, 3130841]]
+        }
+    ]
+}

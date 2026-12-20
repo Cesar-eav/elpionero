@@ -10,15 +10,18 @@ use Illuminate\Support\Facades\File;
  * Data Valparaíso: los indicadores viven en resources/data/valparaiso/{clave}.json, uno por archivo, con su
  * fuente y la fecha de consulta. Se versionan con el código: para corregir un dato se edita el JSON.
  *
- * Formato: clave, titulo, tipo (lineas | barras), unidad, decimales, origen, fuentes [{nombre, url}],
+ * Formato: clave, titulo, subtitulo, tipo (lineas | barras | ficha), unidad, decimales, origen, fuentes [{nombre, url}],
  * consultado (AAAA-MM-DD), nota, agrupar (barras: deja los N mayores y suma el resto) y
- * series [{nombre, puntos: [[x, valor], ...]}].
+ * series [{nombre, puntos: [[x, valor], ...]}]; la ficha lleva filas [[etiqueta, valor], ...] en vez de series.
+ * `dividir` + `unidad_fuente`: el JSON guarda la cifra como la publica la fuente (p. ej. miles de pesos) y se
+ * muestra dividida (millones); el CSV la entrega tal cual.
  */
 class Datos
 {
     /**
-     * Secciones de la página, en orden: clave => [título, indicadores, temas de la revista].
-     * El texto de cada una va en resources/views/datos/secciones/{clave}.blade.php.
+     * Secciones de la página, en orden: clave => [título, indicadores, temas de la revista, indicadores que solo van
+     * en su vista propia]. El texto de cada una va en resources/views/datos/secciones/{clave}.blade.php y, si la
+     * sección tiene vista propia (/data-valparaiso/{clave}), esta va en resources/views/datos/paginas/{clave}.blade.php.
      */
     public const SECCIONES = [
         'poblacion' => ['Población', ['poblacion-historica', 'poblacion-variacion', 'poblacion-edades', 'poblacion-rasgos'], ['patrimonio']],
@@ -28,7 +31,11 @@ class Datos
         'educacion' => ['Educación', ['escolaridad', 'simce-2025', 'matricula'], []],
         'salud' => ['Salud', ['fecundidad', 'mortalidad'], []],
         'seguridad' => ['Seguridad', ['delitos-vida', 'violencia-intrafamiliar', 'delitos-dmcs'], ['espacio-publico']],
-        'municipio' => ['Municipio y ciudadanía', ['municipio-ingresos', 'participacion-elecciones'], ['gestion-municipal']],
+        'municipio' => ['Municipio y ciudadanía', ['municipio-balance', 'municipio-ingresos-montos', 'municipio-ingresos', 'participacion-elecciones'], ['gestion-municipal'], [
+            'municipio-ingresos-propios', 'municipio-fcm', 'municipio-gastos-areas', 'municipio-gastos-programas', 'municipio-salud',
+            'municipio-por-habitante', 'municipio-comparacion', 'municipio-comparacion-habitante', 'municipio-comparacion-montos',
+            'municipio-planificacion', 'poblacion-estimada', 'ipc-anual',
+        ]],
     ];
 
     public static function carpeta(): string
@@ -55,23 +62,52 @@ class Datos
         return self::todos()->get($clave);
     }
 
-    /** @return Collection<int, array{clave: string, titulo: string, indicadores: Collection, temas: array}> */
+    /**
+     * `indicadores`: los de la página general; `todos`: además, los que solo van en la vista propia.
+     *
+     * @return Collection<int, array{clave: string, titulo: string, indicadores: Collection, todos: Collection, temas: array}>
+     */
     public static function secciones(): Collection
     {
         $todos = self::todos();
+        $buscar = fn (array $claves) => collect($claves)->map(fn ($c) => $todos->get($c))->filter()->values();
 
         return collect(self::SECCIONES)->map(fn ($s, $clave) => [
             'clave' => $clave,
             'titulo' => $s[0],
-            'indicadores' => collect($s[1])->map(fn ($c) => $todos->get($c))->filter()->values(),
+            'indicadores' => $buscar($s[1]),
+            'todos' => $buscar([...$s[1], ...($s[3] ?? [])]),
             'temas' => $s[2],
         ])->values();
+    }
+
+    public static function seccion(string $clave): ?array
+    {
+        return self::secciones()->firstWhere('clave', $clave);
     }
 
     /** Sección a la que pertenece un indicador */
     public static function seccionDe(string $clave): ?array
     {
-        return self::secciones()->first(fn ($s) => $s['indicadores']->contains('clave', $clave));
+        return self::secciones()->first(fn ($s) => $s['todos']->contains('clave', $clave));
+    }
+
+    /** ¿La sección tiene vista propia (datos/paginas/{clave})? */
+    public static function tienePagina(string $seccion): bool
+    {
+        return array_key_exists($seccion, self::SECCIONES) && view()->exists("datos.paginas.{$seccion}");
+    }
+
+    /** Enlace a una sección: su vista propia o, si no tiene, su lugar en la página general */
+    public static function enlaceSeccion(string $seccion): string
+    {
+        return self::tienePagina($seccion) ? route('datos.show', $seccion) : route('datos.index') . "#{$seccion}";
+    }
+
+    /** Puntos de la serie tal como los publica la fuente (sin `dividir` ni `agrupar`), por x */
+    public static function cifras(array $indicador, int $serie = 0): array
+    {
+        return collect($indicador['original'][$serie]['puntos'])->mapWithKeys(fn ($p) => [$p[0] => $p[1]])->all();
     }
 
     /** Enlace propio de un indicador */
@@ -108,14 +144,22 @@ class Datos
         return ($valor < 0 ? '−' : '') . Grafico::numero(abs($valor), $indicador['decimales'] ?? 0);
     }
 
-    /** CSV para descargar: una fila por punto */
+    /** CSV para descargar: una fila por punto (en la ficha, una por fila), con la cifra como la da la fuente */
     public static function csv(array $indicador): string
     {
         $salida = fopen('php://temp', 'r+');
-        fputcsv($salida, ['serie', 'x', 'valor', 'unidad'], escape: '');
-        foreach ($indicador['original'] as $serie) {
-            foreach ($serie['puntos'] as [$x, $valor]) {
-                fputcsv($salida, [$serie['nombre'], $x, $valor, $indicador['unidad']], escape: '');
+        if ($indicador['tipo'] === 'ficha') {
+            fputcsv($salida, ['dato', 'valor'], escape: '');
+            foreach ($indicador['filas'] as $fila) {
+                fputcsv($salida, $fila, escape: '');
+            }
+        } else {
+            $unidad = $indicador['unidad_fuente'] ?? $indicador['unidad'];
+            fputcsv($salida, ['serie', 'x', 'valor', 'unidad'], escape: '');
+            foreach ($indicador['original'] as $serie) {
+                foreach ($serie['puntos'] as [$x, $valor]) {
+                    fputcsv($salida, [$serie['nombre'], $x, $valor, $unidad], escape: '');
+                }
             }
         }
         rewind($salida);
@@ -123,10 +167,22 @@ class Datos
         return "\u{FEFF}" . stream_get_contents($salida); // BOM: Excel abre bien las tildes
     }
 
-    /** Guarda las series tal como vienen (para el CSV) y, si pide `agrupar`, deja los N mayores y suma el resto */
+    /**
+     * Guarda las series tal como vienen (para el CSV); si pide `dividir`, las pasa a la unidad que se muestra, y si
+     * pide `agrupar`, deja los N mayores y suma el resto.
+     */
     private static function preparar(array $indicador): array
     {
+        $indicador['series'] ??= [];
         $indicador['original'] = $indicador['series'];
+
+        if ($divisor = $indicador['dividir'] ?? null) {
+            $indicador['series'] = array_map(function ($serie) use ($divisor) {
+                $serie['puntos'] = array_map(fn ($p) => [$p[0], $p[1] / $divisor], $serie['puntos']);
+
+                return $serie;
+            }, $indicador['series']);
+        }
 
         if ($n = $indicador['agrupar'] ?? null) {
             $indicador['series'] = array_map(function ($serie) use ($n) {

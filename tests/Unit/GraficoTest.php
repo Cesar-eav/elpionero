@@ -47,4 +47,23 @@ class GraficoTest extends TestCase
         $this->assertSame([Grafico::DESTACADO, '#111111', '#8f877b'], Grafico::colores(['Comuna de Valparaíso', 'Región', 'País']));
         $this->assertSame(['#111111', Grafico::DESTACADO], Grafico::colores(['Censo 2017', 'Censo 2024']));
     }
+
+    public function test_pesos_en_palabras_como_en_el_navegador(): void
+    {
+        $this->assertSame('$140 mil millones', Grafico::pesos(139_988_933_000));
+        $this->assertSame('$131,2 mil millones', Grafico::pesos(131_235_263_000));
+        $this->assertSame('$549 millones', Grafico::pesos(549_388_000));
+        $this->assertSame('$8,4 millones', Grafico::pesos(8_382_000));
+        $this->assertSame('$434.948', Grafico::pesos(434_948.15));
+        $this->assertSame('−$4,5 mil millones', Grafico::pesos(-4_515_702_000));
+    }
+
+    public function test_el_eje_no_baja_de_cero_si_los_datos_no_lo_hacen(): void
+    {
+        $this->assertSame(0.0, (float) Grafico::ejeLineas([8, 1669, 923, 0])[0]);
+        $this->assertGreaterThanOrEqual(0, Grafico::ejeLineas([10141, 41718, 22339, 54446])[0]);
+        $this->assertLessThan(0, Grafico::ejeLineas([-3, 5])[0]);
+        // Lejos del cero no cambia: población sin aplastar la curva
+        $this->assertGreaterThan(200000, Grafico::ejeLineas([275982, 296655, 284938])[0]);
+    }
 }

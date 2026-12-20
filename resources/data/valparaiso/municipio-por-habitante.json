@@ -1,0 +1,32 @@
+{
+    "clave": "municipio-por-habitante",
+    "titulo": "Disponibilidad presupuestaria por habitante",
+    "tipo": "lineas",
+    "subtitulo": "Miles de pesos por habitante, de cada año",
+    "unidad": "miles de pesos por habitante",
+    "decimales": 0,
+    "origen": "SINIM, SUBDERE",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2023: Valparaíso (2018-2021)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2023&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2024: Valparaíso (2020-2022)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2024&idcom=5101"
+        },
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (2023-2025)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Ingreso total dividido por la población proyectada por el INE (base Censo 2017), que en 2024 estimaba 320.816 habitantes. El Censo 2024 contó 284.938: con esa cifra, el monto por habitante sería cerca de un 12 % mayor. Desde 2019 calza con la proyección del INE; el valor de 2018 no, porque SINIM usó otra población ese año. Antes de 2018 la BCN no lo publicaba.",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso",
+            "corto": "Comuna",
+            "puntos": [[2018, 253.1], [2019, 250.3], [2020, 257.57], [2021, 283.82], [2022, 319.21], [2023, 364], [2024, 409], [2025, 435]]
+        }
+    ]
+}
