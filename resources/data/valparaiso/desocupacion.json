@@ -1,0 +1,204 @@
+{
+    "clave": "desocupacion",
+    "titulo": "Tasa de desocupación, octubre-diciembre de cada año",
+    "tipo": "lineas",
+    "unidad": "% de la fuerza de trabajo",
+    "decimales": 1,
+    "origen": "INE, Encuesta Nacional de Empleo (trimestre móvil octubre-diciembre)",
+    "fuentes": [
+        {
+            "nombre": "Banco Central, Base de Datos Estadísticos: tasa de desocupación regional (INE, proyecciones de población base Censo 2017)",
+            "url": "https://si3.bcentral.cl/Siete/ES/Siete/Cuadro/CAP_EMP_REM_DEM/MN_EMP_REM_DEM13/ED_TDNRM2"
+        },
+        {
+            "nombre": "INE Valparaíso, Boletín de empleo regional, octubre-diciembre 2021 (Gran Valparaíso)",
+            "url": "https://regiones.ine.cl/documentos/default-source/region-v/estadisticas/ocupacion-y-desocupacion/boletines/2021/bolet%C3%ADn-empleo-regional-trimestre-m%C3%B3vil-octubre-diciembre-2021.pdf"
+        },
+        {
+            "nombre": "INE Valparaíso, Boletín de empleo regional, octubre-diciembre 2022 (Gran Valparaíso)",
+            "url": "https://regiones.ine.cl/documentos/default-source/region-v/estadisticas/ocupacion-y-desocupacion/boletines/2022/bolet%C3%ADn-empleo-regional-trimestre-m%C3%B3vil-octubre-diciembre-2022.pdf"
+        },
+        {
+            "nombre": "INE Valparaíso, Boletín de empleo regional, octubre-diciembre 2023 (Gran Valparaíso)",
+            "url": "https://regiones.ine.cl/documentos/default-source/region-v/estadisticas/ocupacion-y-desocupacion/boletines/2023/bolet%C3%ADn-empleo-regional-trimestre-m%C3%B3vil-octubre-diciembre-2023.pdf"
+        },
+        {
+            "nombre": "INE Valparaíso, Boletín de empleo regional, octubre-diciembre 2024 (Gran Valparaíso)",
+            "url": "https://regiones.ine.cl/documentos/default-source/region-v/estadisticas/ocupacion-y-desocupacion/boletines/2024/bolet%C3%ADn-empleo-regional-trimestre-m%C3%B3vil-octubre-diciembre-2024.pdf"
+        },
+        {
+            "nombre": "INE Valparaíso, Boletín de empleo regional, octubre-diciembre 2025 (Gran Valparaíso)",
+            "url": "https://regiones.ine.cl/documentos/default-source/region-v/estadisticas/ocupacion-y-desocupacion/boletines/2025/bolet%C3%ADn-empleo-regional-trimestre-m%C3%B3vil-octubre---diciembre-2025.pdf"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Se toma el trimestre octubre-diciembre para comparar un año con otro sin el efecto de la temporada. Serie del INE con proyecciones de población base Censo 2017, que corrigió hacia atrás las cifras publicadas antes (por eso 2019 dice 7,7 y no el 7,4 de su boletín). El Gran Valparaíso (Valparaíso, Viña del Mar, Concón, Quilpué y Villa Alemana) es la cifra más cercana a la comuna: el INE no publica desocupación comunal y la conurbación aparece en sus boletines desde 2021.",
+    "series": [
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    2010,
+                    7.2
+                ],
+                [
+                    2011,
+                    6.8
+                ],
+                [
+                    2012,
+                    6.2
+                ],
+                [
+                    2013,
+                    5.8
+                ],
+                [
+                    2014,
+                    6.2
+                ],
+                [
+                    2015,
+                    5.9
+                ],
+                [
+                    2016,
+                    6.2
+                ],
+                [
+                    2017,
+                    6.5
+                ],
+                [
+                    2018,
+                    7.1
+                ],
+                [
+                    2019,
+                    7.1
+                ],
+                [
+                    2020,
+                    10.3
+                ],
+                [
+                    2021,
+                    7.2
+                ],
+                [
+                    2022,
+                    7.9
+                ],
+                [
+                    2023,
+                    8.5
+                ],
+                [
+                    2024,
+                    8.1
+                ],
+                [
+                    2025,
+                    8.0
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    2010,
+                    8.4
+                ],
+                [
+                    2011,
+                    8.3
+                ],
+                [
+                    2012,
+                    6.9
+                ],
+                [
+                    2013,
+                    7.2
+                ],
+                [
+                    2014,
+                    6.9
+                ],
+                [
+                    2015,
+                    6.7
+                ],
+                [
+                    2016,
+                    7.0
+                ],
+                [
+                    2017,
+                    7.2
+                ],
+                [
+                    2018,
+                    7.5
+                ],
+                [
+                    2019,
+                    7.7
+                ],
+                [
+                    2020,
+                    10.8
+                ],
+                [
+                    2021,
+                    7.4
+                ],
+                [
+                    2022,
+                    7.7
+                ],
+                [
+                    2023,
+                    8.2
+                ],
+                [
+                    2024,
+                    7.5
+                ],
+                [
+                    2025,
+                    7.7
+                ]
+            ]
+        },
+        {
+            "nombre": "Gran Valparaíso",
+            "corto": "Gran Valpo.",
+            "puntos": [
+                [
+                    2021,
+                    7.8
+                ],
+                [
+                    2022,
+                    7.6
+                ],
+                [
+                    2023,
+                    9.5
+                ],
+                [
+                    2024,
+                    7.9
+                ],
+                [
+                    2025,
+                    7.8
+                ]
+            ]
+        }
+    ]
+}

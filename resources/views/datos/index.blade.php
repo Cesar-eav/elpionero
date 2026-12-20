@@ -11,9 +11,8 @@
     [$anoCenso, $habitantes] = Datos::ultimo($censos, 1);
     [$anoCensoAntes, $habitantesAntes] = Datos::anterior($censos, 1);
     $pobreza = $d('pobreza-casen');
-    $trabajadores = $d('trabajadores-total');
-    [$anoTrabajo, $empleo] = Datos::ultimo($trabajadores);
-    [$anoTrabajoAntes, $empleoAntes] = Datos::anterior($trabajadores);
+    $desocupacion = $d('desocupacion');
+    [$anoDesocupacion, $tasaGran] = Datos::ultimo($desocupacion, 2);
     $puerto = $d('puerto-toneladas');
     [$anoPuerto, $toneladas] = Datos::ultimo($puerto);
     [$anoPuertoAntes, $toneladasAntes] = Datos::anterior($puerto);
@@ -35,9 +34,9 @@
             :contexto="'Censo ' . $anoCenso . ': ' . $var($habitantesAntes, $habitantes) . ' que en ' . $anoCensoAntes . '.'" enlace="#poblacion" />
         <x-datos.cifra rotulo="Pobreza por ingresos" :valor="Grafico::numero(Datos::valor($pobreza, 'Pobreza por ingresos'), 1)" unidad="%"
             :contexto="'CASEN 2024. Región: ' . $pct(Datos::valor($pobreza, 'Pobreza por ingresos', 1)) . '; país: ' . $pct(Datos::valor($pobreza, 'Pobreza por ingresos', 2)) . '.'" enlace="#pobreza" />
-        <x-datos.cifra rotulo="Trabajadores dependientes" :valor="Grafico::numero($empleo)"
-            :contexto="'Empresas de la comuna, ' . $anoTrabajo . ': ' . $var($empleoAntes, $empleo) . ' que en ' . $anoTrabajoAntes . '.'" enlace="#trabajo" />
-        <x-datos.cifra rotulo="Carga del puerto" :valor="Grafico::numero($toneladas / 1_000_000, 1)" unidad="mill. de t"
+        <x-datos.cifra rotulo="Desocupación" :valor="Grafico::numero($tasaGran, 1)" unidad="%"
+            :contexto="'Gran Valparaíso, oct.-dic. ' . $anoDesocupacion . '. Región: ' . $pct(Datos::valor($desocupacion, (string) $anoDesocupacion, 1)) . '; país: ' . $pct(Datos::valor($desocupacion, (string) $anoDesocupacion, 0)) . '.'" enlace="#trabajo" />
+        <x-datos.cifra rotulo="Carga del puerto" :valor="Grafico::numero($toneladas, 1)" unidad="mill. de t"
             :contexto="'Toneladas en ' . $anoPuerto . ': ' . $var($toneladasAntes, $toneladas) . ' que en ' . $anoPuertoAntes . '.'" enlace="#puerto" />
     </div>
 
@@ -84,7 +83,7 @@
         <section class="border-t-2 border-tinta py-10" aria-labelledby="proximamente">
             <h2 id="proximamente" class="titular text-3xl">Lo que viene</h2>
             <p class="mt-3 max-w-2xl text-lg leading-snug text-gris">
-                La cesantía del Gran Valparaíso, los años que faltan del puerto, los cruceros y el presupuesto municipal en pesos de hoy.
+                Los contenedores y los cruceros del puerto, y el presupuesto municipal en pesos de hoy.
             </p>
             <p class="menor mt-4 max-w-2xl">
                 Datos públicos, con su fuente. Si ves un error o conoces una base que debería estar aquí,

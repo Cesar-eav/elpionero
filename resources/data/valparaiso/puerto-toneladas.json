@@ -1,65 +1,118 @@
 {
     "clave": "puerto-toneladas",
     "titulo": "Carga movilizada por el puerto de Valparaíso",
-    "tipo": "barras",
-    "unidad": "toneladas",
-    "decimales": 0,
-    "origen": "Empresa Portuaria Valparaíso y sus concesionarios (TPS y TPV), en sus balances anuales",
+    "tipo": "lineas",
+    "unidad": "millones de toneladas",
+    "decimales": 3,
+    "origen": "Empresa Portuaria Valparaíso y sus concesionarios (TPS y TPV)",
     "fuentes": [
         {
-            "nombre": "MundoMarítimo: Puerto Valparaíso supera récord histórico en 2014 (incluye 2008)",
-            "url": "https://www.mundomaritimo.cl/noticias/puerto-valparaiso-supera-record-historico-y-alcanza-11-millones-de-toneladas-de-carga-en-2014"
+            "nombre": "Empresa Portuaria Valparaíso, Plan Maestro 2023, cuadro 1.7: transferencia de carga 2005-2022",
+            "url": "https://www.puertovalparaiso.cl/epv/site/docs/20220202/20220202124151/2023_02_08_plan_maestro_2023.pdf"
         },
         {
-            "nombre": "MundoMarítimo: terminales movilizan 9,2 millones de toneladas en 2021",
-            "url": "https://mundomaritimo.cl/noticias/terminales-portuarias-de-valparaiso-movilizan-92-millones-de-toneladas-y-registran-aumento-de-117-en-2021"
-        },
-        {
-            "nombre": "PortalPortuario: la carga se contrae 13,2% en 2023 (incluye 2022)",
+            "nombre": "PortalPortuario: la carga se contrae 13,2% en 2023 (8.236.570 t)",
             "url": "https://portalportuario.cl/toneladas-de-carga-transferida-en-puerto-de-valparaiso-se-contrae-132-en-2023/"
         },
         {
-            "nombre": "MundoMarítimo: 8,4 millones de toneladas en 2024",
+            "nombre": "MundoMarítimo: 8,4 millones de toneladas en 2024 (8.432.004 t)",
             "url": "https://mundomaritimo.cl/noticias/puerto-valparaiso-movilizo-84-millones-de-toneladas-en-2024-anotando-un-aumento-del-24"
         },
         {
-            "nombre": "Puerto Valparaíso: cierre 2025",
+            "nombre": "Puerto Valparaíso: cierre 2025 (9.403.319 t)",
             "url": "https://www.puertovalparaiso.cl/puerto-valparaiso-cierra-2025-con-un-solido-crecimiento-en-la"
         }
     ],
     "consultado": "2026-12-20",
-    "nota": "Solo años con un total anual publicado; faltan 2009-2013 y 2015-2020.",
+    "nota": "Hasta 2022, cifras del Plan Maestro de la Empresa Portuaria, que las publica en miles de toneladas; 2023-2025, de los balances anuales (en toneladas exactas, aquí redondeadas a miles). Los balances de 2021 y 2022 dieron cifras algo menores (9,279 y 9,468 millones de t).",
     "series": [
         {
-            "nombre": "Toneladas",
+            "nombre": "Millones de toneladas",
+            "corto": "Mill. de t",
             "puntos": [
                 [
-                    "2008",
-                    10898860
+                    2005,
+                    5.699
                 ],
                 [
-                    "2014",
-                    11080861
+                    2006,
+                    7.971
                 ],
                 [
-                    "2021",
-                    9278802
+                    2007,
+                    9.714
                 ],
                 [
-                    "2022",
-                    9468138
+                    2008,
+                    10.899
                 ],
                 [
-                    "2023",
-                    8236570
+                    2009,
+                    7.976
                 ],
                 [
-                    "2024",
-                    8432004
+                    2010,
+                    10.151
                 ],
                 [
-                    "2025",
-                    9403319
+                    2011,
+                    10.534
+                ],
+                [
+                    2012,
+                    10.368
+                ],
+                [
+                    2013,
+                    10.258
+                ],
+                [
+                    2014,
+                    11.08
+                ],
+                [
+                    2015,
+                    10.341
+                ],
+                [
+                    2016,
+                    10.188
+                ],
+                [
+                    2017,
+                    11.836
+                ],
+                [
+                    2018,
+                    10.368
+                ],
+                [
+                    2019,
+                    9.397
+                ],
+                [
+                    2020,
+                    8.31
+                ],
+                [
+                    2021,
+                    9.287
+                ],
+                [
+                    2022,
+                    9.486
+                ],
+                [
+                    2023,
+                    8.237
+                ],
+                [
+                    2024,
+                    8.432
+                ],
+                [
+                    2025,
+                    9.403
                 ]
             ]
         }

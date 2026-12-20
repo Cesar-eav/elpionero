@@ -48,6 +48,7 @@ salen de ahí. **No hay base de datos ni panel**: se corrige o actualiza editand
 | BCN, Reporte Comunal | casi todos (censo, CASEN, SII, SINIM, Mineduc, DEIS, CEAD, Servel) | una vez al año (~julio) | `php artisan datos:bcn 2027` y comparar |
 | INE, Censo | población | cada 7-10 años (próximo: ¿2031?) | BCN o INE |
 | CASEN (MDSF) | pobreza | cada 2-3 años; la comunal sale ~1 año después | BCN, Observatorio Social |
+| INE, Encuesta Nacional de Empleo | desocupación | trimestral; se usa oct.-dic. (sale a fines de enero) | Banco Central e INE regional (ver abajo) |
 | SII, Estadísticas de Empresas | trabajo y empresas | anual (~mayo) | BCN (reporte siguiente) |
 | SINIM (SUBDERE) | municipio | anual (~abril) | BCN o sinim.gov.cl |
 | CEAD | seguridad | trimestral; la BCN publica el año cerrado | BCN o cead.spd.gov.cl |
@@ -65,15 +66,21 @@ Ojo al copiar de la BCN:
 - Algunos reportes no traen la fila «Total»: sumar los rubros y comprobar con otro año que sí la tenga.
 - Hay errores de origen (p. ej. el plebiscito 2022 de la comuna aparece con 5.844 inscritos): no copiarlos.
 
-## Pendiente (bajar a mano, con la extensión de Chrome)
+## Cómo se actualizan la desocupación y el puerto
 
-Las páginas del INE y del Banco Central no se dejan descargar en forma automática:
+- **Desocupación** (`desocupacion.json`, trimestre octubre-diciembre): región y país, del cuadro del Banco Central
+  (https://si3.bcentral.cl/Siete/ES/Siete/Cuadro/CAP_EMP_REM_DEM/MN_EMP_REM_DEM13/ED_TDNRM2; se baja con `curl`
+  y un user agent de navegador, el valor de «Dic.» es el trimestre oct.-dic.). Gran Valparaíso: tabla por
+  provincias del boletín regional del INE de octubre-diciembre, en
+  `regiones.ine.cl/documentos/default-source/region-v/estadisticas/ocupacion-y-desocupacion/boletines/{año}/`
+  (el nombre del PDF cambia: en 2025 lleva `octubre---diciembre`). El INE publica la conurbación desde 2021.
+- **Puerto** (`puerto-toneladas.json`, miles de toneladas): hasta 2022, Plan Maestro 2023 de EPV (cuadro 1.7);
+  desde 2023, el balance anual de cada enero.
 
-1. **Cesantía del Gran Valparaíso** (INE, Encuesta Nacional de Empleo). En
-   `regiones.ine.gob.cl` → Región de Valparaíso → Estadísticas → Ocupación y desocupación → Boletines, bajar el
-   boletín del trimestre octubre-diciembre de cada año (2010 en adelante) y anotar la tasa de desocupación de la
-   **Conurbación Gran Valparaíso**, la región y el país. Guardar los PDF en `storage/app/datos-crudos/ine/`.
-   Alternativa: Banco Central, Base de Datos Estadísticos, «Tasa de desocupación regional» (solo región).
-2. **Puerto, años que faltan** (2009-2013 y 2015-2020): memorias anuales de EPV en puertovalparaiso.cl
-   (Transparencia → Memorias) o el Plan Maestro 2023 (cuadro 1.7).
-3. **Cruceros** (recaladas y pasajeros por temporada): EPV o el Boletín Estadístico Marítimo de DIRECTEMAR.
+## Pendiente
+
+1. **Contenedores (TEU)**: el cuadro 1.8 del Plan Maestro 2023 está corrido un año desde 2014 (sus variaciones lo
+   delatan). Hace falta la Memoria EPV 2018 o 2020 para confirmar las cifras antes de publicarlas.
+2. **Cruceros** (recaladas y pasajeros por temporada): la Memoria EPV 2016 solo confirma 2015-16 (44 recaladas,
+   118 mil visitantes) y la prensa no calza entre sí. Hacen falta las memorias de EPV o el Boletín Estadístico
+   Marítimo de DIRECTEMAR.
