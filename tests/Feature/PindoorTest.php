@@ -102,6 +102,17 @@ class PindoorTest extends TestCase
         $this->assertCount(Pindoor::MAX_RECUADRO, $r['lugares']);
     }
 
+    public function test_con_muchos_lugares_la_pagina_no_se_cae(): void
+    {
+        $lugares = array_map(fn ($i) => ['nombre' => "Mirador Número $i del Cerro", 'slug' => "mirador-$i"], range(1, 600));
+        $this->conLugares($lugares);
+
+        $html = '<p>Fuimos al Mirador Número 7 del Cerro.</p>';
+        $r = Pindoor::enlazar($html);
+
+        $this->assertStringContainsString('Mirador Número 7 del Cerro', $r['html']);
+    }
+
     public function test_si_pindoor_no_responde_el_html_queda_intacto(): void
     {
         Http::fake(['pindoor.cl/*' => Http::response('error', 500)]);

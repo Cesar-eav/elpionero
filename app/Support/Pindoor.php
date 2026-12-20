@@ -106,7 +106,14 @@ class Pindoor
 
         $clave = 'pindoor.enlazar.v1.' . md5($html . '|' . md5(serialize($lugares)));
 
-        return Cache::remember($clave, 86400, fn () => self::procesar($html, $lugares) ?? $vacio);
+        // Si el enlazado falla, el texto se muestra sin enlaces: Pindoor nunca bota una página.
+        try {
+            return Cache::remember($clave, 86400, fn () => self::procesar($html, $lugares) ?? $vacio);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $vacio;
+        }
     }
 
     /** Lugares filtrados (sin nombres genéricos) y ordenados del nombre más largo al más corto. */
