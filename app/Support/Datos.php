@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\File;
  * consultado (AAAA-MM-DD), nota, agrupar (barras: deja los N mayores y suma el resto) y
  * series [{nombre, puntos: [[x, valor], ...]}]; la ficha lleva filas [[etiqueta, valor], ...] en vez de series.
  * `dividir` + `unidad_fuente`: el JSON guarda la cifra como la publica la fuente (p. ej. miles de pesos) y se
- * muestra dividida (millones); el CSV la entrega tal cual.
+ * muestra dividida (millones); el CSV la entrega tal cual. `en_grafico`: nombres de las series que se dibujan.
  */
 class Datos
 {
@@ -26,7 +26,9 @@ class Datos
     public const SECCIONES = [
         'poblacion' => ['Población', ['poblacion-historica', 'poblacion-variacion', 'poblacion-edades', 'poblacion-rasgos'], ['patrimonio']],
         'pobreza' => ['Pobreza', ['pobreza-casen', 'pobreza-actual', 'pobreza-serie', 'pobreza-largo-plazo'], []],
-        'trabajo' => ['Trabajo y empresas', ['desocupacion', 'desocupacion-mensual', 'informalidad', 'trabajadores-total', 'trabajadores-rubro', 'empresas-total'], ['reactivacion-economica']],
+        'trabajo' => ['Trabajo y empresas', ['desocupacion', 'desocupacion-mensual', 'informalidad', 'trabajadores-total', 'trabajadores-rubro', 'empresas-total'], ['reactivacion-economica'], [
+            'rubros-trabajadores', 'rubros-empresas', 'tamano-trabajadores', 'tamano-empresas',
+        ]],
         'puerto' => ['Puerto', ['puerto-toneladas'], ['borde-costero']],
         'educacion' => ['Educación', ['escolaridad', 'simce-2025', 'matricula'], []],
         'salud' => ['Salud', ['fecundidad', 'mortalidad'], []],
@@ -175,6 +177,11 @@ class Datos
     {
         $indicador['series'] ??= [];
         $indicador['original'] = $indicador['series'];
+
+        // `en_grafico`: el gráfico y su tabla muestran solo esas series (el CSV y los exploradores usan todas)
+        if ($nombres = $indicador['en_grafico'] ?? null) {
+            $indicador['series'] = array_values(array_filter($indicador['series'], fn ($s) => in_array($s['nombre'], $nombres, true)));
+        }
 
         if ($divisor = $indicador['dividir'] ?? null) {
             $indicador['series'] = array_map(function ($serie) use ($divisor) {

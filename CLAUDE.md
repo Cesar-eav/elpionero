@@ -102,7 +102,7 @@ PDF de cada número: `revistas.pdf` es el nombre del archivo en `Ediciones/`; se
 - Gráficos en el servidor, sin librería: `x-datos.lineas` (SVG + HTML encima) y `x-datos.barras` (HTML), con tabla y CSV. Valparaíso en rojo; región y país en tinta y gris, con trazo punteado.
 - Textos por sección en `resources/views/datos/secciones/` (leen las cifras de los JSON: revisar que sigan siendo ciertos). Columnas relacionadas por tema en `Datos::SECCIONES`.
 - Actualizar: `php artisan datos:bcn {año}` y la guía `docs/DATOS.md`. **No inventar ni recalcular cifras** en los JSON; lo derivado (pesos de un año, por habitante) se calcula al mostrar y se declara.
-- **Vista propia por sección** en `/data-valparaiso/{seccion}` si existe `datos/paginas/{seccion}.blade.php` (si no, 301 al ancla). Usan `<x-datos.pagina>` y, si son interactivas, `resources/js/datos.js` (explorador y tablas ordenables, funciones puras en `js/datos/cuentas.js`). Hecha: `municipio` (datos del explorador en `App\Support\Presupuesto`).
+- **Vista propia por sección** en `/data-valparaiso/{seccion}` si existe `datos/paginas/{seccion}.blade.php` (si no, 301 al ancla). Usan `<x-datos.pagina>` y, si son interactivas, `resources/js/datos.js` (explorador y tablas ordenables, funciones puras en `js/datos/cuentas.js`). Hechas: `municipio` (datos del explorador en `App\Support\Presupuesto`) y `trabajo` (en `App\Support\Empleo`).
 
 ## Columnistas: escriben y envían a revisión
 

@@ -95,3 +95,54 @@ export function ordenar(filas, valor, sentido = 1) {
         return r * sentido;
     });
 }
+
+// --- Explorador de empresas y trabajadores (datos/paginas/trabajo) ----------------------------------------------
+
+/**
+ * Cuánto pesa cada categoría en el total (cálculo de El Pionero), de mayor a menor; a igual valor, el orden de la fuente.
+ * @param {string[]} categorias
+ * @param {number[]} valores
+ */
+export function participaciones(categorias, valores) {
+    const total = valores.reduce((s, v) => s + v, 0);
+    return categorias
+        .map((nombre, i) => ({ nombre, valor: valores[i], proporcion: total ? valores[i] / total : 0, orden: i }))
+        .sort((a, b) => b.valor - a.valor || a.orden - b.orden);
+}
+
+/**
+ * La categoría que más pesa en la comuna comparada con el país (proporción comuna ÷ proporción país), entre las que
+ * son al menos `minimo` del total de la comuna (así un rubro chiquito no gana por azar). null si ninguna pesa más.
+ */
+export function pesaMas(comuna, pais, minimo = 0.02) {
+    const enPais = new Map(pais.map((p) => [p.nombre, p.proporcion]));
+    const candidatas = comuna
+        .filter((c) => c.proporcion >= minimo && enPais.get(c.nombre) > 0)
+        .map((c) => ({ nombre: c.nombre, comuna: c.proporcion, pais: enPais.get(c.nombre), veces: c.proporcion / enPais.get(c.nombre) }))
+        .sort((a, b) => b.veces - a.veces);
+    return candidatas[0]?.veces > 1 ? candidatas[0] : null;
+}
+
+/**
+ * Vista pedida en la dirección según las opciones de cada control ({ano: [2022, 2023, 2024], por: ['rubro', 'tamano']…}).
+ * Por defecto, el último año y la primera opción de lo demás.
+ */
+export function leerVista(buscar, opciones) {
+    const p = new URLSearchParams(buscar);
+    return Object.fromEntries(Object.entries(opciones).map(([clave, valores]) => {
+        const pedido = valores.find((v) => String(v) === p.get(clave));
+        const porDefecto = clave === 'ano' ? valores[valores.length - 1] : valores[0];
+        return [clave, pedido ?? porDefecto];
+    }));
+}
+
+/** La vista como dirección, sin lo que va por defecto */
+export function escribirVista(vista, opciones) {
+    const porDefecto = leerVista('', opciones);
+    const p = new URLSearchParams();
+    Object.keys(opciones).forEach((clave) => {
+        if (vista[clave] !== porDefecto[clave]) p.set(clave, vista[clave]);
+    });
+    const texto = p.toString();
+    return texto ? `?${texto}` : '';
+}

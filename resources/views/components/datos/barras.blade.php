@@ -42,7 +42,8 @@
                         <div class="grid items-center gap-x-3 {{ $varias ? 'grid-cols-[3.75rem_1fr_auto] sm:grid-cols-[9.5rem_1fr_auto]' : 'grid-cols-[1fr_auto]' }}">
                             @if ($varias)
                                 <span class="menor truncate">
-                                    @isset($serie['corto'])<span class="sm:hidden">{{ $serie['corto'] }}</span><span class="hidden sm:inline">{{ $serie['nombre'] }}</span>@else{{ $serie['nombre'] }}@endisset
+                                    {{-- Un nombre largo («Comuna de Valparaíso 2024») no cabe: va el corto; la leyenda lleva el completo --}}
+                                    @if (isset($serie['corto']) && mb_strlen($serie['nombre']) > 20){{ $serie['corto'] }}@elseif (isset($serie['corto']))<span class="sm:hidden">{{ $serie['corto'] }}</span><span class="hidden sm:inline">{{ $serie['nombre'] }}</span>@else{{ $serie['nombre'] }}@endif
                                 </span>
                             @endif
                             <div class="relative {{ $varias ? 'h-4' : 'h-6' }}">

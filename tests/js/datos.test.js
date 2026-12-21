@@ -1,7 +1,7 @@
 // Correr con: npm test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aPesosDe, composicion, convertir, escribirEstado, leerEstado, numero, ordenar, pesos, porcentaje, porHabitante, variacion } from '../../resources/js/datos/cuentas.js';
+import { aPesosDe, composicion, convertir, escribirEstado, escribirVista, leerEstado, leerVista, numero, ordenar, participaciones, pesaMas, pesos, porcentaje, porHabitante, variacion } from '../../resources/js/datos/cuentas.js';
 
 const DATOS = {
     anos: [2016, 2024, 2025],
@@ -69,4 +69,30 @@ test('ordena filas por número o por texto', () => {
     assert.deepEqual(ordenar(filas, (f) => f.v).map((f) => f.v), ['293', '400', '435']);
     assert.deepEqual(ordenar(filas, (f) => f.v, -1).map((f) => f.v), ['435', '400', '293']);
     assert.deepEqual(ordenar(filas, (f) => f.n).map((f) => f.n), ['Antofagasta', 'Concepción', 'Valparaíso']);
+});
+
+test('reparte el total en proporciones, de mayor a menor', () => {
+    const p = participaciones(['A', 'B', 'C', 'D'], [10, 30, 0, 10]);
+    assert.deepEqual(p.map((x) => x.nombre), ['B', 'A', 'D', 'C']);
+    assert.equal(p[0].proporcion, 0.6);
+    assert.equal(p.at(-1).proporcion, 0);
+    assert.deepEqual(participaciones(['A'], [0]).map((x) => x.proporcion), [0]);
+});
+
+test('encuentra lo que pesa más en la comuna que en el país', () => {
+    const comuna = participaciones(['Transporte', 'Comercio', 'Minas'], [18, 80, 2]);
+    const pais = participaciones(['Transporte', 'Comercio', 'Minas'], [5, 90, 5]);
+    const r = pesaMas(comuna, pais);
+    assert.equal(r.nombre, 'Transporte');
+    assert.ok(Math.abs(r.veces - 3.6) < 1e-9);
+    // Lo que pesa menos del mínimo no cuenta, y si nada pesa más que en el país, no hay
+    assert.equal(pesaMas(participaciones(['A', 'B'], [1, 99]), participaciones(['A', 'B'], [0.1, 99.9]), 0.02), null);
+});
+
+test('lee y escribe la vista del explorador de empleo en la dirección', () => {
+    const opciones = { ano: [2022, 2023, 2024], contar: ['trabajadores', 'empresas'], por: ['rubro', 'tamano'], comparar: ['no', 'si'] };
+    assert.deepEqual(leerVista('', opciones), { ano: 2024, contar: 'trabajadores', por: 'rubro', comparar: 'no' });
+    assert.deepEqual(leerVista('?ano=2022&por=tamano&contar=otra&comparar=si', opciones), { ano: 2022, contar: 'trabajadores', por: 'tamano', comparar: 'si' });
+    assert.equal(escribirVista({ ano: 2024, contar: 'trabajadores', por: 'rubro', comparar: 'no' }, opciones), '');
+    assert.equal(escribirVista({ ano: 2023, contar: 'empresas', por: 'rubro', comparar: 'si' }, opciones), '?ano=2023&contar=empresas&comparar=si');
 });

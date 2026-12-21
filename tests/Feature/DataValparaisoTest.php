@@ -104,6 +104,44 @@ class DataValparaisoTest extends TestCase
         $this->get('/data-valparaiso')->assertSee(route('datos.show', 'municipio'), false);
     }
 
+    public function test_trabajo_tiene_vista_propia_con_desocupacion_y_el_explorador(): void
+    {
+        $this->get('/data-valparaiso/trabajo')
+            ->assertOk()
+            ->assertSee('Trabajo y empresas')
+            ->assertSee('ago.-oct. 2026')
+            ->assertSee('120.194')                    // trabajadores 2024
+            ->assertSee('Transporte y almacenamiento')
+            ->assertSee('data-empleo', false)
+            ->assertSee('"anos":[2022,2023,2024]', false)
+            ->assertSee('"@type":"CollectionPage"', false);
+
+        $this->get('/data-valparaiso')->assertSee(route('datos.show', 'trabajo'), false);
+        // Los indicadores de comuna, región y país dibujan solo la comuna; el CSV trae los tres
+        $this->get('/data-valparaiso/rubros-trabajadores')->assertOk()->assertDontSee('País 2024');
+        $this->assertStringContainsString('"País 2024","Transporte y almacenamiento",539533', $this->get('/data-valparaiso/rubros-trabajadores.csv')->getContent());
+    }
+
+    public function test_los_rubros_y_tamanos_copiados_cuadran_con_los_totales(): void
+    {
+        $datos = \App\Support\Empleo::explorador();
+        $trabajadores = Datos::cifras(Datos::indicador('trabajadores-total'));
+        $empresas = Datos::cifras(Datos::indicador('empresas-total'));
+
+        foreach ($datos['anos'] as $ano) {
+            foreach (['rubro', 'tamano'] as $por) {
+                // Rubros y tamaños suman el total de la comuna que ya publicamos: si no, hay un error de copia
+                $this->assertSame($trabajadores[$ano], array_sum($datos['vistas'][$por]['trabajadores']['valores']['comuna'][$ano]), "{$por} trabajadores {$ano}");
+                $this->assertSame($empresas[$ano], array_sum($datos['vistas'][$por]['empresas']['valores']['comuna'][$ano]), "{$por} empresas {$ano}");
+            }
+        }
+        // El indicador del año en la página general es el mismo de los rubros
+        $this->assertSame(Datos::cifras(Datos::indicador('trabajadores-rubro')), array_combine(
+            $datos['vistas']['rubro']['trabajadores']['categorias'],
+            $datos['vistas']['rubro']['trabajadores']['valores']['comuna'][2024],
+        ));
+    }
+
     public function test_una_seccion_sin_vista_propia_lleva_a_la_pagina_general(): void
     {
         $this->get('/data-valparaiso/poblacion')->assertRedirect(route('datos.index') . '#poblacion')->assertStatus(301);

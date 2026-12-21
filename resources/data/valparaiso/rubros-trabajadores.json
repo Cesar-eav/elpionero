@@ -1,0 +1,871 @@
+{
+    "clave": "rubros-trabajadores",
+    "titulo": "Trabajadores dependientes por rubro, 2022-2024",
+    "subtitulo": "El gráfico y su tabla muestran la comuna. El CSV trae también la región y el país, que se comparan en la vista de Trabajo y empresas.",
+    "tipo": "barras",
+    "unidad": "trabajadores",
+    "decimales": 0,
+    "en_grafico": [
+        "Comuna de Valparaíso 2022",
+        "Comuna de Valparaíso 2023",
+        "Comuna de Valparaíso 2024"
+    ],
+    "destacar": 2,
+    "origen": "Servicio de Impuestos Internos, Estadísticas de Empresas",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (Estadísticas de Empresas del SII, 2022-2024)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Trabajadores dependientes que informan las empresas con domicilio en la comuna, aunque trabajen en otra parte; los de una empresa con casa matriz en otra comuna no se cuentan aquí. Un cambio brusco en un rubro puede ser una sola empresa grande que cambió de domicilio o de rubro. El SII corrige sus cifras: se usa el reporte más reciente.",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso 2022",
+            "corto": "2022",
+            "puntos": [
+                [
+                    "Agricultura, ganadería, silvicultura y pesca",
+                    635
+                ],
+                [
+                    "Minas y canteras",
+                    37
+                ],
+                [
+                    "Industria manufacturera",
+                    10440
+                ],
+                [
+                    "Electricidad y gas",
+                    866
+                ],
+                [
+                    "Agua, aguas residuales y desechos",
+                    1282
+                ],
+                [
+                    "Construcción",
+                    5951
+                ],
+                [
+                    "Comercio",
+                    12311
+                ],
+                [
+                    "Transporte y almacenamiento",
+                    19679
+                ],
+                [
+                    "Alojamiento y comidas",
+                    6408
+                ],
+                [
+                    "Información y comunicaciones",
+                    1225
+                ],
+                [
+                    "Financieras y seguros",
+                    1409
+                ],
+                [
+                    "Inmobiliarias",
+                    528
+                ],
+                [
+                    "Profesionales, científicas y técnicas",
+                    4098
+                ],
+                [
+                    "Servicios administrativos y de apoyo",
+                    11475
+                ],
+                [
+                    "Administración pública y defensa",
+                    9577
+                ],
+                [
+                    "Enseñanza",
+                    18407
+                ],
+                [
+                    "Salud y asistencia social",
+                    12295
+                ],
+                [
+                    "Artes, entretenimiento y recreación",
+                    692
+                ],
+                [
+                    "Otras actividades de servicios",
+                    8100
+                ],
+                [
+                    "Hogares como empleadores",
+                    0
+                ],
+                [
+                    "Organismos extraterritoriales",
+                    0
+                ],
+                [
+                    "Sin información",
+                    48
+                ]
+            ]
+        },
+        {
+            "nombre": "Comuna de Valparaíso 2023",
+            "corto": "2023",
+            "puntos": [
+                [
+                    "Agricultura, ganadería, silvicultura y pesca",
+                    459
+                ],
+                [
+                    "Minas y canteras",
+                    111
+                ],
+                [
+                    "Industria manufacturera",
+                    10148
+                ],
+                [
+                    "Electricidad y gas",
+                    803
+                ],
+                [
+                    "Agua, aguas residuales y desechos",
+                    1282
+                ],
+                [
+                    "Construcción",
+                    5325
+                ],
+                [
+                    "Comercio",
+                    11919
+                ],
+                [
+                    "Transporte y almacenamiento",
+                    18327
+                ],
+                [
+                    "Alojamiento y comidas",
+                    5854
+                ],
+                [
+                    "Información y comunicaciones",
+                    941
+                ],
+                [
+                    "Financieras y seguros",
+                    1454
+                ],
+                [
+                    "Inmobiliarias",
+                    503
+                ],
+                [
+                    "Profesionales, científicas y técnicas",
+                    3449
+                ],
+                [
+                    "Servicios administrativos y de apoyo",
+                    13088
+                ],
+                [
+                    "Administración pública y defensa",
+                    9017
+                ],
+                [
+                    "Enseñanza",
+                    18796
+                ],
+                [
+                    "Salud y asistencia social",
+                    12985
+                ],
+                [
+                    "Artes, entretenimiento y recreación",
+                    608
+                ],
+                [
+                    "Otras actividades de servicios",
+                    7955
+                ],
+                [
+                    "Hogares como empleadores",
+                    0
+                ],
+                [
+                    "Organismos extraterritoriales",
+                    11
+                ],
+                [
+                    "Sin información",
+                    76
+                ]
+            ]
+        },
+        {
+            "nombre": "Comuna de Valparaíso 2024",
+            "corto": "2024",
+            "puntos": [
+                [
+                    "Agricultura, ganadería, silvicultura y pesca",
+                    401
+                ],
+                [
+                    "Minas y canteras",
+                    45
+                ],
+                [
+                    "Industria manufacturera",
+                    10171
+                ],
+                [
+                    "Electricidad y gas",
+                    766
+                ],
+                [
+                    "Agua, aguas residuales y desechos",
+                    175
+                ],
+                [
+                    "Construcción",
+                    5372
+                ],
+                [
+                    "Comercio",
+                    14414
+                ],
+                [
+                    "Transporte y almacenamiento",
+                    21371
+                ],
+                [
+                    "Alojamiento y comidas",
+                    7046
+                ],
+                [
+                    "Información y comunicaciones",
+                    1067
+                ],
+                [
+                    "Financieras y seguros",
+                    1298
+                ],
+                [
+                    "Inmobiliarias",
+                    463
+                ],
+                [
+                    "Profesionales, científicas y técnicas",
+                    3520
+                ],
+                [
+                    "Servicios administrativos y de apoyo",
+                    5738
+                ],
+                [
+                    "Administración pública y defensa",
+                    9832
+                ],
+                [
+                    "Enseñanza",
+                    18912
+                ],
+                [
+                    "Salud y asistencia social",
+                    10843
+                ],
+                [
+                    "Artes, entretenimiento y recreación",
+                    609
+                ],
+                [
+                    "Otras actividades de servicios",
+                    8056
+                ],
+                [
+                    "Hogares como empleadores",
+                    0
+                ],
+                [
+                    "Organismos extraterritoriales",
+                    9
+                ],
+                [
+                    "Sin información",
+                    86
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso 2022",
+            "corto": "Región 2022",
+            "puntos": [
+                [
+                    "Agricultura, ganadería, silvicultura y pesca",
+                    58531
+                ],
+                [
+                    "Minas y canteras",
+                    4024
+                ],
+                [
+                    "Industria manufacturera",
+                    56733
+                ],
+                [
+                    "Electricidad y gas",
+                    1439
+                ],
+                [
+                    "Agua, aguas residuales y desechos",
+                    8249
+                ],
+                [
+                    "Construcción",
+                    75150
+                ],
+                [
+                    "Comercio",
+                    78477
+                ],
+                [
+                    "Transporte y almacenamiento",
+                    62242
+                ],
+                [
+                    "Alojamiento y comidas",
+                    44484
+                ],
+                [
+                    "Información y comunicaciones",
+                    5097
+                ],
+                [
+                    "Financieras y seguros",
+                    5384
+                ],
+                [
+                    "Inmobiliarias",
+                    6173
+                ],
+                [
+                    "Profesionales, científicas y técnicas",
+                    23794
+                ],
+                [
+                    "Servicios administrativos y de apoyo",
+                    72406
+                ],
+                [
+                    "Administración pública y defensa",
+                    64520
+                ],
+                [
+                    "Enseñanza",
+                    59951
+                ],
+                [
+                    "Salud y asistencia social",
+                    48809
+                ],
+                [
+                    "Artes, entretenimiento y recreación",
+                    5710
+                ],
+                [
+                    "Otras actividades de servicios",
+                    24282
+                ],
+                [
+                    "Hogares como empleadores",
+                    0
+                ],
+                [
+                    "Organismos extraterritoriales",
+                    9
+                ],
+                [
+                    "Sin información",
+                    922
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso 2023",
+            "corto": "Región 2023",
+            "puntos": [
+                [
+                    "Agricultura, ganadería, silvicultura y pesca",
+                    50558
+                ],
+                [
+                    "Minas y canteras",
+                    4032
+                ],
+                [
+                    "Industria manufacturera",
+                    53071
+                ],
+                [
+                    "Electricidad y gas",
+                    1320
+                ],
+                [
+                    "Agua, aguas residuales y desechos",
+                    6969
+                ],
+                [
+                    "Construcción",
+                    69131
+                ],
+                [
+                    "Comercio",
+                    76893
+                ],
+                [
+                    "Transporte y almacenamiento",
+                    57612
+                ],
+                [
+                    "Alojamiento y comidas",
+                    43176
+                ],
+                [
+                    "Información y comunicaciones",
+                    4418
+                ],
+                [
+                    "Financieras y seguros",
+                    4822
+                ],
+                [
+                    "Inmobiliarias",
+                    5806
+                ],
+                [
+                    "Profesionales, científicas y técnicas",
+                    22341
+                ],
+                [
+                    "Servicios administrativos y de apoyo",
+                    75523
+                ],
+                [
+                    "Administración pública y defensa",
+                    62513
+                ],
+                [
+                    "Enseñanza",
+                    62042
+                ],
+                [
+                    "Salud y asistencia social",
+                    52410
+                ],
+                [
+                    "Artes, entretenimiento y recreación",
+                    5858
+                ],
+                [
+                    "Otras actividades de servicios",
+                    25763
+                ],
+                [
+                    "Hogares como empleadores",
+                    0
+                ],
+                [
+                    "Organismos extraterritoriales",
+                    26
+                ],
+                [
+                    "Sin información",
+                    1028
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso 2024",
+            "corto": "Región 2024",
+            "puntos": [
+                [
+                    "Agricultura, ganadería, silvicultura y pesca",
+                    48487
+                ],
+                [
+                    "Minas y canteras",
+                    4306
+                ],
+                [
+                    "Industria manufacturera",
+                    54432
+                ],
+                [
+                    "Electricidad y gas",
+                    1271
+                ],
+                [
+                    "Agua, aguas residuales y desechos",
+                    6850
+                ],
+                [
+                    "Construcción",
+                    68196
+                ],
+                [
+                    "Comercio",
+                    77613
+                ],
+                [
+                    "Transporte y almacenamiento",
+                    59716
+                ],
+                [
+                    "Alojamiento y comidas",
+                    43987
+                ],
+                [
+                    "Información y comunicaciones",
+                    5000
+                ],
+                [
+                    "Financieras y seguros",
+                    4257
+                ],
+                [
+                    "Inmobiliarias",
+                    5548
+                ],
+                [
+                    "Profesionales, científicas y técnicas",
+                    21674
+                ],
+                [
+                    "Servicios administrativos y de apoyo",
+                    64535
+                ],
+                [
+                    "Administración pública y defensa",
+                    63675
+                ],
+                [
+                    "Enseñanza",
+                    53470
+                ],
+                [
+                    "Salud y asistencia social",
+                    54148
+                ],
+                [
+                    "Artes, entretenimiento y recreación",
+                    6228
+                ],
+                [
+                    "Otras actividades de servicios",
+                    31462
+                ],
+                [
+                    "Hogares como empleadores",
+                    12
+                ],
+                [
+                    "Organismos extraterritoriales",
+                    27
+                ],
+                [
+                    "Sin información",
+                    992
+                ]
+            ]
+        },
+        {
+            "nombre": "País 2022",
+            "corto": "País 2022",
+            "puntos": [
+                [
+                    "Agricultura, ganadería, silvicultura y pesca",
+                    864914
+                ],
+                [
+                    "Minas y canteras",
+                    156353
+                ],
+                [
+                    "Industria manufacturera",
+                    833928
+                ],
+                [
+                    "Electricidad y gas",
+                    33309
+                ],
+                [
+                    "Agua, aguas residuales y desechos",
+                    75543
+                ],
+                [
+                    "Construcción",
+                    1234357
+                ],
+                [
+                    "Comercio",
+                    1432903
+                ],
+                [
+                    "Transporte y almacenamiento",
+                    570549
+                ],
+                [
+                    "Alojamiento y comidas",
+                    528086
+                ],
+                [
+                    "Información y comunicaciones",
+                    231468
+                ],
+                [
+                    "Financieras y seguros",
+                    236878
+                ],
+                [
+                    "Inmobiliarias",
+                    78053
+                ],
+                [
+                    "Profesionales, científicas y técnicas",
+                    388812
+                ],
+                [
+                    "Servicios administrativos y de apoyo",
+                    1464236
+                ],
+                [
+                    "Administración pública y defensa",
+                    664714
+                ],
+                [
+                    "Enseñanza",
+                    655071
+                ],
+                [
+                    "Salud y asistencia social",
+                    430991
+                ],
+                [
+                    "Artes, entretenimiento y recreación",
+                    56419
+                ],
+                [
+                    "Otras actividades de servicios",
+                    257753
+                ],
+                [
+                    "Hogares como empleadores",
+                    42
+                ],
+                [
+                    "Organismos extraterritoriales",
+                    649
+                ],
+                [
+                    "Sin información",
+                    7364
+                ]
+            ]
+        },
+        {
+            "nombre": "País 2023",
+            "corto": "País 2023",
+            "puntos": [
+                [
+                    "Agricultura, ganadería, silvicultura y pesca",
+                    778120
+                ],
+                [
+                    "Minas y canteras",
+                    152808
+                ],
+                [
+                    "Industria manufacturera",
+                    778949
+                ],
+                [
+                    "Electricidad y gas",
+                    34322
+                ],
+                [
+                    "Agua, aguas residuales y desechos",
+                    76142
+                ],
+                [
+                    "Construcción",
+                    1137754
+                ],
+                [
+                    "Comercio",
+                    1348797
+                ],
+                [
+                    "Transporte y almacenamiento",
+                    548880
+                ],
+                [
+                    "Alojamiento y comidas",
+                    487775
+                ],
+                [
+                    "Información y comunicaciones",
+                    227554
+                ],
+                [
+                    "Financieras y seguros",
+                    228597
+                ],
+                [
+                    "Inmobiliarias",
+                    70498
+                ],
+                [
+                    "Profesionales, científicas y técnicas",
+                    367457
+                ],
+                [
+                    "Servicios administrativos y de apoyo",
+                    1390720
+                ],
+                [
+                    "Administración pública y defensa",
+                    665080
+                ],
+                [
+                    "Enseñanza",
+                    668548
+                ],
+                [
+                    "Salud y asistencia social",
+                    454931
+                ],
+                [
+                    "Artes, entretenimiento y recreación",
+                    56197
+                ],
+                [
+                    "Otras actividades de servicios",
+                    245482
+                ],
+                [
+                    "Hogares como empleadores",
+                    5
+                ],
+                [
+                    "Organismos extraterritoriales",
+                    801
+                ],
+                [
+                    "Sin información",
+                    8699
+                ]
+            ]
+        },
+        {
+            "nombre": "País 2024",
+            "corto": "País 2024",
+            "puntos": [
+                [
+                    "Agricultura, ganadería, silvicultura y pesca",
+                    797967
+                ],
+                [
+                    "Minas y canteras",
+                    146397
+                ],
+                [
+                    "Industria manufacturera",
+                    758763
+                ],
+                [
+                    "Electricidad y gas",
+                    30424
+                ],
+                [
+                    "Agua, aguas residuales y desechos",
+                    84436
+                ],
+                [
+                    "Construcción",
+                    1076649
+                ],
+                [
+                    "Comercio",
+                    1299963
+                ],
+                [
+                    "Transporte y almacenamiento",
+                    539533
+                ],
+                [
+                    "Alojamiento y comidas",
+                    481456
+                ],
+                [
+                    "Información y comunicaciones",
+                    217640
+                ],
+                [
+                    "Financieras y seguros",
+                    253702
+                ],
+                [
+                    "Inmobiliarias",
+                    66867
+                ],
+                [
+                    "Profesionales, científicas y técnicas",
+                    379547
+                ],
+                [
+                    "Servicios administrativos y de apoyo",
+                    1438689
+                ],
+                [
+                    "Administración pública y defensa",
+                    675320
+                ],
+                [
+                    "Enseñanza",
+                    668256
+                ],
+                [
+                    "Salud y asistencia social",
+                    465702
+                ],
+                [
+                    "Artes, entretenimiento y recreación",
+                    58504
+                ],
+                [
+                    "Otras actividades de servicios",
+                    249319
+                ],
+                [
+                    "Hogares como empleadores",
+                    33
+                ],
+                [
+                    "Organismos extraterritoriales",
+                    815
+                ],
+                [
+                    "Sin información",
+                    9251
+                ]
+            ]
+        }
+    ]
+}

@@ -1,8 +1,10 @@
 /** Vistas de sección de Data Valparaíso: explorador por año y tablas que se ordenan. Solo se carga en ellas. */
 import { iniciarExplorador } from './datos/explorador.js';
+import { iniciarEmpleo } from './datos/empleo.js';
 import { ordenar } from './datos/cuentas.js';
 
 document.querySelectorAll('[data-explorador]').forEach(iniciarExplorador);
+document.querySelectorAll('[data-empleo]').forEach(iniciarEmpleo);
 
 // Tablas ordenables: cada encabezado es un botón; las celdas traen su cifra en data-valor
 document.querySelectorAll('table[data-ordenable]').forEach((tabla) => {

@@ -1,0 +1,259 @@
+{
+    "clave": "tamano-empresas",
+    "titulo": "Empresas según su tamaño, 2022-2024",
+    "subtitulo": "El gráfico y su tabla muestran la comuna. El CSV trae también la región y el país, que se comparan en la vista de Trabajo y empresas.",
+    "tipo": "barras",
+    "unidad": "empresas",
+    "decimales": 0,
+    "en_grafico": [
+        "Comuna de Valparaíso 2022",
+        "Comuna de Valparaíso 2023",
+        "Comuna de Valparaíso 2024"
+    ],
+    "destacar": 2,
+    "origen": "Servicio de Impuestos Internos, Estadísticas de Empresas",
+    "fuentes": [
+        {
+            "nombre": "BCN, Reporte Comunal 2026: Valparaíso (Estadísticas de Empresas del SII, 2022-2024)",
+            "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "El SII clasifica por ventas anuales en UF: micro, hasta 2.400; pequeña, hasta 25.000; mediana, hasta 100.000; grande, más. Cuenta las empresas con domicilio tributario en la comuna, aunque operen en otra parte, y no las sucursales de empresas con domicilio en otra comuna.",
+    "series": [
+        {
+            "nombre": "Comuna de Valparaíso 2022",
+            "corto": "2022",
+            "puntos": [
+                [
+                    "Micro",
+                    10925
+                ],
+                [
+                    "Pequeña",
+                    2899
+                ],
+                [
+                    "Mediana",
+                    375
+                ],
+                [
+                    "Grande",
+                    160
+                ],
+                [
+                    "Sin ventas o sin información",
+                    4281
+                ]
+            ]
+        },
+        {
+            "nombre": "Comuna de Valparaíso 2023",
+            "corto": "2023",
+            "puntos": [
+                [
+                    "Micro",
+                    11155
+                ],
+                [
+                    "Pequeña",
+                    2803
+                ],
+                [
+                    "Mediana",
+                    341
+                ],
+                [
+                    "Grande",
+                    144
+                ],
+                [
+                    "Sin ventas o sin información",
+                    3900
+                ]
+            ]
+        },
+        {
+            "nombre": "Comuna de Valparaíso 2024",
+            "corto": "2024",
+            "puntos": [
+                [
+                    "Micro",
+                    11037
+                ],
+                [
+                    "Pequeña",
+                    2773
+                ],
+                [
+                    "Mediana",
+                    354
+                ],
+                [
+                    "Grande",
+                    141
+                ],
+                [
+                    "Sin ventas o sin información",
+                    4329
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso 2022",
+            "corto": "Región 2022",
+            "puntos": [
+                [
+                    "Micro",
+                    87171
+                ],
+                [
+                    "Pequeña",
+                    23616
+                ],
+                [
+                    "Mediana",
+                    3242
+                ],
+                [
+                    "Grande",
+                    1231
+                ],
+                [
+                    "Sin ventas o sin información",
+                    31677
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso 2023",
+            "corto": "Región 2023",
+            "puntos": [
+                [
+                    "Micro",
+                    90101
+                ],
+                [
+                    "Pequeña",
+                    23222
+                ],
+                [
+                    "Mediana",
+                    2989
+                ],
+                [
+                    "Grande",
+                    1145
+                ],
+                [
+                    "Sin ventas o sin información",
+                    30625
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso 2024",
+            "corto": "Región 2024",
+            "puntos": [
+                [
+                    "Micro",
+                    89919
+                ],
+                [
+                    "Pequeña",
+                    23926
+                ],
+                [
+                    "Mediana",
+                    3147
+                ],
+                [
+                    "Grande",
+                    1201
+                ],
+                [
+                    "Sin ventas o sin información",
+                    35368
+                ]
+            ]
+        },
+        {
+            "nombre": "País 2022",
+            "corto": "País 2022",
+            "puntos": [
+                [
+                    "Micro",
+                    877593
+                ],
+                [
+                    "Pequeña",
+                    258456
+                ],
+                [
+                    "Mediana",
+                    39611
+                ],
+                [
+                    "Grande",
+                    18706
+                ],
+                [
+                    "Sin ventas o sin información",
+                    321019
+                ]
+            ]
+        },
+        {
+            "nombre": "País 2023",
+            "corto": "País 2023",
+            "puntos": [
+                [
+                    "Micro",
+                    910243
+                ],
+                [
+                    "Pequeña",
+                    253876
+                ],
+                [
+                    "Mediana",
+                    37575
+                ],
+                [
+                    "Grande",
+                    17428
+                ],
+                [
+                    "Sin ventas o sin información",
+                    309071
+                ]
+            ]
+        },
+        {
+            "nombre": "País 2024",
+            "corto": "País 2024",
+            "puntos": [
+                [
+                    "Micro",
+                    909469
+                ],
+                [
+                    "Pequeña",
+                    260575
+                ],
+                [
+                    "Mediana",
+                    38354
+                ],
+                [
+                    "Grande",
+                    17988
+                ],
+                [
+                    "Sin ventas o sin información",
+                    356419
+                ]
+            ]
+        }
+    ]
+}

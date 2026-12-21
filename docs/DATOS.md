@@ -47,6 +47,8 @@ salen de ahí. **No hay base de datos ni panel**: se corrige o actualiza editand
   dividida (`"dividir": 1000`, `"unidad": "millones de pesos"`); tabla y gráfico en millones, CSV en M$.
 - Color: se destaca la serie «Comuna…» (o la que diga `destacar`, o la última); las demás van en tinta y gris.
 - `agrupar` (barras): deja las N mayores y suma el resto en «Otros rubros» (el CSV trae todo).
+- `en_grafico`: nombres de las series que se dibujan (gráfico y tabla); el CSV y los exploradores usan todas. Con
+  nombres de más de 20 letras, las barras rotulan con `corto`.
 - Para agregar un indicador a la página, sumarlo a `Datos::SECCIONES` (`app/Support/Datos.php`): en la segunda lista
   sale en la página general y en la cuarta, solo en la vista propia de la sección.
 
@@ -72,6 +74,15 @@ salen de ahí. **No hay base de datos ni panel**: se corrige o actualiza editand
 - **Comparación** (Viña del Mar 5109, Concepción 8101, Santiago 13101, Antofagasta 2101):
   `php artisan datos:bcn 2027 --comuna=5109` deja `bcn-2027-5109.txt`. En otras comunas los tres porcentajes de
   ingreso pueden sumar más de 100 %: se muestran por separado, nunca apilados.
+
+**Trabajo y empresas** (`App\Support\Empleo::explorador()` junta los JSON para el explorador, en
+`resources/js/datos/empleo.js`):
+- `rubros-trabajadores`, `rubros-empresas`, `tamano-trabajadores` y `tamano-empresas`: tablas [21] a [24] del Reporte
+  Comunal BCN (SII), una serie por territorio y año («Comuna de Valparaíso 2024», «Región de Valparaíso 2024»,
+  «País 2024»), con `en_grafico` en las de la comuna. Al llegar un año nuevo, sumar sus tres series (y, si se quiere,
+  quitar las del más viejo): un test comprueba que cada año sume lo de `trabajadores-total` y `empresas-total`.
+- Las proporciones y «pesa más que en el país» las calcula el navegador (`participaciones`, `pesaMas` en `cuentas.js`)
+  y la página lo declara; «Sin información» no entra en «pesa más».
 
 ## Calendario por fuente
 
