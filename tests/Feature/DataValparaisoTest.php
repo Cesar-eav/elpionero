@@ -184,6 +184,23 @@ class DataValparaisoTest extends TestCase
         $this->get('/data-valparaiso/no-existe.csv')->assertNotFound();
     }
 
+    public function test_los_trimestres_moviles_van_en_orden_y_se_comparan_con_el_mismo_trimestre(): void
+    {
+        foreach (['desocupacion-mensual', 'informalidad'] as $clave) {
+            $periodos = array_column(Datos::indicador($clave)['series'][0]['puntos'], 0);
+            // El texto de la sección compara el último con el de 12 puntos antes: deben ser los mismos meses
+            $this->assertGreaterThanOrEqual(13, count($periodos), $clave);
+            $meses = fn ($p) => preg_replace('/\s*\d{4}/', '', $p);
+            $this->assertSame($meses(last($periodos)), $meses($periodos[count($periodos) - 13]), $clave);
+        }
+
+        // Gráfico, tabla y CSV en el orden del archivo (no alfabético)
+        $this->get('/data-valparaiso/desocupacion-mensual')->assertOk()
+            ->assertSeeInOrder(['ago.-oct. 2025', 'sep.-nov. 2025', 'nov. 2025-ene. 2026', 'ago.-oct. 2026']);
+        $this->assertStringContainsString('"Gran Valparaíso","ago.-oct. 2026",9.9', $this->get('/data-valparaiso/desocupacion-mensual.csv')->getContent());
+        $this->get('/data-valparaiso')->assertSee('En el último trimestre publicado, ago.-oct. 2026');
+    }
+
     public function test_el_comando_de_la_bcn_guarda_las_tablas_sin_tocar_los_datos(): void
     {
         \Illuminate\Support\Facades\Storage::fake('local');

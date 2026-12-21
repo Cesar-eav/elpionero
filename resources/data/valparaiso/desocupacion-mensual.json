@@ -1,0 +1,197 @@
+{
+    "clave": "desocupacion-mensual",
+    "titulo": "Tasa de desocupación, trimestre a trimestre (2025-2026)",
+    "tipo": "lineas",
+    "unidad": "% de la fuerza de trabajo",
+    "decimales": 1,
+    "destacar": 2,
+    "origen": "INE, Encuesta Nacional de Empleo (trimestres móviles)",
+    "fuentes": [
+        {
+            "nombre": "Banco Central, Base de Datos Estadísticos: tasa de desocupación regional, trimestres móviles (INE, proyecciones de población base Censo 2017)",
+            "url": "https://si3.bcentral.cl/Siete/ES/Siete/Cuadro/CAP_EMP_REM_DEM/MN_EMP_REM_DEM13/ED_TDNRM2"
+        },
+        {
+            "nombre": "INE Valparaíso, Boletín de empleo regional de cada trimestre móvil, ediciones 114 (ago.-oct. 2025) a 126 (ago.-oct. 2026)",
+            "url": "https://regiones.ine.cl/documentos/default-source/region-v/estadisticas/ocupacion-y-desocupacion/boletines/2026/bolet%C3%ADn-empleo-regional-trimestre-m%C3%B3vil-agosto---octubre-2026.pdf"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Cada punto es un trimestre móvil: comparte dos meses con el anterior, así que la serie se mueve suave. Lo justo es comparar un trimestre con el mismo del año anterior (ago.-oct. 2026 con ago.-oct. 2025), porque el empleo cambia con la temporada. La serie larga, solo con octubre-diciembre, está en el indicador de desocupación anual. El Gran Valparaíso (Valparaíso, Viña del Mar, Concón, Quilpué y Villa Alemana) sale del anexo por provincias de cada boletín regional del INE.",
+    "series": [
+        {
+            "nombre": "País",
+            "corto": "País",
+            "puntos": [
+                [
+                    "ago.-oct. 2025",
+                    8.4
+                ],
+                [
+                    "sep.-nov. 2025",
+                    8.4
+                ],
+                [
+                    "oct.-dic. 2025",
+                    8.0
+                ],
+                [
+                    "nov. 2025-ene. 2026",
+                    8.3
+                ],
+                [
+                    "dic. 2025-feb. 2026",
+                    8.3
+                ],
+                [
+                    "ene.-mar. 2026",
+                    8.9
+                ],
+                [
+                    "feb.-abr. 2026",
+                    9.1
+                ],
+                [
+                    "mar.-may. 2026",
+                    9.4
+                ],
+                [
+                    "abr.-jun. 2026",
+                    9.4
+                ],
+                [
+                    "may.-jul. 2026",
+                    9.5
+                ],
+                [
+                    "jun.-ago. 2026",
+                    9.6
+                ],
+                [
+                    "jul.-sep. 2026",
+                    9.8
+                ],
+                [
+                    "ago.-oct. 2026",
+                    10.0
+                ]
+            ]
+        },
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    "ago.-oct. 2025",
+                    8.2
+                ],
+                [
+                    "sep.-nov. 2025",
+                    8.0
+                ],
+                [
+                    "oct.-dic. 2025",
+                    7.7
+                ],
+                [
+                    "nov. 2025-ene. 2026",
+                    8.4
+                ],
+                [
+                    "dic. 2025-feb. 2026",
+                    9.2
+                ],
+                [
+                    "ene.-mar. 2026",
+                    9.8
+                ],
+                [
+                    "feb.-abr. 2026",
+                    10.3
+                ],
+                [
+                    "mar.-may. 2026",
+                    10.2
+                ],
+                [
+                    "abr.-jun. 2026",
+                    10.4
+                ],
+                [
+                    "may.-jul. 2026",
+                    10.4
+                ],
+                [
+                    "jun.-ago. 2026",
+                    10.2
+                ],
+                [
+                    "jul.-sep. 2026",
+                    9.9
+                ],
+                [
+                    "ago.-oct. 2026",
+                    9.8
+                ]
+            ]
+        },
+        {
+            "nombre": "Gran Valparaíso",
+            "corto": "Gran Valpo.",
+            "puntos": [
+                [
+                    "ago.-oct. 2025",
+                    8.5
+                ],
+                [
+                    "sep.-nov. 2025",
+                    8.6
+                ],
+                [
+                    "oct.-dic. 2025",
+                    7.8
+                ],
+                [
+                    "nov. 2025-ene. 2026",
+                    8.7
+                ],
+                [
+                    "dic. 2025-feb. 2026",
+                    9.4
+                ],
+                [
+                    "ene.-mar. 2026",
+                    10.5
+                ],
+                [
+                    "feb.-abr. 2026",
+                    10.8
+                ],
+                [
+                    "mar.-may. 2026",
+                    10.4
+                ],
+                [
+                    "abr.-jun. 2026",
+                    10.3
+                ],
+                [
+                    "may.-jul. 2026",
+                    10.4
+                ],
+                [
+                    "jun.-ago. 2026",
+                    10.3
+                ],
+                [
+                    "jul.-sep. 2026",
+                    10.1
+                ],
+                [
+                    "ago.-oct. 2026",
+                    9.9
+                ]
+            ]
+        }
+    ]
+}

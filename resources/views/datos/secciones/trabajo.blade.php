@@ -7,6 +7,14 @@
     $bajo = $region->keys()->reverse()->takeWhile(fn ($a) => $region[$a] < $pais[$a])->last();
     $picoRegion = $region->sort()->keys()->last();
     $picoGran = collect($des['series'][2]['puntos'])->sortByDesc(1)->first();
+    // Trimestres móviles: el último publicado contra el mismo trimestre un año antes (12 puntos atrás)
+    $men = $d('desocupacion-mensual');
+    $hace = fn ($s) => [last($s['puntos']), $s['puntos'][count($s['puntos']) - 13] ?? null];
+    [[$perU, $granU], $granA] = $hace($men['series'][2]);
+    [[, $regU], $regA] = $hace($men['series'][1]);
+    [[, $paisU], $paisA] = $hace($men['series'][0]);
+    [[, $infU], $infA] = $hace($d('informalidad')['series'][0]);
+    $cambio = fn ($desde, $hasta) => $hasta > $desde ? 'subió a' : ($hasta < $desde ? 'bajó a' : 'se mantuvo en');
     $trab = $d('trabajadores-total');
     [$ano, $empleo] = $D::ultimo($trab);
     $max = collect($trab['series'][0]['puntos'])->sortByDesc(1)->first();
@@ -22,6 +30,15 @@
         desde {{ $bajo }} está bajo él.
     @endif
     El Gran Valparaíso tuvo su peor cifra en {{ $picoGran[0] }}: {{ $G::numero($picoGran[1], 1) }} %.</p>
+@if ($granA && $regA && $paisA)
+    <p>En el último trimestre publicado, {{ $perU }}, la desocupación del Gran Valparaíso {{ $cambio($granA[1], $granU) }}
+        <strong>{{ $G::numero($granU, 1) }} %</strong>, desde {{ $G::numero($granA[1], 1) }} % un año antes. En la región pasó de
+        {{ $G::numero($regA[1], 1) }} % a {{ $G::numero($regU, 1) }} %, y en el país, de {{ $G::numero($paisA[1], 1) }} % a {{ $G::numero($paisU, 1) }} %.
+        @if ($infA)
+            La ocupación informal de la región pasó de {{ $G::numero($infA[1], 1) }} % a {{ $G::numero($infU, 1) }} %.
+        @endif
+    </p>
+@endif
 <p>Las empresas con domicilio en Valparaíso informaron <strong>{{ $G::numero($empleo) }}</strong> trabajadores en {{ $ano }},
     {{ $G::numero(abs($G::variacion($max[1], $empleo)), 1) }} % menos que en {{ $max[0] }}, el mejor año de la serie.</p>
 <p>{{ $rubros[0][0] }}, donde entra el puerto, es el rubro que más emplea; le siguen {{ Str::lower($rubros[1][0]) }} y

@@ -38,7 +38,8 @@ salen de ahí. **No hay base de datos ni panel**: se corrige o actualiza editand
 }
 ```
 
-- `lineas`: años numéricos; las series pueden tener años distintos (huecos permitidos).
+- `lineas`: años numéricos; las series pueden tener años distintos (huecos permitidos). También admite períodos de
+  texto (`"ago.-oct. 2025"`): se dibujan en el orden del archivo y el eje rotula el primero, el del medio y el último.
 - `barras`: categorías de texto; **todas las series con las mismas categorías y en el mismo orden**.
 - `ficha`: datos sueltos que no son serie (el año del Plan Regulador): `filas: [["dato", "valor"]]` en vez de `series`.
 - `subtitulo` (opcional): la línea bajo el título; úsala para decir la unidad del gráfico.
@@ -80,12 +81,14 @@ salen de ahí. **No hay base de datos ni panel**: se corrige o actualiza editand
 | INE, Censo | población | cada 7-10 años (próximo: ¿2031?) | BCN o INE |
 | CASEN (MDSF) | pobreza | cada 2-3 años; la comunal sale ~1 año después | BCN, Observatorio Social |
 | INE, Encuesta Nacional de Empleo | desocupación | trimestral; se usa oct.-dic. (sale a fines de enero) | Banco Central e INE regional (ver abajo) |
+| INE, Encuesta Nacional de Empleo | `desocupacion-mensual`, `informalidad` | cada mes (último día hábil, trimestre móvil) | Banco Central e INE regional (ver abajo) |
 | SII, Estadísticas de Empresas | trabajo y empresas | anual (~mayo) | BCN (reporte siguiente) |
 | SINIM (SUBDERE) | municipio (montos, porcentajes, comparación, planes) | anual (~abril) | BCN o sinim.gov.cl |
 | Banco Central (IPC) | `ipc-anual` | mensual; el año cierra en enero | si3.bcentral.cl, IPC_EMP_2023, frecuencia anual |
 | INE, proyecciones | `poblacion-estimada` | cuando haya base 2024 comunal | ine.gob.cl |
 | CEAD | seguridad | trimestral; la BCN publica el año cerrado | BCN o cead.spd.gov.cl |
 | Agencia de Calidad / Mineduc | educación | anual | BCN |
+| Mineduc, Datos Abiertos | `matricula` (el año en curso) | anual (~octubre, oficial al 30 de abril) | ver abajo |
 | DEIS (Minsal) | salud | anual, con ~2 años de atraso | BCN |
 | Puerto Valparaíso / prensa portuaria | puerto | enero-febrero (cierre del año) | puertovalparaiso.cl, PortalPortuario, MundoMarítimo |
 | Servel | participación | tras cada elección | BCN o servel.cl |
@@ -99,7 +102,7 @@ Ojo al copiar de la BCN:
 - Algunos reportes no traen la fila «Total»: sumar los rubros y comprobar con otro año que sí la tenga.
 - Hay errores de origen (p. ej. el plebiscito 2022 de la comuna aparece con 5.844 inscritos): no copiarlos.
 
-## Cómo se actualizan la desocupación y el puerto
+## Cómo se actualizan el empleo, el puerto y la matrícula
 
 - **Desocupación** (`desocupacion.json`, trimestre octubre-diciembre): región y país, del cuadro del Banco Central
   (https://si3.bcentral.cl/Siete/ES/Siete/Cuadro/CAP_EMP_REM_DEM/MN_EMP_REM_DEM13/ED_TDNRM2; se baja con `curl`
@@ -107,8 +110,20 @@ Ojo al copiar de la BCN:
   provincias del boletín regional del INE de octubre-diciembre, en
   `regiones.ine.cl/documentos/default-source/region-v/estadisticas/ocupacion-y-desocupacion/boletines/{año}/`
   (el nombre del PDF cambia: en 2025 lleva `octubre---diciembre`). El INE publica la conurbación desde 2021.
+- **Trimestre a trimestre** (`desocupacion-mensual`, `informalidad`): los últimos 13 trimestres móviles, para que el
+  último se compare con el mismo de un año antes (el texto de la sección y un test lo suponen). Cada mes: sumar el
+  trimestre nuevo al final de cada serie y quitar el primero. Región y país, del mismo cuadro del Banco Central (el mes
+  es el último del trimestre: «Oct.2026» = ago.-oct.); Gran Valparaíso, fila «Conurbación Gran Valparaíso» del anexo
+  por provincias del boletín regional de ese trimestre; informalidad de la región, tabla «Tasa de ocupación informal»
+  del mismo boletín. Los nombres de los PDF no siguen una regla (nov.-ene. 2026 quedó como
+  `noviembre---enero-2025` en la carpeta 2026): revisar que la edición y el trimestre de la portada sean los que
+  corresponden. La informalidad del país sale por trimestre calendario, por eso no va.
 - **Puerto** (`puerto-toneladas.json`, miles de toneladas): hasta 2022, Plan Maestro 2023 de EPV (cuadro 1.7);
   desde 2023, el balance anual de cada enero.
+- **Matrícula** (`matricula.json`): la BCN trae el año anterior; el del año en curso sale del «Resumen de matrícula
+  por establecimiento» de datosabiertos.mineduc.cl (un `.rar` con un CSV). Sumar `MAT_TOTAL` de la comuna
+  (`COD_COM_RBD` 5101, `ESTADO_ESTAB` 1) por `COD_DEPE2`: 2 particular subvencionado, 3 particular pagado,
+  4 administración delegada, 5 Servicio Local. Con el CSV de 2025 da exacto lo de la BCN.
 
 ## Pendiente
 

@@ -5,7 +5,8 @@
 @php
     $series = $indicador['series'];
     $filas = collect($series)->flatMap(fn ($s) => array_column($s['puntos'], 0))->unique()->values();
-    if ($indicador['tipo'] === 'lineas') {
+    // Los años van en orden; los períodos de texto («ago.-oct. 2025»), como vienen
+    if ($indicador['tipo'] === 'lineas' && $filas->every(fn ($x) => is_numeric($x))) {
         $filas = $filas->sort()->values();
     }
     $valores = collect($series)->map(fn ($s) => collect($s['puntos'])->mapWithKeys(fn ($p) => [(string) $p[0] => $p[1]]));

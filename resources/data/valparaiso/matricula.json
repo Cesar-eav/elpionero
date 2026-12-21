@@ -9,10 +9,14 @@
         {
             "nombre": "BCN, Reporte Comunal 2026: Valparaíso",
             "url": "https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=5101"
+        },
+        {
+            "nombre": "Mineduc, Datos Abiertos: Resumen de matrícula por establecimiento 2026 (oficial al 30 de abril)",
+            "url": "https://datosabiertos.mineduc.cl/resumen-de-matricula-por-establecimiento-educacional/"
         }
     ],
     "consultado": "2026-12-20",
-    "nota": "Desde el traspaso a los Servicios Locales, la Municipalidad ya no administra colegios.",
+    "nota": "Desde el traspaso a los Servicios Locales, la Municipalidad ya no administra colegios. 2023 y 2025 vienen del Reporte Comunal BCN; 2026, del resumen del Mineduc (establecimientos en funcionamiento de la comuna, sumados por dependencia), que para 2025 da las mismas cifras que la BCN.",
     "series": [
         {
             "nombre": "2023",
@@ -55,6 +59,28 @@
                 [
                     "Administración delegada",
                     762
+                ]
+            ]
+        },
+        {
+            "nombre": "2026",
+            "corto": "2026",
+            "puntos": [
+                [
+                    "Particular subvencionado",
+                    28611
+                ],
+                [
+                    "Servicio Local de Educación",
+                    14655
+                ],
+                [
+                    "Particular pagado",
+                    4862
+                ],
+                [
+                    "Administración delegada",
+                    736
                 ]
             ]
         }

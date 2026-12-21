@@ -26,7 +26,7 @@ class Datos
     public const SECCIONES = [
         'poblacion' => ['Población', ['poblacion-historica', 'poblacion-variacion', 'poblacion-edades', 'poblacion-rasgos'], ['patrimonio']],
         'pobreza' => ['Pobreza', ['pobreza-casen', 'pobreza-actual', 'pobreza-serie', 'pobreza-largo-plazo'], []],
-        'trabajo' => ['Trabajo y empresas', ['desocupacion', 'trabajadores-total', 'trabajadores-rubro', 'empresas-total'], ['reactivacion-economica']],
+        'trabajo' => ['Trabajo y empresas', ['desocupacion', 'desocupacion-mensual', 'informalidad', 'trabajadores-total', 'trabajadores-rubro', 'empresas-total'], ['reactivacion-economica']],
         'puerto' => ['Puerto', ['puerto-toneladas'], ['borde-costero']],
         'educacion' => ['Educación', ['escolaridad', 'simce-2025', 'matricula'], []],
         'salud' => ['Salud', ['fecundidad', 'mortalidad'], []],

@@ -1,0 +1,76 @@
+{
+    "clave": "informalidad",
+    "titulo": "Tasa de ocupación informal, trimestre a trimestre (2025-2026)",
+    "tipo": "lineas",
+    "unidad": "% de las personas ocupadas",
+    "decimales": 1,
+    "origen": "INE, Encuesta Nacional de Empleo (trimestres móviles)",
+    "fuentes": [
+        {
+            "nombre": "INE Valparaíso, Boletín de empleo regional, agosto-octubre 2026 (edición 126, tabla de trimestres móviles 2025-2026)",
+            "url": "https://regiones.ine.cl/documentos/default-source/region-v/estadisticas/ocupacion-y-desocupacion/boletines/2026/bolet%C3%ADn-empleo-regional-trimestre-m%C3%B3vil-agosto---octubre-2026.pdf"
+        }
+    ],
+    "consultado": "2026-12-20",
+    "nota": "Son informales los asalariados sin cotización de pensión y salud por su trabajo, y quienes trabajan por cuenta propia o emplean a otros en un negocio no registrado en el SII. Son trimestres móviles: comparar con el mismo trimestre del año anterior. El INE no la publica para el Gran Valparaíso ni la comuna; la del país sale por trimestre calendario, así que aquí va solo la región.",
+    "series": [
+        {
+            "nombre": "Región de Valparaíso",
+            "corto": "Región",
+            "puntos": [
+                [
+                    "ago.-oct. 2025",
+                    29.7
+                ],
+                [
+                    "sep.-nov. 2025",
+                    29.4
+                ],
+                [
+                    "oct.-dic. 2025",
+                    29.4
+                ],
+                [
+                    "nov. 2025-ene. 2026",
+                    29.0
+                ],
+                [
+                    "dic. 2025-feb. 2026",
+                    28.3
+                ],
+                [
+                    "ene.-mar. 2026",
+                    28.4
+                ],
+                [
+                    "feb.-abr. 2026",
+                    28.9
+                ],
+                [
+                    "mar.-may. 2026",
+                    28.8
+                ],
+                [
+                    "abr.-jun. 2026",
+                    28.9
+                ],
+                [
+                    "may.-jul. 2026",
+                    28.3
+                ],
+                [
+                    "jun.-ago. 2026",
+                    28.6
+                ],
+                [
+                    "jul.-sep. 2026",
+                    28.9
+                ],
+                [
+                    "ago.-oct. 2026",
+                    28.3
+                ]
+            ]
+        }
+    ]
+}

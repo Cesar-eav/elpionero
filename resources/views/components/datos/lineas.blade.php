@@ -2,6 +2,7 @@
     Gráfico de líneas (series en el tiempo). La línea es un SVG que se estira (100 × 100); los puntos, las cifras
     y los ejes son HTML encima, para que el texto no se achique en el teléfono. Con pocos puntos, todos llevan
     su cifra; con muchos, solo el primero y el último. Con varias series, solo la última de la destacada. Las series pueden tener años distintos.
+    La x puede ser un año o un período de texto («ago.-oct. 2025»); los períodos se ubican en el orden en que vienen.
 --}}
 @props(['indicador'])
 
@@ -11,19 +12,27 @@
     $series = $indicador['series'];
     $colores = Grafico::colores(array_column($series, 'nombre'), $indicador['destacar'] ?? null);
     $todos = collect($series)->flatMap(fn ($s) => $s['puntos']);
-    $xMin = $todos->min(0);
-    $xMax = $todos->max(0);
+    // Años (números) o períodos de texto («ago.-oct. 2025»): estos van en el orden del JSON, uno tras otro
+    $periodos = ! $todos->every(fn ($p) => is_numeric($p[0]));
+    $orden = $todos->pluck(0)->unique()->when(! $periodos, fn ($c) => $c->sort())->values();
+    $lugar = fn ($v) => $periodos ? $orden->search($v) : $v;
+    $xMin = $lugar($orden->first());
+    $xMax = $lugar($orden->last());
     $marcas = Grafico::ejeLineas($todos->pluck(1)->all());
     $yMin = $marcas[0];
     $yMax = end($marcas);
-    $anos = $todos->pluck(0)->unique()->sort()->values();
-    // Con muchos años, el eje muestra uno de cada tantos (siempre el primero y el último)
-    $salto = (int) ceil($anos->count() / 7);
-    $ultimo = $anos->count() - 1;
-    // El último va siempre; si queda pegado al anterior de la lista, ese se omite
-    $anos = $anos->filter(fn ($a, $i) => $i === $ultimo || ($i % $salto === 0 && $ultimo - $i >= $salto))->values();
+    $ultimo = $orden->count() - 1;
+    if ($periodos) {
+        // Los períodos son largos: el eje muestra el primero, el del medio y el último
+        $anos = $orden->only(array_unique([0, intdiv($ultimo, 2), $ultimo]))->values();
+    } else {
+        // Con muchos años, el eje muestra uno de cada tantos (siempre el primero y el último)
+        $salto = (int) ceil($orden->count() / 7);
+        // El último va siempre; si queda pegado al anterior de la lista, ese se omite
+        $anos = $orden->filter(fn ($a, $i) => $i === $ultimo || ($i % $salto === 0 && $ultimo - $i >= $salto))->values();
+    }
     // Margen a los lados para que la primera y la última cifra no se corten
-    $x = fn ($v) => 12 + Grafico::posicion($v, $xMin, $xMax) * 0.76;
+    $x = fn ($v) => 12 + Grafico::posicion($lugar($v), $xMin, $xMax) * 0.76;
     $y = fn ($v) => 100 - Grafico::posicion($v, $yMin, $yMax);
     $etiquetarTodos = $todos->count() <= 6;
 @endphp
@@ -73,7 +82,7 @@
         @endforeach
 
         @foreach ($anos as $ano)
-            <span class="menor absolute top-full mt-2 -translate-x-1/2 tabular-nums" style="left: {{ $x($ano) }}%">{{ $ano }}</span>
+            <span class="menor absolute top-full mt-2 -translate-x-1/2 whitespace-nowrap tabular-nums" style="left: {{ $x($ano) }}%">{{ $ano }}</span>
         @endforeach
     </div>
     <div class="h-8"></div>

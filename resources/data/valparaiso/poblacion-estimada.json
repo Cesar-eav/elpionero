@@ -12,12 +12,12 @@
         }
     ],
     "consultado": "2026-12-20",
-    "nota": "Es la población que usa SINIM para las cifras por habitante. Se proyectó desde el Censo 2017, antes de conocer el de 2024, que contó 284.938 habitantes; el INE aún no publica proyecciones comunales con base 2024. Se suman hombres y mujeres de todas las edades.",
+    "nota": "Es la población que usa SINIM para las cifras por habitante (2026 aún no tiene cifras municipales). Se proyectó desde el Censo 2017, antes de conocer el de 2024, que contó 284.938 habitantes; el INE aún no publica proyecciones comunales con base 2024. Se suman hombres y mujeres de todas las edades.",
     "series": [
         {
             "nombre": "Comuna de Valparaíso",
             "corto": "Comuna",
-            "puntos": [[2016, 306031], [2017, 308082], [2018, 310570], [2019, 313185], [2020, 315732], [2021, 317424], [2022, 318638], [2023, 319745], [2024, 320816], [2025, 321852]]
+            "puntos": [[2016, 306031], [2017, 308082], [2018, 310570], [2019, 313185], [2020, 315732], [2021, 317424], [2022, 318638], [2023, 319745], [2024, 320816], [2025, 321852], [2026, 322865]]
         }
     ]
 }
